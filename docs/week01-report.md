@@ -12,7 +12,7 @@
 - 建立本地 PyModbus 模拟器。Unit ID 为 `1`，监听 `127.0.0.1:1502`，提供地址 `0 = 2205`、`1 = 523` 两个只读寄存器。[模拟器](../iot-simulator/server.py)
 - 实现 Java Socket Demo，手写 FC03 请求组帧、收发日志、响应校验、寄存器解码和中文异常提示。[Java Demo](../week01-modbus-demo/src/main/java/com/maxqiu/iotlab/demo/ModbusTcpDemo.java)
 - 编写 4 项负面测试，覆盖响应 Unit ID 不匹配、读超时、非法寄存器和异常功能码不匹配。[测试代码](../week01-modbus-demo/src/test/java/com/maxqiu/iotlab/demo/ModbusTcpDemoTest.java)
-- 完成报文拆解笔记，记录请求、成功响应、异常响应、地址计算和读数换算。[报文笔记](modbus-frame.md)
+- 完成报文拆解笔记，记录请求、成功响应、异常响应、地址计算和读数换算。[报文笔记](ModbusTCP报文拆解.md)
 
 ## 验收证据
 

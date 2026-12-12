@@ -390,7 +390,7 @@ boolean value = ((data[i / 8] & 0xFF) & (1 << (i % 8))) != 0;
 | Unit ID | `01` | `01` | 此处选择设备 1 |
 | PDU | `04 00 00 00 01` | `04 02 02 8A` | FC04 请求与数据响应 |
 
-可结合项目已有的 [Modbus TCP 报文笔记](modbus-frame.md) 复习 MBAP。
+可结合项目已有的 [Modbus TCP 报文笔记](ModbusTCP报文拆解.md) 复习 MBAP。
 
 ## 6 案例三 仓库中的模拟电表
 
@@ -522,7 +522,7 @@ FLOAT32 需要 32 位，所以要读两个相邻寄存器。假设设备按 ABCD
 - [IoT-Lab 全周期学习计划](../IoT_Lab_全周期学习计划.md)：第 2 周理解数据模型，第 6 周实现受控写入。
 - [寄存器数据类型](Modbus寄存器数据类型.md)通过同一组字节对比 INT16、UINT16、UINT32 和 FLOAT32。
 - [寄存器字顺序、比例与偏移](Modbus寄存器字顺序、比例与偏移.md)演示如何从一条响应算出电量和温度。
-- [Modbus TCP 报文笔记](modbus-frame.md)：MBAP、PDU 和异常响应。
+- [Modbus TCP 报文笔记](ModbusTCP报文拆解.md)：MBAP、PDU 和异常响应。
 - [官方应用协议规范本地副本](modbusprotocolspecification.pdf)：重点阅读第 4.2、4.3、4.4 节及第 6.1—6.6、6.11、6.12 节。
 - [Modbus 官方规范入口](https://www.modbus.org/modbus-specifications)：应用协议与 TCP 实现指南。
 

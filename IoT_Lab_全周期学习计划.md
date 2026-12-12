@@ -172,7 +172,7 @@ WS     /ws/telemetry
 - [x] 编写 Java Socket Demo：读取两个寄存器，解析出 220.5V、5.23A。
 - [x] 编写 4 个负面测试：错误 Unit ID、超时、非法寄存器、异常功能码响应。
 
-**可交付：**`week01-modbus-demo`、`docs/modbus-frame.md`、`docs/week01-report.md`。
+**可交付：**`week01-modbus-demo`、`docs/ModbusTCP报文拆解.md`、`docs/week01-report.md`。
 
 **验收命令/证据：**`mvn test` 通过；日志出现原始报文 Hex 和换算值；保留失败日志与复现步骤。
 
