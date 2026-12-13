@@ -60,7 +60,7 @@ updated: 2026-12-01
 | 可视化 | Vue、WebSocket、ECharts | 设备总览及实时/历史曲线 |
 | 工程能力 | Docker、Testcontainers、JUnit、日志、指标 | 自动化验证和运行手册 |
 
-**推荐的最小技术栈：**Java 25、Spring Boot 3.x、Maven、MyBatis、MySQL 8、Redis 7、JUnit 5、Testcontainers、Vue 3、ECharts、Docker Compose。Modbus 生产级 API 优先评估 digitalpetri/modbus（要求 Java 17+）。模拟端使用 PyModbus。Java 依赖版本在根 POM 中统一管理，Python 依赖版本记录在 `iot-simulator/requirements.txt`。
+**技术栈**　Java 25、Spring Boot 4.x、Maven、MyBatis-Plus、Lombok、MySQL 8、Redis 7、JUnit Jupiter、Testcontainers、Vue 3、ECharts、Docker Compose。Modbus 生产级 API 优先评估 digitalpetri/modbus（要求 Java 17+）。模拟端使用 PyModbus。根 POM 声明 Java 和 Modbus 依赖版本，Python 依赖版本记录在 `iot-simulator/requirements.txt`。
 
 **重要协议约定：**项目内部统一使用 **0-based 协议地址**，不直接将手册中的 40001 等显示地址发入报文；所有 UINT32/FLOAT32 的寄存器顺序显式配置；数据质量定义 GOOD、BAD、STALE；时间戳统一按 UTC 存储。
 
@@ -185,18 +185,22 @@ WS     /ws/telemetry
 **知识点：**Holding/Input/Coils 的区别，INT16/UINT16/UINT32/FLOAT32，寄存器字顺序、比例与偏移。
 
 **动手任务：**
-- [ ] 使用 Flyway 建 `iot_device`、`iot_point`、`iot_collect_task`。
-- [ ] 设计 Device、Point、CollectionTask 聚合和 DTO 校验。
+- [x] 新增 `iot-protocol` Maven 模块。
+- [x] 在[寄存器字顺序、比例与偏移](docs/Modbus寄存器字顺序、比例与偏移.md)中明确 `ABCD/CDAB/BADC/DCBA` 的含义。
+- [x] 在 `iot-protocol` 引入 `modbus-tcp`，通过[模拟电表联调测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)核对 FC03 原始字节和非法地址异常。
+- [ ] 在协议模块定义数据类型、读取数量和字节顺序，先用已知字节验证排列。
 - [ ] 编写 `RegisterDecoder`，支持 UINT16、INT16、UINT32、FLOAT32、BOOL。
-- [ ] 设计明确的 `ABCD/CDAB/BADC/DCBA` 顺序约定，并写成文档。
-- [ ] 编写设备 CRUD、点位 CRUD、连接测试 API。
 - [ ] 为符号扩展、边界值、NaN、字节序错误写参数化测试。
+- [ ] 提供 `iot_device`、`iot_point`、`iot_collect_task` 建表及示例数据 SQL，由学习者在本地虚拟机的 MySQL 中手动执行。
+- [ ] 在服务模块接入 MyBatis-Plus，设计 Device、Point、CollectionTask 和 DTO 校验，使用 Lombok。
+- [ ] 根据数据库配置读取模拟电表，核对原始字节和工程值。
+- [ ] 编写设备 CRUD、点位 CRUD、连接测试 REST API，提供 OpenAPI 文件供学习者导入 Apifox 并发起请求。
 
-**可交付：**建表迁移、API 集合、寄存器解码器、测试用例。
+**可交付**　手动执行的 SQL 脚本、OpenAPI 文件、寄存器解码器、测试用例。
 
 **验收：**只修改点位数据库配置即可读取不同地址；至少 15 个解码测试全部通过。
 
-**Codex 协作**　一起整理包含类型、输入寄存器、期望值和失败原因的测试用例表，再逐项实现和核验解码器。
+**Codex 协作**　分阶段编码，每次先解释本阶段的目标和验收条件，再实现、测试和复盘。解码器阶段先整理包含类型、输入寄存器、期望值和失败原因的测试用例表。
 
 ### 第 3 周｜采集引擎与连接生命周期
 
@@ -362,7 +366,7 @@ WS     /ws/telemetry
 ## 项目背景
 - 开发者：3 年以上 Java 后端经验；目标是工业 IoT / Modbus / 设备采集。
 - 环境：纯软件模拟，不连接真实生产设备。
-- 技术：Java 25、Spring Boot 3.x、Maven、MySQL 8、Redis 7、Vue 3。
+- 技术栈包括 Java 25、Spring Boot 4.x、Maven、MyBatis-Plus、Lombok、MySQL 8、Redis 7、Vue 3。
 - 架构：模块化单体；协议驱动、采集器、业务、HTTP、模拟器分层。
 
 ## 必须遵守
@@ -448,7 +452,7 @@ WS     /ws/telemetry
 
 开始一项任务时，先说明目标、修改范围和验收条件。已有代码和文档可以直接用仓库相对路径引用。
 
-1. 仓库内的项目规则和当前状态，例如 `AGENTS.md`、`docs/current-state.md`。
+1. [编码规范](AGENTS.md)、[项目运行说明](README.md)和本周任务进度。
 2. 已记录的接口、地址规范和异常策略，例如 `docs/decisions.md`。
 3. 相关源码、测试或技术笔记的路径。
 4. 复现命令、实际现象和异常日志。日志在仓库外时，提供与问题相关的片段。
@@ -496,19 +500,9 @@ mvn -q test
 
 ## 09｜学习记录与里程碑文件模板
 
-### 9.1 `docs/current-state.md`（每周更新）
+### 9.1 学习进度与运行说明
 
-```markdown
-# 当前状态
-- 当前周次：W01
-- 最新提交：<commit-hash>
-- 已实现：<只写经过运行验证的功能>
-- 可执行命令：<启动、测试命令>
-- 已通过测试：<名称/结果>
-- 未完成：<当前阻塞、下一步>
-- 环境版本：<JDK、Spring、Modbus 库、DB>
-- 技术决策：<文件链接/简述>
-```
+在本计划的每周任务清单中勾选已验证的事项。环境要求、启动方式或测试命令发生变化时，同步更新 [README.md](README.md)。
 
 ### 9.2 `docs/weekNN-report.md`（每周复盘）
 
@@ -541,7 +535,7 @@ mvn -q test
 - [ ] 安装 JDK 25、Maven、Git、Docker、IDEA/VS Code。
 - [ ] 本地准备 Node.js LTS（仅前端阶段）、MySQL 8、Redis 7（可通过 Compose）。
 - [ ] 新建空仓库并启用 `.gitignore`；确认数据库密码与本地配置不提交。
-- [ ] 创建 `AGENTS.md`、`docs/current-state.md`、`docs/decisions.md`。
+- [ ] 创建 `AGENTS.md`、`README.md`、`docs/decisions.md`。
 - [ ] 确认 Modbus 模拟端只绑定 `127.0.0.1:1502` 或隔离开发容器网络。
 - [ ] 记录官方文档地址；在依赖确定后生成 `docs/dependencies.md`。
 - [ ] 创建第一个 issue：`W01-01 读取两个 Holding Registers`。
@@ -579,7 +573,7 @@ mvn -q test
 
 1. 开始一周时，告诉 Codex 当前周次、要解决的任务和验收条件。
 2. 每次聚焦一个问题，可指定代码或文档路径，让 Codex 讲解、修改或验证。
-3. 完成任务后，将核实的进展和仍待解决的问题整理到 `docs/current-state.md`。
+3. 完成任务后，更新本周任务清单，在周报中记录仍待解决的问题。
 4. 每周结束时，用实际测试、演示和提交记录整理周报，经本人核对后提交。
 5. 达到当前阶段的验收条件后，进入下一阶段。
 

@@ -27,7 +27,7 @@ BUILD SUCCESS
 
 ### 正常联调
 
-在仓库根目录启动 PyModbus。首次使用时先完成[环境安装](current-state.md)。
+在仓库根目录启动 PyModbus。首次使用时先完成[环境准备](../README.md#环境准备)。
 
 ```powershell
 & .\iot-simulator\.venv\Scripts\python.exe .\iot-simulator\server.py

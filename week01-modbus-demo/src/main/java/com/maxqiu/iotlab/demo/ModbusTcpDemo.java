@@ -31,7 +31,7 @@ public final class ModbusTcpDemo {
     private static final HexFormat HEX = HexFormat.ofDelimiter(" ").withUpperCase();
 
     public static void main(String[] args) throws IOException {
-        var simulator = new InetSocketAddress("127.0.0.1", 1502);
+        InetSocketAddress simulator = new InetSocketAddress("127.0.0.1", 1502);
 
         // 发送 FC03 请求，读取模拟设备的保持寄存器。四个参数依次是服务端、Unit ID、起始地址、数量。
         // simulator 指向本地模拟器的 IP 和端口 127.0.0.1:1502。
@@ -42,8 +42,8 @@ public final class ModbusTcpDemo {
         int[] registers = readHoldingRegisters(simulator, 1, 0, 2);
 
         // 点位约定地址 0 以 0.1 V 为单位，地址 1 以 0.01 A 为单位。
-        System.out.printf(Locale.ROOT, "%d -> %.1f V%n", registers[0], registers[0] / 10.0);
-        System.out.printf(Locale.ROOT, "%d -> %.2f A%n", registers[1], registers[1] / 100.0);
+        System.out.printf(Locale.ROOT, "电压原始值 %d，换算后为 %.1f V%n", registers[0], registers[0] / 10.0);
+        System.out.printf(Locale.ROOT, "电流原始值 %d，换算后为 %.2f A%n", registers[1], registers[1] / 100.0);
     }
 
     /**
@@ -86,7 +86,7 @@ public final class ModbusTcpDemo {
                 .array(); // 取出组装好的字节数组，供后面的 Socket 写入。
 
         // 无论读取成功还是抛出异常，离开该代码块都会关闭连接及其输入输出流。
-        try (var socket = new Socket()) {
+        try (Socket socket = new Socket()) {
             try {
                 socket.connect(server, TIMEOUT_MS);
             } catch (SocketTimeoutException cause) {
@@ -98,7 +98,7 @@ public final class ModbusTcpDemo {
             // connect 的超时只管建连，读取响应需要单独设置 SO_TIMEOUT。
             socket.setSoTimeout(TIMEOUT_MS);
             // TX 日志以十六进制展示即将发送的请求，便于对照报文笔记。
-            System.out.println("TX " + HEX.formatHex(request));
+            System.out.println("发送请求（TX） " + HEX.formatHex(request));
             // 把 request 的原始字节写入已连接的 Socket 输出流，通过 TCP 发给模拟器。
             socket.getOutputStream().write(request);
             // 从同一条连接的输入流读取模拟器的响应。
@@ -111,7 +111,7 @@ public final class ModbusTcpDemo {
     /** 先读出 MBAP 的长度字段，再按该长度读取并校验响应数据。 */
     private static int[] readResponse(DataInputStream input, int unitId, int quantity) throws IOException {
         byte[] prefix = readFramePart(input, MBAP_PREFIX_BYTES, "MBAP 报头前 6 字节");
-        var header = ByteBuffer.wrap(prefix);
+        ByteBuffer header = ByteBuffer.wrap(prefix);
         int transactionId = Short.toUnsignedInt(header.getShort());
         int protocolId = Short.toUnsignedInt(header.getShort());
         int length = Short.toUnsignedInt(header.getShort());
@@ -124,7 +124,7 @@ public final class ModbusTcpDemo {
                     .formatted(normalLength, EXCEPTION_PAYLOAD_BYTES, length));
         }
         byte[] payload = readFramePart(input, length, "Unit ID 和响应 PDU");
-        System.out.println("RX " + HEX.formatHex(prefix) + " " + HEX.formatHex(payload));
+        System.out.println("接收响应（RX） " + HEX.formatHex(prefix) + " " + HEX.formatHex(payload));
 
         // 响应须与原请求的事务和设备对应，避免把其他报文的寄存器值交给上层。
         if (transactionId != TRANSACTION_ID) {
@@ -133,7 +133,7 @@ public final class ModbusTcpDemo {
         if (protocolId != PROTOCOL_ID) {
             throw new IOException("响应协议标识不匹配，预期 %d，实际 %d".formatted(PROTOCOL_ID, protocolId));
         }
-        var response = ByteBuffer.wrap(payload);
+        ByteBuffer response = ByteBuffer.wrap(payload);
         int responseUnitId = Byte.toUnsignedInt(response.get());
         if (responseUnitId != unitId) {
             throw new IOException("响应单元标识（Unit ID）不匹配，预期 %d，实际 %d".formatted(unitId, responseUnitId));
@@ -186,7 +186,7 @@ public final class ModbusTcpDemo {
         } catch (SocketTimeoutException cause) {
             throw timeout("读取 " + part, cause);
         } catch (EOFException cause) {
-            var error = new EOFException("服务端提前关闭连接，未完整收到 " + part);
+            EOFException error = new EOFException("服务端提前关闭连接，未完整收到 " + part);
             error.initCause(cause);
             throw error;
         } catch (IOException cause) {
@@ -196,7 +196,7 @@ public final class ModbusTcpDemo {
 
     /** 保留超时异常类型供调用方判断，并把原始异常留作排错依据。 */
     private static SocketTimeoutException timeout(String operation, SocketTimeoutException cause) {
-        var error = new SocketTimeoutException("%s超时（等待时间上限 %d 毫秒）".formatted(operation, TIMEOUT_MS));
+        SocketTimeoutException error = new SocketTimeoutException("%s超时（等待时间上限 %d 毫秒）".formatted(operation, TIMEOUT_MS));
         error.initCause(cause);
         return error;
     }
