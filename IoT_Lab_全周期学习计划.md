@@ -60,7 +60,7 @@ updated: 2026-12-01
 | 可视化 | Vue、WebSocket、ECharts | 设备总览及实时/历史曲线 |
 | 工程能力 | Docker、Testcontainers、JUnit、日志、指标 | 自动化验证和运行手册 |
 
-**技术栈**　Java 25、Spring Boot 4.x、Maven、MyBatis-Plus、Lombok、MySQL 8、Redis 7、JUnit Jupiter、Testcontainers、Vue 3、ECharts、Docker Compose。Modbus 生产级 API 优先评估 digitalpetri/modbus（要求 Java 17+）。模拟端使用 PyModbus。根 POM 声明 Java 和 Modbus 依赖版本，Python 依赖版本记录在 `iot-simulator/requirements.txt`。
+**技术栈**　Java 25、Spring Boot 4.x、Maven、MyBatis-Plus、Lombok、MySQL 8、Redis 7、JUnit Jupiter、Testcontainers、Vue 3、ECharts、Docker Compose。Modbus 生产级 API 优先评估 digitalpetri/modbus（要求 Java 17+）。模拟端使用 PyModbus。根 POM 声明 Java 和 Spring Boot 版本，服务模块通过 Spring Boot BOM 管理配套依赖，Python 依赖版本记录在 `iot-simulator/requirements.txt`。
 
 **重要协议约定：**项目内部统一使用 **0-based 协议地址**，不直接将手册中的 40001 等显示地址发入报文；所有 UINT32/FLOAT32 的寄存器顺序显式配置；数据质量定义 GOOD、BAD、STALE；时间戳统一按 UTC 存储。
 
@@ -185,14 +185,16 @@ WS     /ws/telemetry
 **知识点：**Holding/Input/Coils 的区别，INT16/UINT16/UINT32/FLOAT32，寄存器字顺序、比例与偏移。
 
 **动手任务：**
-- [x] 新增 `iot-protocol` Maven 模块。
+- [x] 新增 `iot-protocol` 和 `iot-server` 两个 Maven 模块，验证服务可独立启动。
 - [x] 在[寄存器字顺序、比例与偏移](docs/Modbus寄存器字顺序、比例与偏移.md)中明确 `ABCD/CDAB/BADC/DCBA` 的含义。
 - [x] 在 `iot-protocol` 引入 `modbus-tcp`，通过[模拟电表联调测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)核对 FC03 原始字节和非法地址异常。
 - [x] 在协议模块定义数据类型、单点读取数量和字节顺序，用已知字节验证四种排列。
 - [x] 编写 [RegisterDecoder](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/RegisterDecoder.java)，支持 UINT16、INT16、UINT32、FLOAT32、BOOL，验证电表读数和倍率换算。
 - [x] 用[解码器单元测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/RegisterDecoderTest.java)覆盖符号扩展、边界值、NaN、无穷大、字节序和数据长度错误。
-- [ ] 提供 `iot_device`、`iot_point`、`iot_collect_task` 建表及示例数据 SQL，由学习者在本地虚拟机的 MySQL 中手动执行。
-- [ ] 在服务模块接入 MyBatis-Plus，设计 Device、Point、CollectionTask 和 DTO 校验，使用 Lombok。
+- [x] 设计[设备、点位与采集任务](docs/设备、点位与采集任务.md)的关联关系，在本地虚拟机的 MySQL 中手动执行[建表及示例数据脚本](sql/week02.sql)。
+- [x] 在 `iot-server` 接入 MyBatis-Plus 和 Lombok，生成 `IotDevice`、`IotPoint`、`IotCollectTask` 实体及对应的 Mapper、Service 和 Controller 骨架。
+- [x] 通过 [IotDatabaseIT](iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 的 3 个只读集成测试，核对 `METER_01` 的连接参数、任务 10 的采集策略和电压、电流点位的解码配置。
+- [ ] 实现 DTO 参数和业务校验。点位校验复用第三方 `FunctionCode`，检查读取功能码与数据类型是否匹配。
 - [ ] 根据数据库配置读取模拟电表，核对原始字节和工程值。
 - [ ] 编写设备 CRUD、点位 CRUD、连接测试 REST API，提供 OpenAPI 文件供学习者导入 Apifox 并发起请求。
 

@@ -47,9 +47,21 @@ mvn -B -ntp -pl iot-protocol "-Dtest=ModbusTcpMeterIT" test
 
 单寄存器统一用 ABCD 表示高字节在前。双寄存器的顺序以设备手册为准，顺序配错时仍可能得到合法数值。更多样例见[解码器单元测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/RegisterDecoderTest.java)。
 
+## 数据库集成测试
+
+[IotDatabaseIT](iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 通过 MyBatis-Plus 只读查询 MySQL。运行前确认 `iot-server` 的数据源指向 `iot_lab`，并已导入 [week02.sql](sql/week02.sql) 的示例数据。已有示例数据时无需重复插入。
+
+在 IDEA 中直接运行测试类，或在仓库根目录执行以下命令。测试会加载 Spring 容器，无需另外启动 Web 服务或模拟电表。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=IotDatabaseIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+确认输出包含 `IotDatabaseIT` 和 3 个通过的用例。测试分别核对设备 `METER_01` 的连接参数、任务 10 的采集策略，以及电压和电流的地址、比例与单位。如果修改过这些示例配置，断言会指出差异。
+
 ## 构建与常规测试
 
-以下命令无需启动模拟器。常规构建不会运行上面的 `ModbusTcpMeterIT`。
+以下命令无需启动模拟器或 MySQL。常规构建不会运行 `ModbusTcpMeterIT` 和 `IotDatabaseIT`。
 
 ```powershell
 # 构建所有模块、运行常规测试并打包
@@ -60,4 +72,12 @@ mvn -B -ntp -pl iot-protocol "-Dtest=RegisterDecoderTest" test
 
 # 仅运行第 1 周的 FC03 负面测试
 mvn -B -pl week01-modbus-demo "-Dtest=ModbusTcpDemoTest" test
+```
+
+## 启动 Web 服务
+
+完成打包后运行以下命令。实际端口见日志中的 `Tomcat started on port`。按 `Ctrl+C` 停止服务。
+
+```powershell
+java -jar .\iot-server\target\iot-server-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1 --server.port=0
 ```
