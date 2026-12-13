@@ -188,9 +188,9 @@ WS     /ws/telemetry
 - [x] 新增 `iot-protocol` Maven 模块。
 - [x] 在[寄存器字顺序、比例与偏移](docs/Modbus寄存器字顺序、比例与偏移.md)中明确 `ABCD/CDAB/BADC/DCBA` 的含义。
 - [x] 在 `iot-protocol` 引入 `modbus-tcp`，通过[模拟电表联调测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)核对 FC03 原始字节和非法地址异常。
-- [ ] 在协议模块定义数据类型、读取数量和字节顺序，先用已知字节验证排列。
-- [ ] 编写 `RegisterDecoder`，支持 UINT16、INT16、UINT32、FLOAT32、BOOL。
-- [ ] 为符号扩展、边界值、NaN、字节序错误写参数化测试。
+- [x] 在协议模块定义数据类型、单点读取数量和字节顺序，用已知字节验证四种排列。
+- [x] 编写 [RegisterDecoder](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/RegisterDecoder.java)，支持 UINT16、INT16、UINT32、FLOAT32、BOOL，验证电表读数和倍率换算。
+- [x] 用[解码器单元测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/RegisterDecoderTest.java)覆盖符号扩展、边界值、NaN、无穷大、字节序和数据长度错误。
 - [ ] 提供 `iot_device`、`iot_point`、`iot_collect_task` 建表及示例数据 SQL，由学习者在本地虚拟机的 MySQL 中手动执行。
 - [ ] 在服务模块接入 MyBatis-Plus，设计 Device、Point、CollectionTask 和 DTO 校验，使用 Lombok。
 - [ ] 根据数据库配置读取模拟电表，核对原始字节和工程值。

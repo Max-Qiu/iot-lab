@@ -2,9 +2,14 @@
 
 适用阶段：IoT-Lab 第 2 周，设备模型与寄存器解码器。
 
-本文讲解 Holding Registers、Input Registers、Coils，并补齐容易混淆的 Discrete Inputs。通过水箱控制、模拟电表和报文解读，理解如何把设备手册中的点位转换成项目配置。
+第 1 周的[报文拆解](ModbusTCP报文拆解.md)以 **FC03** 为标题。回到四类数据区表里，应该看哪一行？
 
-先记住两个维度：**每个地址存一位还是 16 位，以及客户端能否通过 Modbus 写入。** 数据区决定访问方式；数据类型、比例和字节顺序决定如何解释读回的内容。
+找到 **Holding Registers（保持寄存器）** 这一行，再看“读取功能码”一列，就能找到 **FC03**。两者分别回答两个问题。
+
+- **数据区**回答“数据存在哪里”。模拟电表把电压和电流放在保持寄存器区的地址 0 和 1。
+- **功能码**回答“要对哪个区执行什么操作”。读取这两个保持寄存器时，客户端选择 FC03。
+
+读设备手册时，再看每个地址存 1 位还是 16 位，以及客户端能否写入。读回数据后，按点位的数据类型、字节顺序和倍率换算实际读数。
 
 ## 1 四类数据区总览
 
@@ -14,8 +19,8 @@
 | --- | --- | --- | --- | --- | --- |
 | Coils | 线圈 | 1 bit | 读写 | FC01 | FC05 单个，FC15 多个 |
 | Discrete Inputs | 离散输入 | 1 bit | 只读 | FC02 | 无对应的标准直接写功能 |
-| Input Registers | 输入寄存器 | 16 bit，即 2 字节 | 只读 | FC04 | 无对应的标准直接写功能 |
 | Holding Registers | 保持寄存器 | 16 bit，即 2 字节 | 读写 | FC03 | FC06 单个，FC16 多个 |
+| Input Registers | 输入寄存器 | 16 bit，即 2 字节 | 只读 | FC04 | 无对应的标准直接写功能 |
 
 FC 是功能码的缩写，用于指定设备要执行的操作，下一节详细介绍。本文 FC 后使用十进制编号，报文字节使用十六进制。
 
@@ -23,8 +28,10 @@ FC 是功能码的缩写，用于指定设备要执行的操作，下一节详�
 
 | 客户端访问方式 | 开关状态，一位 | 数值原始数据，16 位 |
 | --- | --- | --- |
-| 只读 | Discrete Inputs | Input Registers |
-| 读写 | Coils | Holding Registers |
+| 只读 | Discrete Inputs（读 FC02） | Input Registers（读 FC04） |
+| 读写 | Coils（读 FC01） | Holding Registers（读 FC03） |
+
+**同一个数据区可以对应多个功能码。** 以保持寄存器为例，读一个或多个用 FC03，写单个用 FC06，写多个用 FC16。四类数据区描述存储方式，功能码的数量可以超过四个。具体点位是否允许写入还要查设备手册。
 
 数据区定义参见 [Modbus 官方规范第 4.3 节](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf#page=6)，功能码参见该规范第 6 节。
 
@@ -76,15 +83,14 @@ FC 是功能码的缩写，用于指定设备要执行的操作，下一节详�
 
 **FC 是 Function Code 的缩写，中文叫功能码。它告诉 Modbus 设备客户端这次要执行什么操作。** `FCxx` 是文档里的记法，`xx` 代表具体编号。例如 FC03 表示读取保持寄存器。
 
-可以类比 Java 的方法调用。下面的方法仅用于解释概念：
+在[模拟电表联调测试](../iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)中，下面两行代码就发出了第 1 周手写的 FC03 请求。这里假设客户端已经连接，`UNIT_ID` 为 `1`。
 
 ```java
-readHoldingRegisters(0, 2);
-// 方法名：读保持寄存器
-// 参数：从地址 0 开始，读 2 个寄存器
+ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(0, 2);
+ReadHoldingRegistersResponse response = client.readHoldingRegisters(UNIT_ID, request);
 ```
 
-对应的请求 PDU 为：
+为什么参数里没有写 `3`？选用 `ReadHoldingRegistersRequest` 时已经指定了读取保持寄存器，库会将功能码 `03` 写入请求 PDU。`UNIT_ID` 放在 MBAP 报头中，构造参数 `0, 2` 分别给出起始地址和读取数量。
 
 ```text
 03               00 00          00 02
@@ -92,7 +98,16 @@ readHoldingRegisters(0, 2);
 读保持寄存器     地址 0         2 个寄存器
 ```
 
-功能码相当于选择方法，后续数据相当于传递参数。**功能码不同，后续字段的含义也可能不同。** 例如 FC03 后面是地址和数量，FC06 后面是地址和要写入的寄存器值。
+第三方库提供了 [com.digitalpetri.modbus.FunctionCode](https://github.com/digitalpetri/modbus/blob/v2.2.0/modbus/src/main/java/com/digitalpetri/modbus/FunctionCode.java) 枚举。下表列出四种读取操作对应的功能码、枚举常量和客户端方法。
+
+| 数据区 | 读取功能码 | 配置值（十进制） | 第三方枚举常量 | 客户端方法 |
+| --- | --- | ---: | --- | --- |
+| Coils | FC01 | 1 | `READ_COILS` | `readCoils()` |
+| Discrete Inputs | FC02 | 2 | `READ_DISCRETE_INPUTS` | `readDiscreteInputs()` |
+| Holding Registers | **FC03** | **3** | `READ_HOLDING_REGISTERS` | `readHoldingRegisters()` |
+| Input Registers | FC04 | 4 | `READ_INPUT_REGISTERS` | `readInputRegisters()` |
+
+例如，`FunctionCode.from(3)` 返回包含 `READ_HOLDING_REGISTERS` 的 `Optional`，未知编号返回空的 `Optional`。这个枚举也包含写入操作，因此校验采集点位时，还要确认功能码属于允许的读取操作，并与点位数据类型匹配。
 
 ### 2.2 常用功能码和数据区的关系
 

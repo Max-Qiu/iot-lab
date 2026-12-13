@@ -29,7 +29,23 @@ mvn -pl week01-modbus-demo compile exec:java
 mvn -B -ntp -pl iot-protocol "-Dtest=ModbusTcpMeterIT" test
 ```
 
-正常读取时，地址 0 和 1 返回 `08 9D 02 0B`。Socket 示例将其换算为 220.5 V 和 5.23 A。[联调测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)核对原始字节，并验证越界读取时的异常码 `02`。
+正常读取时，地址 0 和 1 返回 `08 9D 02 0B`。[联调测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)先核对原始字节，再分别换算为 220.5 V 和 5.23 A，并验证越界读取时的异常码 `02`。
+
+## 单点解码
+
+[RegisterDecoder](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/RegisterDecoder.java) 接收单个点位的数据字节。批量响应需要先按点位切分。数值点位用 `decodeNumber` 返回 `BigDecimal`，传入比例和偏移量时按 `解码值 × 比例 + 偏移量` 换算。单个线圈或离散输入用 `decodeBoolean` 读取数据字节的最低位。
+
+| 类型 | 设备返回的字节 | 顺序 | 比例 | 偏移量 | 期望结果或失败原因 |
+| --- | --- | --- | --- | --- | --- |
+| UINT16 | `08 9D` | ABCD | 0.1 | 0 | 220.5 V |
+| INT16 | `FF 9C` | ABCD | 0.1 | 0 | −10.0 ℃ |
+| UINT32 | `E2 40 00 01` | CDAB | 0.01 | 0 | 1234.56 kWh |
+| FLOAT32 | `00 00 41 CC` | CDAB | 1 | 0 | 25.5 |
+| BOOL | `01` | — | — | — | `true` |
+| UINT32 | `00 01` | ABCD | 1 | 0 | 只有 2 字节，缺少一个寄存器 |
+| FLOAT32 | `7F C0 00 00` | ABCD | 1 | 0 | NaN，拒绝作为测量值 |
+
+单寄存器统一用 ABCD 表示高字节在前。双寄存器的顺序以设备手册为准，顺序配错时仍可能得到合法数值。更多样例见[解码器单元测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/RegisterDecoderTest.java)。
 
 ## 构建与常规测试
 
@@ -38,6 +54,9 @@ mvn -B -ntp -pl iot-protocol "-Dtest=ModbusTcpMeterIT" test
 ```powershell
 # 构建所有模块、运行常规测试并打包
 mvn -B -ntp verify
+
+# 仅运行单点解码测试
+mvn -B -ntp -pl iot-protocol "-Dtest=RegisterDecoderTest" test
 
 # 仅运行第 1 周的 FC03 负面测试
 mvn -B -pl week01-modbus-demo "-Dtest=ModbusTcpDemoTest" test

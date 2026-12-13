@@ -8,10 +8,14 @@ import com.digitalpetri.modbus.pdu.ReadHoldingRegistersRequest;
 import com.digitalpetri.modbus.pdu.ReadHoldingRegistersResponse;
 import com.digitalpetri.modbus.tcp.Netty;
 import com.digitalpetri.modbus.tcp.client.NettyTcpClientTransport;
+import com.maxqiu.iotlab.protocol.enums.ModbusByteOrder;
+import com.maxqiu.iotlab.protocol.enums.ModbusDataType;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.HexFormat;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -25,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * 访问模拟器，无需启动 Spring Boot 或 MySQL。
  *
  * <p>对照第 1 周手写 Socket 的实现，客户端库负责组装 MBAP 报头、收发报文和解析响应。
- * 本阶段只核对寄存器原始字节，数据类型、倍率与偏移量留给后续的点位解码器处理。
+ * 先核对寄存器原始字节，再按电表点位表分别解码电压和电流，便于区分通信与换算问题。
  */
 class ModbusTcpMeterIT {
     // 对应模拟器的 SimDevice(id=1)。Unit ID 在 MBAP 报头中标识设备，寄存器地址在请求 PDU 中。
@@ -67,6 +71,15 @@ class ModbusTcpMeterIT {
             // 模拟器预置的电压原始值为 2205（0x089D），电流原始值为 523（0x020B）。
             // 直接比较字节数组，同时验证数据长度、内容和顺序，避免依赖控制台的显示格式。
             assertArrayEquals(HEX.parseHex("08 9D 02 0B"), registers);
+
+            // 两个点位各占 2 字节，电压每个计数为 0.1 V，电流每个计数为 0.01 A。
+            BigDecimal voltage = RegisterDecoder.decodeNumber(Arrays.copyOfRange(registers, 0, 2),
+                    ModbusDataType.UINT16, ModbusByteOrder.ABCD, new BigDecimal("0.1"), BigDecimal.ZERO);
+            BigDecimal current = RegisterDecoder.decodeNumber(Arrays.copyOfRange(registers, 2, 4),
+                    ModbusDataType.UINT16, ModbusByteOrder.ABCD, new BigDecimal("0.01"), BigDecimal.ZERO);
+            System.out.println("电压 " + voltage + " V，电流 " + current + " A");
+            assertEquals(new BigDecimal("220.5"), voltage);
+            assertEquals(new BigDecimal("5.23"), current);
         }
     }
 
