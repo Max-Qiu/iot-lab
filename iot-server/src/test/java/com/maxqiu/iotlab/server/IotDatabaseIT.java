@@ -1,17 +1,21 @@
 package com.maxqiu.iotlab.server;
 
+import java.util.List;
+
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestConstructor;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 import com.maxqiu.iotlab.server.entity.IotCollectTask;
 import com.maxqiu.iotlab.server.entity.IotDevice;
 import com.maxqiu.iotlab.server.entity.IotPoint;
 import com.maxqiu.iotlab.server.service.IotCollectTaskService;
 import com.maxqiu.iotlab.server.service.IotDeviceService;
 import com.maxqiu.iotlab.server.service.IotPointService;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,18 +28,15 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.datasource.hikari.read-only=true",
         "spring.sql.init.mode=never"
 })
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@RequiredArgsConstructor
 class IotDatabaseIT {
     private static final String DEVICE_CODE = "METER_01";
     private static final long TASK_ID = 10L;
 
-    @Autowired
-    private IotDeviceService deviceService;
-
-    @Autowired
-    private IotCollectTaskService taskService;
-
-    @Autowired
-    private IotPointService pointService;
+    private final IotDeviceService deviceService;
+    private final IotCollectTaskService taskService;
+    private final IotPointService pointService;
 
     @Test
     @DisplayName("按设备编码查询模拟电表，核对 Modbus TCP 连接参数")
@@ -70,12 +71,9 @@ class IotDatabaseIT {
     void readsMeterPointSettings() {
         IotDevice meter = findMeter();
         // 同一台设备可以有多个任务。限定两个示例点位，允许以后在同一任务中增加其他点位。
-        List<IotPoint> points = pointService.lambdaQuery()
-                .eq(IotPoint::getDeviceId, meter.getId())
-                .eq(IotPoint::getCollectTaskId, TASK_ID)
-                .in(IotPoint::getPointCode, "VOLTAGE", "CURRENT")
-                .orderByAsc(IotPoint::getRegisterAddress)
-                .list();
+        List<IotPoint> points = pointService.listEnabledForTask(meter.getId(), TASK_ID).stream()
+                .filter(point -> "VOLTAGE".equals(point.getPointCode()) || "CURRENT".equals(point.getPointCode()))
+                .toList();
 
         assertThat(points).as("任务 %s 的电表点位，按零基地址排序", TASK_ID)
                 .extracting(IotPoint::getPointCode)
@@ -86,9 +84,7 @@ class IotDatabaseIT {
 
     private IotDevice findMeter() {
         // device_code 只有普通索引，显式检查重复编码，避免误取第一条记录。
-        List<IotDevice> meters = deviceService.lambdaQuery()
-                .eq(IotDevice::getDeviceCode, DEVICE_CODE)
-                .list();
+        List<IotDevice> meters = deviceService.listByCode(DEVICE_CODE);
         assertThat(meters).as("请核对 sql/week02.sql 中的设备 %s", DEVICE_CODE).hasSize(1);
         return meters.getFirst();
     }

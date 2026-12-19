@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -58,13 +59,13 @@ public class IotDevice extends Model<IotDevice> {
     private String host;
 
     /**
-     * Modbus TCP 端口
+     * Modbus TCP 端口，范围 1 至 65535
      */
     @TableField("`port`")
     private Integer port;
 
     /**
-     * Modbus 单元标识
+     * Modbus 单元标识，范围 0 至 255
      */
     @TableField("unit_id")
     private Integer unitId;
@@ -82,7 +83,7 @@ public class IotDevice extends Model<IotDevice> {
     private String status;
 
     /**
-     * 最近收到有效响应的时间，UTC
+     * 最近收到有效响应的时间，UTC，精确到毫秒，尚未收到响应时为空
      */
     @TableField("last_seen_at")
     private LocalDateTime lastSeenAt;

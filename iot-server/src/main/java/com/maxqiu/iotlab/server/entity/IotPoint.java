@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -58,19 +59,19 @@ public class IotPoint extends Model<IotPoint> {
     private String pointName;
 
     /**
-     * 读取功能码，例如 3 表示 FC03
+     * 读取功能码，范围 1 至 4，例如 3 表示 FC03
      */
     @TableField("function_code")
     private Integer functionCode;
 
     /**
-     * 零基起始地址
+     * 零基起始地址，范围 0 至 65535，32 位点位最大为 65534
      */
     @TableField("register_address")
     private Integer registerAddress;
 
     /**
-     * 数据类型
+     * 数据类型，BOOL、INT16、UINT16、UINT32 或 FLOAT32
      */
     @TableField("data_type")
     private String dataType;
@@ -94,7 +95,7 @@ public class IotPoint extends Model<IotPoint> {
     private BigDecimal valueOffset;
 
     /**
-     * 工程单位
+     * 工程单位，例如 V 或 A，可为空
      */
     @TableField("unit")
     private String unit;

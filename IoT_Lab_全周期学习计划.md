@@ -194,13 +194,13 @@ WS     /ws/telemetry
 - [x] 设计[设备、点位与采集任务](docs/设备、点位与采集任务.md)的关联关系，在本地虚拟机的 MySQL 中手动执行[建表及示例数据脚本](sql/week02.sql)。
 - [x] 在 `iot-server` 接入 MyBatis-Plus 和 Lombok，生成 `IotDevice`、`IotPoint`、`IotCollectTask` 实体及对应的 Mapper、Service 和 Controller 骨架。
 - [x] 通过 [IotDatabaseIT](iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 的 3 个只读集成测试，核对 `METER_01` 的连接参数、任务 10 的采集策略和电压、电流点位的解码配置。
-- [ ] 实现 DTO 参数和业务校验。点位校验复用第三方 `FunctionCode`，检查读取功能码与数据类型是否匹配。
-- [ ] 根据数据库配置读取模拟电表，核对原始字节和工程值。
-- [ ] 编写设备 CRUD、点位 CRUD、连接测试 REST API，提供 OpenAPI 文件供学习者导入 Apifox 并发起请求。
+- [x] 实现 DTO 和业务校验，[点位校验规则](iot-server/src/main/java/com/maxqiu/iotlab/server/service/PointRules.java)复用第三方 `FunctionCode`，检查数据类型、字节顺序、地址范围和写权限。
+- [x] [按数据库配置采集](iot-server/src/main/java/com/maxqiu/iotlab/server/service/MeterReadService.java)，验证电压 `08 9D` 对应 220.5 V，电流 `02 0B` 对应 5.23 A。
+- [x] 实现设备和点位 CRUD、连接测试、单点试读及任务手动执行，提供 [OpenAPI 文件](docs/week02-openapi.yaml)和 [Apifox 联调步骤](README.md#使用-apifox-手动采集)。
 
 **可交付**　手动执行的 SQL 脚本、OpenAPI 文件、寄存器解码器、测试用例。
 
-**验收：**只修改点位数据库配置即可读取不同地址；至少 15 个解码测试全部通过。
+**验收结果**　50 个解码测试通过。[接口集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/IotApiIT.java)保持任务和点位 ID 不变，更新点位地址和比例后重新执行任务，读取结果从 220.5 变为 5.23。另通过 HTTP 验证 OpenAPI 文件中的 16 个操作。
 
 **Codex 协作**　分阶段编码，每次先解释本阶段的目标和验收条件，再实现、测试和复盘。解码器阶段先整理包含类型、输入寄存器、期望值和失败原因的测试用例表。
 
