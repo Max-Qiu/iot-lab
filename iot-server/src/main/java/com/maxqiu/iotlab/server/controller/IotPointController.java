@@ -14,8 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.digitalpetri.modbus.exceptions.ModbusException;
-
+import com.maxqiu.iotlab.protocol.ProtocolException;
 import com.maxqiu.iotlab.server.dto.PointRequest;
 import com.maxqiu.iotlab.server.entity.IotPoint;
 import com.maxqiu.iotlab.server.service.IotPointService;
@@ -123,11 +122,11 @@ public class IotPointController {
      * @folder 设备管理/点位
      * @param id 点位 ID，示例为 101
      * @return 原始数据字节、工程值或开关状态及单位
-     * @throws ModbusException 通信失败、超时或设备返回异常
+     * @throws ProtocolException 通信失败、超时或设备返回异常
      */
     @PostMapping("/points/{id}/read")
     @Validated
-    public ReadingVO read(@PathVariable @Positive long id) throws ModbusException {
+    public ReadingVO read(@PathVariable @Positive long id) throws ProtocolException {
         ReadingVO reading = reader.readPoint(id);
         return reading;
     }

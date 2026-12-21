@@ -14,8 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.digitalpetri.modbus.exceptions.ModbusException;
-
+import com.maxqiu.iotlab.protocol.ProtocolException;
 import com.maxqiu.iotlab.server.dto.DeviceRequest;
 import com.maxqiu.iotlab.server.entity.IotDevice;
 import com.maxqiu.iotlab.server.service.ConfigurationDeletionService;
@@ -121,11 +120,11 @@ public class IotDeviceController {
      * @folder 设备管理/设备
      * @param id 设备 ID，示例为 1
      * @return 设备 ID 和连接结果
-     * @throws ModbusException 连接失败或超时
+     * @throws ProtocolException 连接失败或超时
      */
     @PostMapping("/{id}/test-connection")
     @Validated
-    public ConnectionResultVO testConnection(@PathVariable @Positive long id) throws ModbusException {
+    public ConnectionResultVO testConnection(@PathVariable @Positive long id) throws ProtocolException {
         ConnectionResultVO connection = reader.testConnection(id);
         return connection;
     }

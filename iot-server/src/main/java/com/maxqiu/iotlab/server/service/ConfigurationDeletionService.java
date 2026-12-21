@@ -22,7 +22,7 @@ public class ConfigurationDeletionService {
         if (points.hasPointsForDevice(id) || tasks.hasTasksForDevice(id)) {
             throw new ResponseStatusException(CONFLICT, "请先删除设备关联的点位和采集任务");
         }
-        devices.removeById(id);
+        devices.removeDevice(id);
     }
 
     @Transactional
@@ -31,6 +31,6 @@ public class ConfigurationDeletionService {
         if (points.hasPointsForTask(id)) {
             throw new ResponseStatusException(CONFLICT, "请先解除任务与点位的关联");
         }
-        tasks.removeById(id);
+        tasks.removeTask(id);
     }
 }

@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>先手动导入示例数据，再在 IDEA 中运行本类。测试使用只读连接，无需启动 Web 服务或模拟器。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
+        "iot.collection.enabled=false",
         "spring.datasource.hikari.read-only=true",
         "spring.sql.init.mode=never"
 })

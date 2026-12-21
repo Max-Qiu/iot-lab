@@ -3,7 +3,7 @@ title: Java 工业物联网全周期学习与项目实战计划
 audience: 3年以上 Java 后端开发者
 mode: 纯软件模拟，Codex 结对学习
 version: 2.0
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 # Java 工业物联网全周期学习与项目实战计划
@@ -20,7 +20,7 @@ updated: 2026-12-20
 | 二 · 网关与多协议接入 | 11–12 | 工厂断网期间如何继续采集并在恢复后补传？ | MQTT 通信、可独立运行的边缘网关、补传对账 |
 | 二 · 网关与多协议接入 | 13–16 | 如何管理长期历史并接入不同协议的设备？ | 时序存储对比、OPC UA 订阅、Modbus RTU 模拟、多协议演示 |
 
-**当前进度**　第 1、2 周已完成。下一步从第 3 周的批量读取开始，用现有电表验证一次 FC03 请求能同时读出电压、电流。下文勾选项代表已验证的工作，其余内容为计划。
+**当前进度**　第 1–3 周已完成。第 3 周已实现[批量读取](README.md#批量读取)、[协议客户端抽象](README.md#协议客户端)、[长连接管理](README.md#长连接管理)、[动态采集调度](README.md#动态采集调度)、[失败重试与断线恢复](README.md#失败重试与断线恢复)和[点位样本与数据质量](README.md#点位样本与数据质量)，通过了[五台电表十分钟验收](docs/week03-report.md)。下一步进入第 4 周，接入样本输出并实现 MySQL 历史存储和 Redis 最新值。下文勾选项代表已验证的工作，其余内容为计划。
 
 ## 01｜学习目标、边界与验收
 
@@ -135,7 +135,7 @@ IoT-Lab/
 
 1. **设备管理：**设备编码、类型、Host、Port、Unit ID、启用、连接测试、在线状态。
 2. **点位管理：**功能码、零基地址、寄存器数量、类型、字节序、scale/offset、写权限。
-3. **协议适配：**统一 ProtocolClient；readCoils / readHoldingRegisters / readInputRegisters / write（限定）。
+3. **协议适配**　通过 `ProtocolClient` 统一单点和批量读取，由具体驱动处理 FC01 至 FC04。第 6 周单独实现受限写入。
 4. **采集调度：**按周期轮询、每设备请求串行、跨设备有界并发、连接重建。
 5. **数据管理：**最新值、采集时间、质量、历史批量写入、历史查询、保留策略。
 6. **监控前端：**设备列表、点位实时表、趋势图、离线/异常提示。
@@ -176,7 +176,7 @@ GET    /api/devices
 POST   /api/devices/{id}/test-connection
 POST   /api/devices/{id}/points
 POST   /api/collect-tasks
-PUT    /api/collect-tasks/{id}                     # 第 3 周计划新增
+PUT    /api/collect-tasks/{id}
 POST   /api/collect-tasks/{id}/execute
 GET    /api/devices/{id}/latest
 GET    /api/points/{id}/history?from=...&to=...
@@ -250,12 +250,14 @@ WS     /ws/telemetry
 **知识点**　对比 `@Scheduled` 和编程式 `TaskScheduler`，理解 `ThreadPoolTaskScheduler`、JDK `ScheduledExecutorService` 与 `ScheduledFuture` 的关系。用耗时超过周期的例子比较固定频率、固定延迟和跳过过期轮次的效果。
 
 **动手任务：**
-- [ ] 实现 `BatchReadPlanner`。按功能码合并相邻寄存器，限制单次读取数量，按偏移切分响应。覆盖跨功能码、地址空洞、双寄存器点位和长度越界。
-- [ ] 抽象 `ProtocolClient`，由 `DeviceSessionManager` 复用连接。设备停用、地址变更和服务退出时释放旧连接。
-- [ ] 用 `CollectionScheduler` 加载启用任务，按 `interval_ms` 注册并按任务 ID 保存调度句柄。补齐任务完整更新接口与 OpenAPI，验证新增、改频、停用、删除、重启加载，防止重复注册。
-- [ ] 调度线程只提交采集请求，网络读写交给有界工作池。手动和自动采集共用设备级串行控制。设备忙时合并同一任务的重复触发，保留不同到期任务，避免慢周期点位饿死。
-- [ ] 按任务配置处理超时与重试，通信故障采用有上限的指数退避，非法地址单独报告。区分传输、协议、解码和质量判断，通过输出接口交付 `PointSample`，先用测试接收器核对结果。
-- [ ] 模拟 5 台设备运行 10 分钟，期间改频、断开并恢复一台设备。记录每个任务的计划与实际开始时间、耗时、合并次数、队列深度和恢复时间。
+- [x] 实现 [BatchReadPlanner](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/BatchReadPlanner.java)。按功能码合并相邻或重叠地址，限制单次读取数量，按偏移切分响应。[规划器测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/BatchReadPlannerTest.java)覆盖地址空洞、双寄存器、位打包和长度越界，[报文测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)核对 FC03 合并、FC04 分组和返回顺序。
+- [x] 抽象 [ProtocolClient](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/ProtocolClient.java)，通过工厂注入 Modbus TCP 实现。[驱动测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusReaderTest.java)验证四种功能码和异常分类，[服务测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)验证握手、超时参数和异常关闭。
+- [x] 由 [DeviceSessionManager](iot-server/src/main/java/com/maxqiu/iotlab/server/service/DeviceSessionManager.java) 按设备串行访问，跨轮复用连接。已验证中途断线后下轮重连，以及配置变更、停用、删除、事务回滚和关闭时的[连接生命周期](README.md#长连接管理)。
+- [x] 用 [CollectionScheduler](iot-server/src/main/java/com/maxqiu/iotlab/server/service/CollectionScheduler.java) 启动加载符合条件的任务，按任务 ID 保存调度句柄。已补齐任务完整更新接口和 OpenAPI。[调度联调](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerIT.java)覆盖事务提交、回滚、改频、启停和清理。
+- [x] 调度线程只提交采集请求，网络读写交给有界工作池。手动和自动采集共用设备级串行控制。[调度测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerTest.java)验证重复触发合并、慢周期任务保留、旧回调失效和工作池拒绝后的恢复。
+- [x] 自动采集按任务的超时和重试次数执行，通信故障按设备做有上限的指数退避，非法地址单独报告。[调度测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerTest.java)验证次数耗尽、跨轮退避和恢复后重置，[TCP 断线测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)验证第二块读取中断后重新建连并完整重读。
+- [x] 区分通信、协议、解码和点位配置错误，按点位生成 `GOOD` 或 `BAD` 样本。每轮只把最终结果交给 [PointSampleSink](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointSampleSink.java)。[样本集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/PointSampleIT.java)用测试接收器核对任务 10 连续两轮的样本 ID、数值、原始字节、质量和时间。
+- [x] 模拟 5 台设备运行 10 分钟，期间改频、断开并恢复一台设备。已记录每个任务的[逐次触发与执行时间](docs/week03/trace.csv)、[周期偏差、耗时、合并次数与队列深度](docs/week03/summary.csv)和[恢复过程](docs/week03-report.md)。
 
 **可交付**　批量读取规划器、采集调度与会话服务、样本输出接口、更新后的 API 契约和运行报告。
 
@@ -267,6 +269,10 @@ WS     /ws/telemetry
 | 电流移入任务 11，周期先设 5 秒再改为 2 秒 | 无需重启，电压仍每秒采集，电流按新周期触发，旧周期停止 |
 | 将单台模拟电表的采集周期临时调为 200 ms | 统计 60 秒内的实际采集次数、合并次数与周期偏差，解释与计划次数的差距 |
 | 周期 1 秒、超时 2 秒、额外重试 1 次，注入掉线并手动触发 | 同设备最多一轮在执行，其余 4 台继续采集，恢复后无集中补跑。报告列出各设备的周期偏差 |
+
+**200 ms 实测记录（2026-12-21）**　在本机 PyModbus 电表上保留任务 10 的 1 秒周期，另建临时任务及电压、电流点位，使用 PUT 将临时任务从 30 秒改为 200 ms。取首轮开始后 0.9 秒起的连续 60 秒 DEBUG 日志，按临时任务 ID 统计。计划 300 轮，开始和完成均为 300 轮，失败 0 轮，重复触发合并 0 次，均读到 220.5 V 和 5.23 A。299 个相邻开始间隔平均 199.96 ms，范围 183–216 ms。间隔相对 200 ms 的绝对偏差 P95 为 15 ms。临时任务和点位已删除。
+
+**五台电表实测记录（2026-12-21）**　电流任务从 5 秒改为 2 秒，电压保持 1 秒。5 号表中断 89.484 秒，恢复监听后 7.518 秒取得有效读数，其余 4 台的每秒任务均完成 600 轮。未发现同设备会话重叠或恢复后集中补跑。详见[第 3 周验收报告](docs/week03-report.md)。
 
 **Codex 协作**　梳理死锁、连接竞争、饥饿和队列积压等并发故障，再结合现有实现审查调度和连接管理。
 

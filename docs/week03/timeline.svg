@@ -1,0 +1,756 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 454" width="1040" height="454">
+<title>五台设备的自动采集完成次数，每格十秒</title>
+<rect width="1040" height="454" rx="14" fill="#f7f9fc"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#17324a">
+<text x="30" y="37" font-size="22" fill="#17324a" text-anchor="start">五台电表  /  自动采集完成次数</text>
+<text x="30" y="63" font-size="14" fill="#49647c" text-anchor="start">每格 10 秒，满格 10 次。按实际开始时刻归入各格，手动请求不计入。</text>
+<text x="1004" y="105" font-size="14" fill="#17324a" text-anchor="end">总计</text>
+<text x="158" y="405" font-size="12" fill="#49647c" text-anchor="middle">0 分</text>
+<path d="M158 119 V385" stroke="#d9e1e9"/>
+<text x="236" y="405" font-size="12" fill="#49647c" text-anchor="middle">1 分</text>
+<path d="M236 119 V385" stroke="#d9e1e9"/>
+<text x="314" y="405" font-size="12" fill="#49647c" text-anchor="middle">2 分</text>
+<path d="M314 119 V385" stroke="#d9e1e9"/>
+<text x="392" y="405" font-size="12" fill="#49647c" text-anchor="middle">3 分</text>
+<path d="M392 119 V385" stroke="#d9e1e9"/>
+<text x="470" y="405" font-size="12" fill="#49647c" text-anchor="middle">4 分</text>
+<path d="M470 119 V385" stroke="#d9e1e9"/>
+<text x="548" y="405" font-size="12" fill="#49647c" text-anchor="middle">5 分</text>
+<path d="M548 119 V385" stroke="#d9e1e9"/>
+<text x="626" y="405" font-size="12" fill="#49647c" text-anchor="middle">6 分</text>
+<path d="M626 119 V385" stroke="#d9e1e9"/>
+<text x="704" y="405" font-size="12" fill="#49647c" text-anchor="middle">7 分</text>
+<path d="M704 119 V385" stroke="#d9e1e9"/>
+<text x="782" y="405" font-size="12" fill="#49647c" text-anchor="middle">8 分</text>
+<path d="M782 119 V385" stroke="#d9e1e9"/>
+<text x="860" y="405" font-size="12" fill="#49647c" text-anchor="middle">9 分</text>
+<path d="M860 119 V385" stroke="#d9e1e9"/>
+<text x="938" y="405" font-size="12" fill="#49647c" text-anchor="middle">10 分</text>
+<path d="M938 119 V385" stroke="#d9e1e9"/>
+<text x="30" y="142" font-size="13" fill="#17324a" text-anchor="start">设备 51 · 任务 39</text>
+<text x="1004" y="142" font-size="14" fill="#17324a" text-anchor="end">600</text>
+<path d="M159 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M159 152h11v-30h-11z" fill="#107e83"><title>0–10 秒，10 次</title></path>
+<path d="M172 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M172 152h11v-30h-11z" fill="#107e83"><title>10–20 秒，10 次</title></path>
+<path d="M185 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M185 152h11v-30h-11z" fill="#107e83"><title>20–30 秒，10 次</title></path>
+<path d="M198 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M198 152h11v-30h-11z" fill="#107e83"><title>30–40 秒，10 次</title></path>
+<path d="M211 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M211 152h11v-30h-11z" fill="#107e83"><title>40–50 秒，10 次</title></path>
+<path d="M224 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M224 152h11v-30h-11z" fill="#107e83"><title>50–60 秒，10 次</title></path>
+<path d="M237 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M237 152h11v-30h-11z" fill="#107e83"><title>60–70 秒，10 次</title></path>
+<path d="M250 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M250 152h11v-30h-11z" fill="#107e83"><title>70–80 秒，10 次</title></path>
+<path d="M263 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M263 152h11v-30h-11z" fill="#107e83"><title>80–90 秒，10 次</title></path>
+<path d="M276 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M276 152h11v-30h-11z" fill="#107e83"><title>90–100 秒，10 次</title></path>
+<path d="M289 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M289 152h11v-30h-11z" fill="#107e83"><title>100–110 秒，10 次</title></path>
+<path d="M302 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M302 152h11v-30h-11z" fill="#107e83"><title>110–120 秒，10 次</title></path>
+<path d="M315 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M315 152h11v-30h-11z" fill="#107e83"><title>120–130 秒，10 次</title></path>
+<path d="M328 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M328 152h11v-30h-11z" fill="#107e83"><title>130–140 秒，10 次</title></path>
+<path d="M341 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M341 152h11v-30h-11z" fill="#107e83"><title>140–150 秒，10 次</title></path>
+<path d="M354 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M354 152h11v-30h-11z" fill="#107e83"><title>150–160 秒，10 次</title></path>
+<path d="M367 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M367 152h11v-30h-11z" fill="#107e83"><title>160–170 秒，10 次</title></path>
+<path d="M380 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M380 152h11v-30h-11z" fill="#107e83"><title>170–180 秒，10 次</title></path>
+<path d="M393 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M393 152h11v-30h-11z" fill="#107e83"><title>180–190 秒，10 次</title></path>
+<path d="M406 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M406 152h11v-30h-11z" fill="#107e83"><title>190–200 秒，10 次</title></path>
+<path d="M419 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M419 152h11v-30h-11z" fill="#107e83"><title>200–210 秒，10 次</title></path>
+<path d="M432 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M432 152h11v-30h-11z" fill="#107e83"><title>210–220 秒，10 次</title></path>
+<path d="M445 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M445 152h11v-30h-11z" fill="#107e83"><title>220–230 秒，10 次</title></path>
+<path d="M458 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M458 152h11v-30h-11z" fill="#107e83"><title>230–240 秒，10 次</title></path>
+<path d="M471 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M471 152h11v-30h-11z" fill="#107e83"><title>240–250 秒，10 次</title></path>
+<path d="M484 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M484 152h11v-30h-11z" fill="#107e83"><title>250–260 秒，10 次</title></path>
+<path d="M497 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M497 152h11v-30h-11z" fill="#107e83"><title>260–270 秒，10 次</title></path>
+<path d="M510 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M510 152h11v-30h-11z" fill="#107e83"><title>270–280 秒，10 次</title></path>
+<path d="M523 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M523 152h11v-30h-11z" fill="#107e83"><title>280–290 秒，10 次</title></path>
+<path d="M536 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M536 152h11v-30h-11z" fill="#107e83"><title>290–300 秒，10 次</title></path>
+<path d="M549 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M549 152h11v-30h-11z" fill="#107e83"><title>300–310 秒，10 次</title></path>
+<path d="M562 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M562 152h11v-30h-11z" fill="#107e83"><title>310–320 秒，10 次</title></path>
+<path d="M575 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M575 152h11v-30h-11z" fill="#107e83"><title>320–330 秒，10 次</title></path>
+<path d="M588 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M588 152h11v-30h-11z" fill="#107e83"><title>330–340 秒，10 次</title></path>
+<path d="M601 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M601 152h11v-30h-11z" fill="#107e83"><title>340–350 秒，10 次</title></path>
+<path d="M614 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M614 152h11v-30h-11z" fill="#107e83"><title>350–360 秒，10 次</title></path>
+<path d="M627 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M627 152h11v-30h-11z" fill="#107e83"><title>360–370 秒，10 次</title></path>
+<path d="M640 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M640 152h11v-30h-11z" fill="#107e83"><title>370–380 秒，10 次</title></path>
+<path d="M653 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M653 152h11v-30h-11z" fill="#107e83"><title>380–390 秒，10 次</title></path>
+<path d="M666 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M666 152h11v-30h-11z" fill="#107e83"><title>390–400 秒，10 次</title></path>
+<path d="M679 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M679 152h11v-30h-11z" fill="#107e83"><title>400–410 秒，10 次</title></path>
+<path d="M692 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M692 152h11v-30h-11z" fill="#107e83"><title>410–420 秒，10 次</title></path>
+<path d="M705 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M705 152h11v-30h-11z" fill="#107e83"><title>420–430 秒，10 次</title></path>
+<path d="M718 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M718 152h11v-30h-11z" fill="#107e83"><title>430–440 秒，10 次</title></path>
+<path d="M731 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M731 152h11v-30h-11z" fill="#107e83"><title>440–450 秒，10 次</title></path>
+<path d="M744 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M744 152h11v-30h-11z" fill="#107e83"><title>450–460 秒，10 次</title></path>
+<path d="M757 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M757 152h11v-30h-11z" fill="#107e83"><title>460–470 秒，10 次</title></path>
+<path d="M770 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M770 152h11v-30h-11z" fill="#107e83"><title>470–480 秒，10 次</title></path>
+<path d="M783 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M783 152h11v-30h-11z" fill="#107e83"><title>480–490 秒，10 次</title></path>
+<path d="M796 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M796 152h11v-30h-11z" fill="#107e83"><title>490–500 秒，10 次</title></path>
+<path d="M809 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M809 152h11v-30h-11z" fill="#107e83"><title>500–510 秒，10 次</title></path>
+<path d="M822 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M822 152h11v-30h-11z" fill="#107e83"><title>510–520 秒，10 次</title></path>
+<path d="M835 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M835 152h11v-30h-11z" fill="#107e83"><title>520–530 秒，10 次</title></path>
+<path d="M848 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M848 152h11v-30h-11z" fill="#107e83"><title>530–540 秒，10 次</title></path>
+<path d="M861 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M861 152h11v-30h-11z" fill="#107e83"><title>540–550 秒，10 次</title></path>
+<path d="M874 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M874 152h11v-30h-11z" fill="#107e83"><title>550–560 秒，10 次</title></path>
+<path d="M887 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M887 152h11v-30h-11z" fill="#107e83"><title>560–570 秒，10 次</title></path>
+<path d="M900 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M900 152h11v-30h-11z" fill="#107e83"><title>570–580 秒，10 次</title></path>
+<path d="M913 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M913 152h11v-30h-11z" fill="#107e83"><title>580–590 秒，10 次</title></path>
+<path d="M926 152h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M926 152h11v-30h-11z" fill="#107e83"><title>590–600 秒，10 次</title></path>
+<text x="30" y="187" font-size="13" fill="#17324a" text-anchor="start">设备 51 · 任务 44</text>
+<text x="1004" y="187" font-size="14" fill="#17324a" text-anchor="end">232</text>
+<path d="M159 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M172 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M185 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M198 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M211 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M224 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M237 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M237 197h11v-3h-11z" fill="#3462be"><title>60–70 秒，1 次</title></path>
+<path d="M250 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M250 197h11v-6h-11z" fill="#3462be"><title>70–80 秒，2 次</title></path>
+<path d="M263 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M263 197h11v-6h-11z" fill="#3462be"><title>80–90 秒，2 次</title></path>
+<path d="M276 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M276 197h11v-6h-11z" fill="#3462be"><title>90–100 秒，2 次</title></path>
+<path d="M289 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M289 197h11v-6h-11z" fill="#3462be"><title>100–110 秒，2 次</title></path>
+<path d="M302 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M302 197h11v-6h-11z" fill="#3462be"><title>110–120 秒，2 次</title></path>
+<path d="M315 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M315 197h11v-6h-11z" fill="#3462be"><title>120–130 秒，2 次</title></path>
+<path d="M328 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M328 197h11v-6h-11z" fill="#3462be"><title>130–140 秒，2 次</title></path>
+<path d="M341 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M341 197h11v-6h-11z" fill="#3462be"><title>140–150 秒，2 次</title></path>
+<path d="M354 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M354 197h11v-6h-11z" fill="#3462be"><title>150–160 秒，2 次</title></path>
+<path d="M367 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M367 197h11v-6h-11z" fill="#3462be"><title>160–170 秒，2 次</title></path>
+<path d="M380 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M380 197h11v-6h-11z" fill="#3462be"><title>170–180 秒，2 次</title></path>
+<path d="M393 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M393 197h11v-12h-11z" fill="#3462be"><title>180–190 秒，4 次</title></path>
+<path d="M406 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M406 197h11v-15h-11z" fill="#3462be"><title>190–200 秒，5 次</title></path>
+<path d="M419 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M419 197h11v-15h-11z" fill="#3462be"><title>200–210 秒，5 次</title></path>
+<path d="M432 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M432 197h11v-15h-11z" fill="#3462be"><title>210–220 秒，5 次</title></path>
+<path d="M445 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M445 197h11v-15h-11z" fill="#3462be"><title>220–230 秒，5 次</title></path>
+<path d="M458 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M458 197h11v-15h-11z" fill="#3462be"><title>230–240 秒，5 次</title></path>
+<path d="M471 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M471 197h11v-15h-11z" fill="#3462be"><title>240–250 秒，5 次</title></path>
+<path d="M484 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M484 197h11v-15h-11z" fill="#3462be"><title>250–260 秒，5 次</title></path>
+<path d="M497 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M497 197h11v-15h-11z" fill="#3462be"><title>260–270 秒，5 次</title></path>
+<path d="M510 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M510 197h11v-15h-11z" fill="#3462be"><title>270–280 秒，5 次</title></path>
+<path d="M523 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M523 197h11v-15h-11z" fill="#3462be"><title>280–290 秒，5 次</title></path>
+<path d="M536 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M536 197h11v-15h-11z" fill="#3462be"><title>290–300 秒，5 次</title></path>
+<path d="M549 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M549 197h11v-15h-11z" fill="#3462be"><title>300–310 秒，5 次</title></path>
+<path d="M562 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M562 197h11v-15h-11z" fill="#3462be"><title>310–320 秒，5 次</title></path>
+<path d="M575 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M575 197h11v-15h-11z" fill="#3462be"><title>320–330 秒，5 次</title></path>
+<path d="M588 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M588 197h11v-15h-11z" fill="#3462be"><title>330–340 秒，5 次</title></path>
+<path d="M601 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M601 197h11v-15h-11z" fill="#3462be"><title>340–350 秒，5 次</title></path>
+<path d="M614 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M614 197h11v-15h-11z" fill="#3462be"><title>350–360 秒，5 次</title></path>
+<path d="M627 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M627 197h11v-15h-11z" fill="#3462be"><title>360–370 秒，5 次</title></path>
+<path d="M640 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M640 197h11v-15h-11z" fill="#3462be"><title>370–380 秒，5 次</title></path>
+<path d="M653 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M653 197h11v-15h-11z" fill="#3462be"><title>380–390 秒，5 次</title></path>
+<path d="M666 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M666 197h11v-15h-11z" fill="#3462be"><title>390–400 秒，5 次</title></path>
+<path d="M679 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M679 197h11v-15h-11z" fill="#3462be"><title>400–410 秒，5 次</title></path>
+<path d="M692 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M692 197h11v-15h-11z" fill="#3462be"><title>410–420 秒，5 次</title></path>
+<path d="M705 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M705 197h11v-15h-11z" fill="#3462be"><title>420–430 秒，5 次</title></path>
+<path d="M718 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M718 197h11v-15h-11z" fill="#3462be"><title>430–440 秒，5 次</title></path>
+<path d="M731 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M731 197h11v-15h-11z" fill="#3462be"><title>440–450 秒，5 次</title></path>
+<path d="M744 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M744 197h11v-15h-11z" fill="#3462be"><title>450–460 秒，5 次</title></path>
+<path d="M757 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M757 197h11v-15h-11z" fill="#3462be"><title>460–470 秒，5 次</title></path>
+<path d="M770 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M770 197h11v-15h-11z" fill="#3462be"><title>470–480 秒，5 次</title></path>
+<path d="M783 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M783 197h11v-15h-11z" fill="#3462be"><title>480–490 秒，5 次</title></path>
+<path d="M796 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M796 197h11v-15h-11z" fill="#3462be"><title>490–500 秒，5 次</title></path>
+<path d="M809 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M809 197h11v-15h-11z" fill="#3462be"><title>500–510 秒，5 次</title></path>
+<path d="M822 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M822 197h11v-15h-11z" fill="#3462be"><title>510–520 秒，5 次</title></path>
+<path d="M835 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M835 197h11v-15h-11z" fill="#3462be"><title>520–530 秒，5 次</title></path>
+<path d="M848 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M848 197h11v-15h-11z" fill="#3462be"><title>530–540 秒，5 次</title></path>
+<path d="M861 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M861 197h11v-15h-11z" fill="#3462be"><title>540–550 秒，5 次</title></path>
+<path d="M874 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M874 197h11v-15h-11z" fill="#3462be"><title>550–560 秒，5 次</title></path>
+<path d="M887 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M887 197h11v-15h-11z" fill="#3462be"><title>560–570 秒，5 次</title></path>
+<path d="M900 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M900 197h11v-15h-11z" fill="#3462be"><title>570–580 秒，5 次</title></path>
+<path d="M913 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M913 197h11v-15h-11z" fill="#3462be"><title>580–590 秒，5 次</title></path>
+<path d="M926 197h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M926 197h11v-15h-11z" fill="#3462be"><title>590–600 秒，5 次</title></path>
+<text x="30" y="232" font-size="13" fill="#17324a" text-anchor="start">设备 52 · 任务 40</text>
+<text x="1004" y="232" font-size="14" fill="#17324a" text-anchor="end">600</text>
+<path d="M159 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M159 242h11v-30h-11z" fill="#107e83"><title>0–10 秒，10 次</title></path>
+<path d="M172 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M172 242h11v-30h-11z" fill="#107e83"><title>10–20 秒，10 次</title></path>
+<path d="M185 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M185 242h11v-30h-11z" fill="#107e83"><title>20–30 秒，10 次</title></path>
+<path d="M198 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M198 242h11v-30h-11z" fill="#107e83"><title>30–40 秒，10 次</title></path>
+<path d="M211 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M211 242h11v-30h-11z" fill="#107e83"><title>40–50 秒，10 次</title></path>
+<path d="M224 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M224 242h11v-30h-11z" fill="#107e83"><title>50–60 秒，10 次</title></path>
+<path d="M237 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M237 242h11v-30h-11z" fill="#107e83"><title>60–70 秒，10 次</title></path>
+<path d="M250 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M250 242h11v-30h-11z" fill="#107e83"><title>70–80 秒，10 次</title></path>
+<path d="M263 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M263 242h11v-30h-11z" fill="#107e83"><title>80–90 秒，10 次</title></path>
+<path d="M276 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M276 242h11v-30h-11z" fill="#107e83"><title>90–100 秒，10 次</title></path>
+<path d="M289 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M289 242h11v-30h-11z" fill="#107e83"><title>100–110 秒，10 次</title></path>
+<path d="M302 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M302 242h11v-30h-11z" fill="#107e83"><title>110–120 秒，10 次</title></path>
+<path d="M315 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M315 242h11v-30h-11z" fill="#107e83"><title>120–130 秒，10 次</title></path>
+<path d="M328 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M328 242h11v-30h-11z" fill="#107e83"><title>130–140 秒，10 次</title></path>
+<path d="M341 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M341 242h11v-30h-11z" fill="#107e83"><title>140–150 秒，10 次</title></path>
+<path d="M354 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M354 242h11v-30h-11z" fill="#107e83"><title>150–160 秒，10 次</title></path>
+<path d="M367 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M367 242h11v-30h-11z" fill="#107e83"><title>160–170 秒，10 次</title></path>
+<path d="M380 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M380 242h11v-30h-11z" fill="#107e83"><title>170–180 秒，10 次</title></path>
+<path d="M393 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M393 242h11v-30h-11z" fill="#107e83"><title>180–190 秒，10 次</title></path>
+<path d="M406 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M406 242h11v-30h-11z" fill="#107e83"><title>190–200 秒，10 次</title></path>
+<path d="M419 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M419 242h11v-30h-11z" fill="#107e83"><title>200–210 秒，10 次</title></path>
+<path d="M432 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M432 242h11v-30h-11z" fill="#107e83"><title>210–220 秒，10 次</title></path>
+<path d="M445 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M445 242h11v-30h-11z" fill="#107e83"><title>220–230 秒，10 次</title></path>
+<path d="M458 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M458 242h11v-30h-11z" fill="#107e83"><title>230–240 秒，10 次</title></path>
+<path d="M471 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M471 242h11v-30h-11z" fill="#107e83"><title>240–250 秒，10 次</title></path>
+<path d="M484 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M484 242h11v-30h-11z" fill="#107e83"><title>250–260 秒，10 次</title></path>
+<path d="M497 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M497 242h11v-30h-11z" fill="#107e83"><title>260–270 秒，10 次</title></path>
+<path d="M510 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M510 242h11v-30h-11z" fill="#107e83"><title>270–280 秒，10 次</title></path>
+<path d="M523 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M523 242h11v-30h-11z" fill="#107e83"><title>280–290 秒，10 次</title></path>
+<path d="M536 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M536 242h11v-30h-11z" fill="#107e83"><title>290–300 秒，10 次</title></path>
+<path d="M549 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M549 242h11v-30h-11z" fill="#107e83"><title>300–310 秒，10 次</title></path>
+<path d="M562 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M562 242h11v-30h-11z" fill="#107e83"><title>310–320 秒，10 次</title></path>
+<path d="M575 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M575 242h11v-30h-11z" fill="#107e83"><title>320–330 秒，10 次</title></path>
+<path d="M588 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M588 242h11v-30h-11z" fill="#107e83"><title>330–340 秒，10 次</title></path>
+<path d="M601 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M601 242h11v-30h-11z" fill="#107e83"><title>340–350 秒，10 次</title></path>
+<path d="M614 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M614 242h11v-30h-11z" fill="#107e83"><title>350–360 秒，10 次</title></path>
+<path d="M627 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M627 242h11v-30h-11z" fill="#107e83"><title>360–370 秒，10 次</title></path>
+<path d="M640 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M640 242h11v-30h-11z" fill="#107e83"><title>370–380 秒，10 次</title></path>
+<path d="M653 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M653 242h11v-30h-11z" fill="#107e83"><title>380–390 秒，10 次</title></path>
+<path d="M666 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M666 242h11v-30h-11z" fill="#107e83"><title>390–400 秒，10 次</title></path>
+<path d="M679 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M679 242h11v-30h-11z" fill="#107e83"><title>400–410 秒，10 次</title></path>
+<path d="M692 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M692 242h11v-30h-11z" fill="#107e83"><title>410–420 秒，10 次</title></path>
+<path d="M705 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M705 242h11v-30h-11z" fill="#107e83"><title>420–430 秒，10 次</title></path>
+<path d="M718 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M718 242h11v-30h-11z" fill="#107e83"><title>430–440 秒，10 次</title></path>
+<path d="M731 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M731 242h11v-30h-11z" fill="#107e83"><title>440–450 秒，10 次</title></path>
+<path d="M744 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M744 242h11v-30h-11z" fill="#107e83"><title>450–460 秒，10 次</title></path>
+<path d="M757 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M757 242h11v-30h-11z" fill="#107e83"><title>460–470 秒，10 次</title></path>
+<path d="M770 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M770 242h11v-30h-11z" fill="#107e83"><title>470–480 秒，10 次</title></path>
+<path d="M783 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M783 242h11v-30h-11z" fill="#107e83"><title>480–490 秒，10 次</title></path>
+<path d="M796 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M796 242h11v-30h-11z" fill="#107e83"><title>490–500 秒，10 次</title></path>
+<path d="M809 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M809 242h11v-30h-11z" fill="#107e83"><title>500–510 秒，10 次</title></path>
+<path d="M822 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M822 242h11v-30h-11z" fill="#107e83"><title>510–520 秒，10 次</title></path>
+<path d="M835 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M835 242h11v-30h-11z" fill="#107e83"><title>520–530 秒，10 次</title></path>
+<path d="M848 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M848 242h11v-30h-11z" fill="#107e83"><title>530–540 秒，10 次</title></path>
+<path d="M861 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M861 242h11v-30h-11z" fill="#107e83"><title>540–550 秒，10 次</title></path>
+<path d="M874 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M874 242h11v-30h-11z" fill="#107e83"><title>550–560 秒，10 次</title></path>
+<path d="M887 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M887 242h11v-30h-11z" fill="#107e83"><title>560–570 秒，10 次</title></path>
+<path d="M900 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M900 242h11v-30h-11z" fill="#107e83"><title>570–580 秒，10 次</title></path>
+<path d="M913 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M913 242h11v-30h-11z" fill="#107e83"><title>580–590 秒，10 次</title></path>
+<path d="M926 242h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M926 242h11v-30h-11z" fill="#107e83"><title>590–600 秒，10 次</title></path>
+<text x="30" y="277" font-size="13" fill="#17324a" text-anchor="start">设备 53 · 任务 41</text>
+<text x="1004" y="277" font-size="14" fill="#17324a" text-anchor="end">600</text>
+<path d="M159 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M159 287h11v-30h-11z" fill="#107e83"><title>0–10 秒，10 次</title></path>
+<path d="M172 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M172 287h11v-30h-11z" fill="#107e83"><title>10–20 秒，10 次</title></path>
+<path d="M185 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M185 287h11v-30h-11z" fill="#107e83"><title>20–30 秒，10 次</title></path>
+<path d="M198 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M198 287h11v-30h-11z" fill="#107e83"><title>30–40 秒，10 次</title></path>
+<path d="M211 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M211 287h11v-30h-11z" fill="#107e83"><title>40–50 秒，10 次</title></path>
+<path d="M224 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M224 287h11v-30h-11z" fill="#107e83"><title>50–60 秒，10 次</title></path>
+<path d="M237 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M237 287h11v-30h-11z" fill="#107e83"><title>60–70 秒，10 次</title></path>
+<path d="M250 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M250 287h11v-30h-11z" fill="#107e83"><title>70–80 秒，10 次</title></path>
+<path d="M263 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M263 287h11v-30h-11z" fill="#107e83"><title>80–90 秒，10 次</title></path>
+<path d="M276 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M276 287h11v-30h-11z" fill="#107e83"><title>90–100 秒，10 次</title></path>
+<path d="M289 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M289 287h11v-30h-11z" fill="#107e83"><title>100–110 秒，10 次</title></path>
+<path d="M302 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M302 287h11v-30h-11z" fill="#107e83"><title>110–120 秒，10 次</title></path>
+<path d="M315 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M315 287h11v-30h-11z" fill="#107e83"><title>120–130 秒，10 次</title></path>
+<path d="M328 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M328 287h11v-30h-11z" fill="#107e83"><title>130–140 秒，10 次</title></path>
+<path d="M341 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M341 287h11v-30h-11z" fill="#107e83"><title>140–150 秒，10 次</title></path>
+<path d="M354 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M354 287h11v-30h-11z" fill="#107e83"><title>150–160 秒，10 次</title></path>
+<path d="M367 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M367 287h11v-30h-11z" fill="#107e83"><title>160–170 秒，10 次</title></path>
+<path d="M380 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M380 287h11v-30h-11z" fill="#107e83"><title>170–180 秒，10 次</title></path>
+<path d="M393 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M393 287h11v-30h-11z" fill="#107e83"><title>180–190 秒，10 次</title></path>
+<path d="M406 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M406 287h11v-30h-11z" fill="#107e83"><title>190–200 秒，10 次</title></path>
+<path d="M419 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M419 287h11v-30h-11z" fill="#107e83"><title>200–210 秒，10 次</title></path>
+<path d="M432 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M432 287h11v-30h-11z" fill="#107e83"><title>210–220 秒，10 次</title></path>
+<path d="M445 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M445 287h11v-30h-11z" fill="#107e83"><title>220–230 秒，10 次</title></path>
+<path d="M458 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M458 287h11v-30h-11z" fill="#107e83"><title>230–240 秒，10 次</title></path>
+<path d="M471 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M471 287h11v-30h-11z" fill="#107e83"><title>240–250 秒，10 次</title></path>
+<path d="M484 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M484 287h11v-30h-11z" fill="#107e83"><title>250–260 秒，10 次</title></path>
+<path d="M497 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M497 287h11v-30h-11z" fill="#107e83"><title>260–270 秒，10 次</title></path>
+<path d="M510 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M510 287h11v-30h-11z" fill="#107e83"><title>270–280 秒，10 次</title></path>
+<path d="M523 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M523 287h11v-30h-11z" fill="#107e83"><title>280–290 秒，10 次</title></path>
+<path d="M536 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M536 287h11v-30h-11z" fill="#107e83"><title>290–300 秒，10 次</title></path>
+<path d="M549 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M549 287h11v-30h-11z" fill="#107e83"><title>300–310 秒，10 次</title></path>
+<path d="M562 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M562 287h11v-30h-11z" fill="#107e83"><title>310–320 秒，10 次</title></path>
+<path d="M575 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M575 287h11v-30h-11z" fill="#107e83"><title>320–330 秒，10 次</title></path>
+<path d="M588 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M588 287h11v-30h-11z" fill="#107e83"><title>330–340 秒，10 次</title></path>
+<path d="M601 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M601 287h11v-30h-11z" fill="#107e83"><title>340–350 秒，10 次</title></path>
+<path d="M614 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M614 287h11v-30h-11z" fill="#107e83"><title>350–360 秒，10 次</title></path>
+<path d="M627 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M627 287h11v-30h-11z" fill="#107e83"><title>360–370 秒，10 次</title></path>
+<path d="M640 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M640 287h11v-30h-11z" fill="#107e83"><title>370–380 秒，10 次</title></path>
+<path d="M653 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M653 287h11v-30h-11z" fill="#107e83"><title>380–390 秒，10 次</title></path>
+<path d="M666 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M666 287h11v-30h-11z" fill="#107e83"><title>390–400 秒，10 次</title></path>
+<path d="M679 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M679 287h11v-30h-11z" fill="#107e83"><title>400–410 秒，10 次</title></path>
+<path d="M692 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M692 287h11v-30h-11z" fill="#107e83"><title>410–420 秒，10 次</title></path>
+<path d="M705 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M705 287h11v-30h-11z" fill="#107e83"><title>420–430 秒，10 次</title></path>
+<path d="M718 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M718 287h11v-30h-11z" fill="#107e83"><title>430–440 秒，10 次</title></path>
+<path d="M731 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M731 287h11v-30h-11z" fill="#107e83"><title>440–450 秒，10 次</title></path>
+<path d="M744 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M744 287h11v-30h-11z" fill="#107e83"><title>450–460 秒，10 次</title></path>
+<path d="M757 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M757 287h11v-30h-11z" fill="#107e83"><title>460–470 秒，10 次</title></path>
+<path d="M770 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M770 287h11v-30h-11z" fill="#107e83"><title>470–480 秒，10 次</title></path>
+<path d="M783 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M783 287h11v-30h-11z" fill="#107e83"><title>480–490 秒，10 次</title></path>
+<path d="M796 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M796 287h11v-30h-11z" fill="#107e83"><title>490–500 秒，10 次</title></path>
+<path d="M809 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M809 287h11v-30h-11z" fill="#107e83"><title>500–510 秒，10 次</title></path>
+<path d="M822 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M822 287h11v-30h-11z" fill="#107e83"><title>510–520 秒，10 次</title></path>
+<path d="M835 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M835 287h11v-30h-11z" fill="#107e83"><title>520–530 秒，10 次</title></path>
+<path d="M848 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M848 287h11v-30h-11z" fill="#107e83"><title>530–540 秒，10 次</title></path>
+<path d="M861 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M861 287h11v-30h-11z" fill="#107e83"><title>540–550 秒，10 次</title></path>
+<path d="M874 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M874 287h11v-30h-11z" fill="#107e83"><title>550–560 秒，10 次</title></path>
+<path d="M887 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M887 287h11v-30h-11z" fill="#107e83"><title>560–570 秒，10 次</title></path>
+<path d="M900 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M900 287h11v-30h-11z" fill="#107e83"><title>570–580 秒，10 次</title></path>
+<path d="M913 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M913 287h11v-30h-11z" fill="#107e83"><title>580–590 秒，10 次</title></path>
+<path d="M926 287h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M926 287h11v-30h-11z" fill="#107e83"><title>590–600 秒，10 次</title></path>
+<text x="30" y="322" font-size="13" fill="#17324a" text-anchor="start">设备 54 · 任务 42</text>
+<text x="1004" y="322" font-size="14" fill="#17324a" text-anchor="end">600</text>
+<path d="M159 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M159 332h11v-30h-11z" fill="#107e83"><title>0–10 秒，10 次</title></path>
+<path d="M172 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M172 332h11v-30h-11z" fill="#107e83"><title>10–20 秒，10 次</title></path>
+<path d="M185 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M185 332h11v-30h-11z" fill="#107e83"><title>20–30 秒，10 次</title></path>
+<path d="M198 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M198 332h11v-30h-11z" fill="#107e83"><title>30–40 秒，10 次</title></path>
+<path d="M211 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M211 332h11v-30h-11z" fill="#107e83"><title>40–50 秒，10 次</title></path>
+<path d="M224 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M224 332h11v-30h-11z" fill="#107e83"><title>50–60 秒，10 次</title></path>
+<path d="M237 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M237 332h11v-30h-11z" fill="#107e83"><title>60–70 秒，10 次</title></path>
+<path d="M250 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M250 332h11v-30h-11z" fill="#107e83"><title>70–80 秒，10 次</title></path>
+<path d="M263 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M263 332h11v-30h-11z" fill="#107e83"><title>80–90 秒，10 次</title></path>
+<path d="M276 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M276 332h11v-30h-11z" fill="#107e83"><title>90–100 秒，10 次</title></path>
+<path d="M289 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M289 332h11v-30h-11z" fill="#107e83"><title>100–110 秒，10 次</title></path>
+<path d="M302 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M302 332h11v-30h-11z" fill="#107e83"><title>110–120 秒，10 次</title></path>
+<path d="M315 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M315 332h11v-30h-11z" fill="#107e83"><title>120–130 秒，10 次</title></path>
+<path d="M328 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M328 332h11v-30h-11z" fill="#107e83"><title>130–140 秒，10 次</title></path>
+<path d="M341 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M341 332h11v-30h-11z" fill="#107e83"><title>140–150 秒，10 次</title></path>
+<path d="M354 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M354 332h11v-30h-11z" fill="#107e83"><title>150–160 秒，10 次</title></path>
+<path d="M367 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M367 332h11v-30h-11z" fill="#107e83"><title>160–170 秒，10 次</title></path>
+<path d="M380 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M380 332h11v-30h-11z" fill="#107e83"><title>170–180 秒，10 次</title></path>
+<path d="M393 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M393 332h11v-30h-11z" fill="#107e83"><title>180–190 秒，10 次</title></path>
+<path d="M406 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M406 332h11v-30h-11z" fill="#107e83"><title>190–200 秒，10 次</title></path>
+<path d="M419 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M419 332h11v-30h-11z" fill="#107e83"><title>200–210 秒，10 次</title></path>
+<path d="M432 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M432 332h11v-30h-11z" fill="#107e83"><title>210–220 秒，10 次</title></path>
+<path d="M445 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M445 332h11v-30h-11z" fill="#107e83"><title>220–230 秒，10 次</title></path>
+<path d="M458 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M458 332h11v-30h-11z" fill="#107e83"><title>230–240 秒，10 次</title></path>
+<path d="M471 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M471 332h11v-30h-11z" fill="#107e83"><title>240–250 秒，10 次</title></path>
+<path d="M484 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M484 332h11v-30h-11z" fill="#107e83"><title>250–260 秒，10 次</title></path>
+<path d="M497 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M497 332h11v-30h-11z" fill="#107e83"><title>260–270 秒，10 次</title></path>
+<path d="M510 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M510 332h11v-30h-11z" fill="#107e83"><title>270–280 秒，10 次</title></path>
+<path d="M523 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M523 332h11v-30h-11z" fill="#107e83"><title>280–290 秒，10 次</title></path>
+<path d="M536 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M536 332h11v-30h-11z" fill="#107e83"><title>290–300 秒，10 次</title></path>
+<path d="M549 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M549 332h11v-30h-11z" fill="#107e83"><title>300–310 秒，10 次</title></path>
+<path d="M562 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M562 332h11v-30h-11z" fill="#107e83"><title>310–320 秒，10 次</title></path>
+<path d="M575 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M575 332h11v-30h-11z" fill="#107e83"><title>320–330 秒，10 次</title></path>
+<path d="M588 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M588 332h11v-30h-11z" fill="#107e83"><title>330–340 秒，10 次</title></path>
+<path d="M601 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M601 332h11v-30h-11z" fill="#107e83"><title>340–350 秒，10 次</title></path>
+<path d="M614 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M614 332h11v-30h-11z" fill="#107e83"><title>350–360 秒，10 次</title></path>
+<path d="M627 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M627 332h11v-30h-11z" fill="#107e83"><title>360–370 秒，10 次</title></path>
+<path d="M640 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M640 332h11v-30h-11z" fill="#107e83"><title>370–380 秒，10 次</title></path>
+<path d="M653 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M653 332h11v-30h-11z" fill="#107e83"><title>380–390 秒，10 次</title></path>
+<path d="M666 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M666 332h11v-30h-11z" fill="#107e83"><title>390–400 秒，10 次</title></path>
+<path d="M679 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M679 332h11v-30h-11z" fill="#107e83"><title>400–410 秒，10 次</title></path>
+<path d="M692 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M692 332h11v-30h-11z" fill="#107e83"><title>410–420 秒，10 次</title></path>
+<path d="M705 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M705 332h11v-30h-11z" fill="#107e83"><title>420–430 秒，10 次</title></path>
+<path d="M718 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M718 332h11v-30h-11z" fill="#107e83"><title>430–440 秒，10 次</title></path>
+<path d="M731 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M731 332h11v-30h-11z" fill="#107e83"><title>440–450 秒，10 次</title></path>
+<path d="M744 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M744 332h11v-30h-11z" fill="#107e83"><title>450–460 秒，10 次</title></path>
+<path d="M757 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M757 332h11v-30h-11z" fill="#107e83"><title>460–470 秒，10 次</title></path>
+<path d="M770 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M770 332h11v-30h-11z" fill="#107e83"><title>470–480 秒，10 次</title></path>
+<path d="M783 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M783 332h11v-30h-11z" fill="#107e83"><title>480–490 秒，10 次</title></path>
+<path d="M796 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M796 332h11v-30h-11z" fill="#107e83"><title>490–500 秒，10 次</title></path>
+<path d="M809 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M809 332h11v-30h-11z" fill="#107e83"><title>500–510 秒，10 次</title></path>
+<path d="M822 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M822 332h11v-30h-11z" fill="#107e83"><title>510–520 秒，10 次</title></path>
+<path d="M835 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M835 332h11v-30h-11z" fill="#107e83"><title>520–530 秒，10 次</title></path>
+<path d="M848 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M848 332h11v-30h-11z" fill="#107e83"><title>530–540 秒，10 次</title></path>
+<path d="M861 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M861 332h11v-30h-11z" fill="#107e83"><title>540–550 秒，10 次</title></path>
+<path d="M874 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M874 332h11v-30h-11z" fill="#107e83"><title>550–560 秒，10 次</title></path>
+<path d="M887 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M887 332h11v-30h-11z" fill="#107e83"><title>560–570 秒，10 次</title></path>
+<path d="M900 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M900 332h11v-30h-11z" fill="#107e83"><title>570–580 秒，10 次</title></path>
+<path d="M913 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M913 332h11v-30h-11z" fill="#107e83"><title>580–590 秒，10 次</title></path>
+<path d="M926 332h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M926 332h11v-30h-11z" fill="#107e83"><title>590–600 秒，10 次</title></path>
+<text x="30" y="367" font-size="13" fill="#17324a" text-anchor="start">设备 55 · 任务 43</text>
+<text x="1004" y="367" font-size="14" fill="#17324a" text-anchor="end">503</text>
+<path d="M159 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M159 377h11v-30h-11z" fill="#107e83"><title>0–10 秒，10 次</title></path>
+<path d="M172 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M172 377h11v-30h-11z" fill="#107e83"><title>10–20 秒，10 次</title></path>
+<path d="M185 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M185 377h11v-30h-11z" fill="#107e83"><title>20–30 秒，10 次</title></path>
+<path d="M198 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M198 377h11v-30h-11z" fill="#107e83"><title>30–40 秒，10 次</title></path>
+<path d="M211 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M211 377h11v-30h-11z" fill="#107e83"><title>40–50 秒，10 次</title></path>
+<path d="M224 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M224 377h11v-30h-11z" fill="#107e83"><title>50–60 秒，10 次</title></path>
+<path d="M237 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M237 377h11v-30h-11z" fill="#107e83"><title>60–70 秒，10 次</title></path>
+<path d="M250 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M250 377h11v-30h-11z" fill="#107e83"><title>70–80 秒，10 次</title></path>
+<path d="M263 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M263 377h11v-30h-11z" fill="#107e83"><title>80–90 秒，10 次</title></path>
+<path d="M276 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M276 377h11v-30h-11z" fill="#107e83"><title>90–100 秒，10 次</title></path>
+<path d="M289 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M289 377h11v-30h-11z" fill="#107e83"><title>100–110 秒，10 次</title></path>
+<path d="M302 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M302 377h11v-30h-11z" fill="#107e83"><title>110–120 秒，10 次</title></path>
+<path d="M315 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M315 377h11v-30h-11z" fill="#107e83"><title>120–130 秒，10 次</title></path>
+<path d="M328 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M328 377h11v-30h-11z" fill="#107e83"><title>130–140 秒，10 次</title></path>
+<path d="M341 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M341 377h11v-30h-11z" fill="#107e83"><title>140–150 秒，10 次</title></path>
+<path d="M354 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M354 377h11v-30h-11z" fill="#107e83"><title>150–160 秒，10 次</title></path>
+<path d="M367 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M367 377h11v-30h-11z" fill="#107e83"><title>160–170 秒，10 次</title></path>
+<path d="M380 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M380 377h11v-30h-11z" fill="#107e83"><title>170–180 秒，10 次</title></path>
+<path d="M393 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M393 377h11v-30h-11z" fill="#107e83"><title>180–190 秒，10 次</title></path>
+<path d="M406 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M406 377h11v-30h-11z" fill="#107e83"><title>190–200 秒，10 次</title></path>
+<path d="M419 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M419 377h11v-30h-11z" fill="#107e83"><title>200–210 秒，10 次</title></path>
+<path d="M432 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M432 377h11v-30h-11z" fill="#107e83"><title>210–220 秒，10 次</title></path>
+<path d="M445 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M445 377h11v-30h-11z" fill="#107e83"><title>220–230 秒，10 次</title></path>
+<path d="M458 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M458 377h11v-30h-11z" fill="#107e83"><title>230–240 秒，10 次</title></path>
+<path d="M471 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M471 377h11v-30h-11z" fill="#107e83"><title>240–250 秒，10 次</title></path>
+<path d="M484 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M484 377h11v-30h-11z" fill="#107e83"><title>250–260 秒，10 次</title></path>
+<path d="M497 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M497 377h11v-30h-11z" fill="#107e83"><title>260–270 秒，10 次</title></path>
+<path d="M510 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M510 377h11v-30h-11z" fill="#107e83"><title>270–280 秒，10 次</title></path>
+<path d="M523 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M523 377h11v-30h-11z" fill="#107e83"><title>280–290 秒，10 次</title></path>
+<path d="M536 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M536 377h11v-30h-11z" fill="#107e83"><title>290–300 秒，10 次</title></path>
+<path d="M549 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M562 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M575 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M588 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M601 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M614 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M627 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M640 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M653 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M666 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M666 377h11v-9h-11z" fill="#107e83"><title>390–400 秒，3 次</title></path>
+<path d="M679 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M679 377h11v-30h-11z" fill="#107e83"><title>400–410 秒，10 次</title></path>
+<path d="M692 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M692 377h11v-30h-11z" fill="#107e83"><title>410–420 秒，10 次</title></path>
+<path d="M705 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M705 377h11v-30h-11z" fill="#107e83"><title>420–430 秒，10 次</title></path>
+<path d="M718 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M718 377h11v-30h-11z" fill="#107e83"><title>430–440 秒，10 次</title></path>
+<path d="M731 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M731 377h11v-30h-11z" fill="#107e83"><title>440–450 秒，10 次</title></path>
+<path d="M744 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M744 377h11v-30h-11z" fill="#107e83"><title>450–460 秒，10 次</title></path>
+<path d="M757 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M757 377h11v-30h-11z" fill="#107e83"><title>460–470 秒，10 次</title></path>
+<path d="M770 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M770 377h11v-30h-11z" fill="#107e83"><title>470–480 秒，10 次</title></path>
+<path d="M783 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M783 377h11v-30h-11z" fill="#107e83"><title>480–490 秒，10 次</title></path>
+<path d="M796 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M796 377h11v-30h-11z" fill="#107e83"><title>490–500 秒，10 次</title></path>
+<path d="M809 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M809 377h11v-30h-11z" fill="#107e83"><title>500–510 秒，10 次</title></path>
+<path d="M822 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M822 377h11v-30h-11z" fill="#107e83"><title>510–520 秒，10 次</title></path>
+<path d="M835 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M835 377h11v-30h-11z" fill="#107e83"><title>520–530 秒，10 次</title></path>
+<path d="M848 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M848 377h11v-30h-11z" fill="#107e83"><title>530–540 秒，10 次</title></path>
+<path d="M861 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M861 377h11v-30h-11z" fill="#107e83"><title>540–550 秒，10 次</title></path>
+<path d="M874 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M874 377h11v-30h-11z" fill="#107e83"><title>550–560 秒，10 次</title></path>
+<path d="M887 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M887 377h11v-30h-11z" fill="#107e83"><title>560–570 秒，10 次</title></path>
+<path d="M900 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M900 377h11v-30h-11z" fill="#107e83"><title>570–580 秒，10 次</title></path>
+<path d="M913 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M913 377h11v-30h-11z" fill="#107e83"><title>580–590 秒，10 次</title></path>
+<path d="M926 377h11v-30h-11z" fill="#e5ebf1"/>
+<path d="M926 377h11v-30h-11z" fill="#107e83"><title>590–600 秒，10 次</title></path>
+<text x="236.0" y="104" font-size="13" fill="#3462be" text-anchor="middle">拆分电流</text>
+<path d="M236.0 110 V385" stroke="#3462be" stroke-dasharray="3 4"/>
+<text x="392.0" y="104" font-size="13" fill="#3462be" text-anchor="middle">改为 2 秒</text>
+<path d="M392.0 110 V385" stroke="#3462be" stroke-dasharray="3 4"/>
+<text x="548.7" y="104" font-size="13" fill="#bd4d22" text-anchor="middle">断线</text>
+<path d="M548.7 110 V385" stroke="#bd4d22" stroke-dasharray="3 4"/>
+<text x="665.0" y="104" font-size="13" fill="#bd4d22" text-anchor="middle">恢复监听</text>
+<path d="M665.0 110 V385" stroke="#bd4d22" stroke-dasharray="3 4"/>
+<text x="30" y="436" font-size="13" fill="#49647c" text-anchor="start">蓝色为独立电流任务。恢复监听后，采集器仍可能在等待退避结束。</text>
+</g></svg>

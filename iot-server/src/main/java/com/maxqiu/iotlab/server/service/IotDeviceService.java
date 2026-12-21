@@ -1,7 +1,9 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.util.List;
+import java.util.Objects;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,11 +15,15 @@ import com.maxqiu.iotlab.server.dto.DeviceRequest;
 import com.maxqiu.iotlab.server.entity.IotDevice;
 import com.maxqiu.iotlab.server.mapper.IotDeviceMapper;
 
+import lombok.RequiredArgsConstructor;
+
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
+@RequiredArgsConstructor
 public class IotDeviceService extends ServiceImpl<IotDeviceMapper, IotDevice> {
+    private final ApplicationEventPublisher events;
 
     public List<IotDevice> listDevices() {
         LambdaQueryWrapper<IotDevice> query = new LambdaQueryWrapper<>();
@@ -52,9 +58,7 @@ public class IotDeviceService extends ServiceImpl<IotDeviceMapper, IotDevice> {
 
     @Transactional
     public IotDevice saveDevice(Long id, DeviceRequest request) {
-        if (id != null) {
-            lockDevice(id);
-        }
+        IotDevice previous = id == null ? null : lockDevice(id);
         String deviceCode = request.deviceCode().strip();
         LambdaQueryWrapper<IotDevice> query = new LambdaQueryWrapper<>();
         query.eq(IotDevice::getDeviceCode, deviceCode);
@@ -78,6 +82,25 @@ public class IotDeviceService extends ServiceImpl<IotDeviceMapper, IotDevice> {
         } else if (!updateById(device)) {
             throw new ResponseStatusException(CONFLICT, "设备配置更新失败");
         }
-        return requireDevice(device.getId());
+        IotDevice saved = requireDevice(device.getId());
+        if (previous != null && connectionChanged(previous, saved)) {
+            events.publishEvent(new DeviceConnectionChanged(saved.getId()));
+        }
+        return saved;
+    }
+
+    private boolean connectionChanged(IotDevice previous, IotDevice saved) {
+        return !Objects.equals(previous.getHost(), saved.getHost())
+                || !Objects.equals(previous.getPort(), saved.getPort())
+                || !Objects.equals(previous.getUnitId(), saved.getUnitId())
+                || !Objects.equals(previous.getEnabled(), saved.getEnabled());
+    }
+
+    /** 调用方已锁定设备并检查关联关系。 */
+    void removeDevice(long deviceId) {
+        if (!removeById(deviceId)) {
+            throw new ResponseStatusException(CONFLICT, "设备删除失败");
+        }
+        events.publishEvent(new DeviceConnectionChanged(deviceId));
     }
 }

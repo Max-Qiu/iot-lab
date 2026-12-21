@@ -2,6 +2,7 @@ package com.maxqiu.iotlab.server.service;
 
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,6 +27,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public class IotPointService extends ServiceImpl<IotPointMapper, IotPoint> {
     private final IotDeviceService devices;
     private final IotCollectTaskService tasks;
+    private final ApplicationEventPublisher events;
 
     public IotPoint requirePoint(long id) {
         return requireExisting(getById(id));
@@ -77,6 +79,7 @@ public class IotPointService extends ServiceImpl<IotPointMapper, IotPoint> {
         IotPoint point = buildPoint(deviceId, null, request);
         point.setDeviceId(deviceId);
         save(point);
+        events.publishEvent(new CollectionScheduleChanged());
         return point;
     }
 
@@ -102,6 +105,7 @@ public class IotPointService extends ServiceImpl<IotPointMapper, IotPoint> {
         if (!update(changes, updateWrapper)) {
             throw new ResponseStatusException(CONFLICT, "点位配置更新失败，请刷新后重试");
         }
+        events.publishEvent(new CollectionScheduleChanged());
         return requirePoint(id);
     }
 
@@ -138,9 +142,11 @@ public class IotPointService extends ServiceImpl<IotPointMapper, IotPoint> {
         return point;
     }
 
+    @Transactional
     public void deletePoint(long id) {
         if (!removeById(id)) {
             throw new ResponseStatusException(NOT_FOUND, "点位不存在");
         }
+        events.publishEvent(new CollectionScheduleChanged());
     }
 }

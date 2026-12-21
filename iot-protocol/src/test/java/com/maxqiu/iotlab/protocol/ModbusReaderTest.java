@@ -13,8 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import com.digitalpetri.modbus.FunctionCode;
-import com.digitalpetri.modbus.Modbus;
-import com.digitalpetri.modbus.tcp.Netty;
+import com.digitalpetri.modbus.exceptions.ModbusException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
@@ -23,10 +22,14 @@ import com.maxqiu.iotlab.protocol.enums.ModbusDataType;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** 用回环端口模拟四种读取响应，直接检查客户端发出的地址、功能码和数量。 */
 class ModbusReaderTest {
     private static final HexFormat HEX = HexFormat.ofDelimiter(" ");
+    private final ProtocolClientFactory factory = ModbusReader::new;
 
     @Test
     void readsBitsAndRegistersOnOneConnection() throws Exception {
@@ -40,10 +43,11 @@ class ModbusReaderTest {
                     exchange(socket, "02 00 08 00 01", "02 01 00");
                     exchange(socket, "03 00 09 00 01", "03 02 FF 9C");
                     exchange(socket, "04 00 0A 00 02", "04 04 00 00 41 CC");
+                    exchange(socket, "03 00 0C 00 01", "83 02");
                 }
                 return null;
             });
-            try (ModbusReader reader = new ModbusReader("127.0.0.1", server.getLocalPort(), 7, 2000)) {
+            try (ProtocolClient reader = factory.open("127.0.0.1", server.getLocalPort(), 7, 2000)) {
                 ModbusReadSpec coil = new ModbusReadSpec(FunctionCode.READ_COILS, 7, ModbusDataType.BOOL, null, null, null);
                 ModbusReadSpec input = new ModbusReadSpec(FunctionCode.READ_DISCRETE_INPUTS, 8, ModbusDataType.BOOL, null, null, null);
                 ModbusReadSpec holding = new ModbusReadSpec(FunctionCode.READ_HOLDING_REGISTERS, 9,
@@ -54,8 +58,29 @@ class ModbusReaderTest {
                 assertEquals(false, input.decode(reader.read(input)));
                 assertEquals(new BigDecimal("-10.0"), holding.decode(reader.read(holding)));
                 assertEquals(new BigDecimal("25.5"), registers.decode(reader.read(registers)));
+                ModbusReadSpec invalidAddress = new ModbusReadSpec(FunctionCode.READ_HOLDING_REGISTERS, 12,
+                        ModbusDataType.UINT16, ModbusByteOrder.ABCD, BigDecimal.ONE, BigDecimal.ZERO);
+                ProtocolException failure = assertThrows(ProtocolException.class, () -> reader.read(invalidAddress));
+                assertEquals(ProtocolException.Kind.DEVICE_RESPONSE, failure.getKind());
+                assertTrue(failure.getMessage().contains("FC03"));
+                assertTrue(failure.getMessage().contains("0x02"));
+                assertTrue(failure.getMessage().contains("非法数据地址"));
+                assertTrue(failure.getMessage().contains("起始地址 12，数量 1"));
+                assertInstanceOf(ModbusException.class, failure.getCause());
             }
             simulator.get();
+        }
+    }
+
+    @Test
+    void classifiesTimeoutWithoutLosingDriverCause() throws Exception {
+        // 允许 TCP 握手但不发送任何响应，确保超时发生在读取阶段。
+        try (ServerSocket silent = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
+             ProtocolClient client = factory.open("127.0.0.1", silent.getLocalPort(), 7, 500)) {
+            ModbusReadSpec coil = new ModbusReadSpec(FunctionCode.READ_COILS, 0, ModbusDataType.BOOL, null, null, null);
+            ProtocolException failure = assertThrows(ProtocolException.class, () -> client.read(coil));
+            assertEquals(ProtocolException.Kind.TIMEOUT, failure.getKind());
+            assertInstanceOf(ModbusException.class, failure.getCause());
         }
     }
 
@@ -80,7 +105,6 @@ class ModbusReaderTest {
 
     @AfterAll
     static void releaseSharedResources() {
-        Netty.releaseSharedResources();
-        Modbus.releaseSharedResources();
+        ModbusReader.releaseSharedResources();
     }
 }

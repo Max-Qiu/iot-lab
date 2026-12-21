@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -35,7 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 通过 Spring MVC、MyBatis-Plus 和 MySQL 验证增删改查。使用独立测试数据，每个用例结束后回滚。
  * MySQL 的自增序号仍可能前移。执行前请确认是开发库，运行模拟器并导入 sql/week02.sql。
  */
-@SpringBootTest
+@SpringBootTest(properties = "iot.collection.enabled=false")
+// 示例设备会保留长连接，避免其他测试上下文关闭共享驱动后继续复用旧客户端。
+@DirtiesContext
 @Transactional
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @RequiredArgsConstructor
@@ -61,6 +64,29 @@ class IotApiIT {
         mvc.perform(post(TASKS + "/10/execute")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].rawHex").value("08 9D")).andExpect(jsonPath("$[0].value").value(220.5))
                 .andExpect(jsonPath("$[1].rawHex").value("02 0B")).andExpect(jsonPath("$[1].value").value(5.23));
+    }
+
+    @Test
+    void updatesTaskFrequencyAndRejectsInvalidDeviceOrInterval() throws Exception {
+        IotDeviceVO device = create(DEVICES, deviceBody(), IotDeviceVO.class);
+        String original = taskBody(device.id(), 2000);
+        IotCollectTaskVO task = create(TASKS, original, IotCollectTaskVO.class);
+        String path = TASKS + "/" + task.id();
+        String updated = """
+                {"deviceId":%d,"taskName":"电表快速采集","intervalMs":200,"timeoutMs":500,"retryCount":1,"enabled":0}
+                """.formatted(device.id());
+        mvc.perform(put(path).contentType(APPLICATION_JSON).content(updated))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(task.id()))
+                .andExpect(jsonPath("$.intervalMs").value(200)).andExpect(jsonPath("$.timeoutMs").value(500))
+                .andExpect(jsonPath("$.retryCount").value(1)).andExpect(jsonPath("$.enabled").value(0));
+        mvc.perform(put(path).contentType(APPLICATION_JSON).content(updated.replace("\"intervalMs\":200", "\"intervalMs\":0")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put(path).contentType(APPLICATION_JSON).content(taskBody(1L, 500)))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put(path).contentType(APPLICATION_JSON).content(original))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.enabled").value(1));
+        mvc.perform(delete(path)).andExpect(status().isNoContent());
+        mvc.perform(put(path).contentType(APPLICATION_JSON).content(original)).andExpect(status().isNotFound());
     }
 
     @Test

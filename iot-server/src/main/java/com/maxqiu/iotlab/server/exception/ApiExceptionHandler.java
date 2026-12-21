@@ -1,7 +1,5 @@
 package com.maxqiu.iotlab.server.exception;
 
-import java.net.SocketTimeoutException;
-import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -15,11 +13,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.digitalpetri.modbus.exceptions.ModbusException;
-import com.digitalpetri.modbus.exceptions.ModbusResponseException;
-import com.digitalpetri.modbus.exceptions.ModbusTimeoutException;
-import io.netty.channel.ConnectTimeoutException;
-
+import com.maxqiu.iotlab.protocol.ProtocolException;
 import com.maxqiu.iotlab.server.vo.ApiErrorVO;
 
 @RestControllerAdvice
@@ -60,20 +54,11 @@ public class ApiExceptionHandler {
         return error(HttpStatus.valueOf(exception.getStatusCode().value()), exception.getReason());
     }
 
-    @ExceptionHandler(ModbusException.class)
-    ResponseEntity<ApiErrorVO> modbusError(ModbusException exception) {
-        // 客户端可能把建连失败或超时包装在 ModbusExecutionException 中。
-        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ModbusResponseException response) {
-                return error(HttpStatus.BAD_GATEWAY, "设备异常响应，功能码 FC%02X，异常码 0x%02X"
-                        .formatted(response.getFunctionCode() & 0x7F, response.getExceptionCode()));
-            }
-            if (cause instanceof ModbusTimeoutException || cause instanceof TimeoutException
-                    || cause instanceof SocketTimeoutException || cause instanceof ConnectTimeoutException) {
-                return error(HttpStatus.GATEWAY_TIMEOUT, "Modbus 连接或读取超时");
-            }
-        }
-        return error(HttpStatus.BAD_GATEWAY, "Modbus 连接或通信失败，请检查设备地址、端口和模拟器状态");
+    @ExceptionHandler(ProtocolException.class)
+    ResponseEntity<ApiErrorVO> protocolError(ProtocolException exception) {
+        HttpStatus status = exception.getKind() == ProtocolException.Kind.TIMEOUT
+                ? HttpStatus.GATEWAY_TIMEOUT : HttpStatus.BAD_GATEWAY;
+        return error(status, exception.getMessage());
     }
 
     private ResponseEntity<ApiErrorVO> error(HttpStatus status, String message) {
