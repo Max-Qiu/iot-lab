@@ -1,0 +1,44 @@
+{
+  "name": "iot-lab-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && tsc --noEmit -p tsconfig.node.json && vite build",
+    "preview": "vite preview",
+    "format": "prettier --write \"src/**/*.{js,ts,vue,css,json}\"",
+    "format:check": "prettier --check \"src/**/*.{js,ts,vue,css,json}\"",
+    "lint": "eslint src --ext .js,.ts,.vue",
+    "lint:fix": "eslint src --ext .js,.ts,.vue --fix",
+    "typecheck": "vue-tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "axios": "^1.16.0",
+    "echarts": "^6.0.0",
+    "element-plus": "2.14",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.32",
+    "vue-router": "^5.1.0"
+  },
+  "devDependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.9.3",
+    "@vitejs/plugin-vue": "^6.0.6",
+    "eslint": "^10.4.0",
+    "eslint-plugin-vue": "^10.9.1",
+    "globals": "^17.6.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.8.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.59.3",
+    "unplugin-auto-import": "^21.0.0",
+    "unplugin-vue-components": "^32.0.0",
+    "vite": "^8.0.10",
+    "vitest": "^4.1.0",
+    "vue-tsc": "^3.2.9"
+  },
+  "packageManager": "pnpm@10.34.10"
+}

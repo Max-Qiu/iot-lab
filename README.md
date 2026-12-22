@@ -13,6 +13,31 @@ python -m venv iot-simulator/.venv
 & .\iot-simulator\.venv\Scripts\python.exe -m pip install -r .\iot-simulator\requirements.txt
 ```
 
+## 第 5 周管理端
+
+[iot-web](iot-web/) 使用 Vue 3、TypeScript、Vite、Element Plus 和 Pinia。开发环境使用 Node.js 24，`package.json` 固定 pnpm 版本。以下命令从仓库根目录执行，已安装 pnpm 时可直接用 `pnpm` 代替 `corepack pnpm`。
+
+```powershell
+Set-Location iot-web
+corepack pnpm install --frozen-lockfile
+corepack pnpm dev
+```
+
+打开 [设备总览](http://127.0.0.1:35172/devices) 或 [采集任务](http://127.0.0.1:35172/collect-tasks)。进入页面和手动刷新只发起配置查询，搜索在浏览器本地完成。启用状态来自配置，不代表设备在线。请求失败时统计显示为破折号，后端恢复后可点击“重新加载”。
+
+开发服务器仅监听本机，端口被占用时会报错。[Vite 代理](iot-web/vite.config.ts) 将 `/api` 和预留的 `/ws` 原样转发到 `http://127.0.0.1:8080`。修改目标地址可在 `iot-web/.env.development.local` 中设置 `VITE_API_TARGET` 并重启前端。生产部署需要为这两个路径配置同源转发，并将页面路由回退到 `index.html`。
+
+查看真实配置需先准备 MySQL 并[启动服务端](#使用-apifox-手动采集)。只查配置时可在后端启动参数中加入 `--iot.collection.enabled=false`，避免自动轮询。当前页面未接入登录和设备控制，运行时请保持本机隔离。前端只读模式不限制其他客户端对后端接口的访问。
+
+在 `iot-web` 下执行以下检查。构建包含 Vue 和 Vite 配置的类型检查。接口测试使用模拟响应，无需连接数据库。
+
+```powershell
+corepack pnpm test
+corepack pnpm lint
+corepack pnpm format:check
+corepack pnpm build
+```
+
 ## 读取模拟电表
 
 在第一个终端启动[模拟器](iot-simulator/server.py)，保持运行。它监听 `127.0.0.1:1502`，Unit ID 为 1。联调结束后按 `Ctrl+C` 停止。

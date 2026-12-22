@@ -1,0 +1,48 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --el-color-primary: #2463eb;
+  --line: #e2e8f1;
+  --muted: #687993;
+  font:
+    14px/1.5 'Segoe UI',
+    'Microsoft YaHei',
+    'PingFang SC',
+    sans-serif;
+  color: #182942;
+  background: #f4f7fb;
+  font-variant-numeric: tabular-nums;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+button,
+input {
+  font-family: inherit;
+}
+.el-button {
+  border-radius: 7px;
+}
+.el-table {
+  --el-table-header-bg-color: #f7f9fc;
+  --el-table-header-text-color: #526782;
+  --el-table-border-color: #eef1f6;
+}
+.el-table .el-table__cell {
+  padding: 13px 0;
+}
+.el-table .cell {
+  padding: 0 18px;
+}
+.el-table th.el-table__cell {
+  font-size: 13px;
+  font-weight: 500;
+}

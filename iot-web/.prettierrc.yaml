@@ -1,0 +1,41 @@
+# Prettier 代码格式化配置
+# https://prettier.io/docs/en/options
+
+# 每行最大字符数
+printWidth: 120
+
+# 缩进空格数
+tabWidth: 2
+
+# 使用空格缩进（非 Tab）
+useTabs: false
+
+# 语句末尾不加分号
+semi: false
+
+# 使用单引号
+singleQuote: true
+
+# JSX 中使用双引号
+jsxSingleQuote: false
+
+# 尾随逗号：在 ES5 合法的地方加（对象、数组等末尾）
+trailingComma: 'es5'
+
+# 对象花括号内侧加空格：{ foo: bar }
+bracketSpacing: true
+
+# 对象花括号换行时，> 放在最后一个属性的同行
+bracketSameLine: false
+
+# 箭头函数参数始终加括号：(x) => x
+arrowParens: 'always'
+
+# 换行符使用 LF
+endOfLine: 'lf'
+
+# Vue 文件中 <script> 和 <style> 内容不额外缩进
+vueIndentScriptAndStyle: false
+
+# HTML 文件空白折叠
+htmlWhitespaceSensitivity: 'ignore'
