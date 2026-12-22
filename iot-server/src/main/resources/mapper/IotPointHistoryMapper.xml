@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.maxqiu.iotlab.server.mapper.IotPointHistoryMapper">
+    <insert id="insertSamples">
+        INSERT INTO iot_point_history
+            (sample_id, device_id, point_id, numeric_value, numeric_text, boolean_value,
+             raw_value, quality, collected_at, failure_type, failure_reason)
+        VALUES
+        <foreach collection="rows" item="row" separator=",">
+            (#{row.sampleId}, #{row.deviceId}, #{row.pointId}, #{row.numericValue}, #{row.numericText},
+             #{row.booleanValue}, #{row.rawValue}, #{row.quality}, #{row.collectedAt},
+             #{row.failureType}, #{row.failureReason})
+        </foreach>
+        <!-- 同批重复时不能给自增主键赋值。保持原样本不变，其他数据错误仍由数据库报出。 -->
+        ON DUPLICATE KEY UPDATE sample_id = sample_id
+    </insert>
+
+    <!-- MySQL Connector/J 的前向流式读取，避免在驱动中缓存整个查询区间的原始样本。 -->
+    <select id="scanNumbers" resultType="com.maxqiu.iotlab.server.entity.IotPointHistory"
+            resultSetType="FORWARD_ONLY" fetchSize="-2147483648" useCache="false">
+        SELECT collected_at, numeric_value, numeric_text
+        FROM iot_point_history
+        ${ew.customSqlSegment}
+    </select>
+</mapper>

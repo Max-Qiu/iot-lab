@@ -1,0 +1,18 @@
+2026-12-22T12:47:38.422+08:00  INFO 25864 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 52041 (http) with context path '/'
+2026-12-22T12:47:39.466+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，重发首条并补入迟到读数后，历史共 9 条，最后有效值 230，有效时间 "2026-01-01T00:00:00.000Z"，最近尝试 "2026-01-01T00:00:00.001Z"
+2026-12-22T12:47:39.499+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，历史第 1 页，2 条，总数 7，读数 [230.0, 226]
+2026-12-22T12:47:39.523+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，历史第 2 页，2 条，总数 7，读数 [224, 218]
+2026-12-22T12:47:39.543+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，历史第 3 页，2 条，总数 7，读数 [null, 222]
+2026-12-22T12:47:39.560+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，历史第 4 页，1 条，总数 7，读数 [220.0]
+2026-12-22T12:47:39.573+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，历史第 5 页，0 条，总数 7，读数 []
+2026-12-22T12:47:39.580+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，分钟最小值 218，最大值 226，平均值 222，有效条数 5
+2026-12-22T12:47:40.001+08:00  INFO 25864 --- [    virtual-220] c.m.iotlab.server.service.TestMeter      : 电表请求,52042,1797914860001,0,1,false
+2026-12-22T12:47:40.058+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，查询时间 2026-12-22T04:47:40.058262200Z，展示质量 GOOD，有效值 220.5，采集时间 "2026-12-22T04:47:40.002Z"，尝试时间 "2026-12-22T04:47:40.002Z"
+2026-12-22T12:47:40.394+08:00  INFO 25864 --- [    virtual-220] c.m.iotlab.server.service.TestMeter      : 电表请求,52042,1797914860394,0,1,false
+2026-12-22T12:47:40.793+08:00  INFO 25864 --- [    virtual-220] c.m.iotlab.server.service.TestMeter      : 电表请求,52042,1797914860793,0,1,true
+2026-12-22T12:47:41.093+08:00  WARN 25864 --- [iot-collector-3] c.m.i.s.service.CollectionScheduler      : 设备 76 任务 65 采集失败，类型 TIMEOUT，Modbus 连接或读取超时，已重试 0/0 次，退避 3000 ms
+2026-12-22T12:47:41.153+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，查询时间 2026-12-22T04:47:41.153390700Z，展示质量 BAD，有效值 220.5，采集时间 "2026-12-22T04:47:40.396Z"，尝试时间 "2026-12-22T04:47:41.092Z"
+2026-12-22T12:47:42.424+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，查询时间 2026-12-22T04:47:42.424406200Z，展示质量 STALE，有效值 220.5，采集时间 "2026-12-22T04:47:40.396Z"，尝试时间 "2026-12-22T04:47:41.092Z"
+2026-12-22T12:47:44.395+08:00  INFO 25864 --- [    virtual-232] c.m.iotlab.server.service.TestMeter      : 电表请求,52042,1797914864395,0,1,false
+2026-12-22T12:47:44.525+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，查询时间 2026-12-22T04:47:44.525859500Z，展示质量 GOOD，有效值 220.5，采集时间 "2026-12-22T04:47:44.396Z"，尝试时间 "2026-12-22T04:47:44.396Z"
+2026-12-22T12:47:44.678+08:00  INFO 25864 --- [           main] c.m.i.server.service.Week04AcceptanceIT  : 第四周验收，已核对测试设备 76、任务 65、点位 169、历史和 Redis 字段全部清理

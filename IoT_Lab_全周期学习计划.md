@@ -3,7 +3,7 @@ title: Java 工业物联网全周期学习与项目实战计划
 audience: 3年以上 Java 后端开发者
 mode: 纯软件模拟，Codex 结对学习
 version: 2.0
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Java 工业物联网全周期学习与项目实战计划
@@ -20,7 +20,7 @@ updated: 2026-12-21
 | 二 · 网关与多协议接入 | 11–12 | 工厂断网期间如何继续采集并在恢复后补传？ | MQTT 通信、可独立运行的边缘网关、补传对账 |
 | 二 · 网关与多协议接入 | 13–16 | 如何管理长期历史并接入不同协议的设备？ | 时序存储对比、OPC UA 订阅、Modbus RTU 模拟、多协议演示 |
 
-**当前进度**　第 1–3 周已完成。第 3 周已实现[批量读取](README.md#批量读取)、[协议客户端抽象](README.md#协议客户端)、[长连接管理](README.md#长连接管理)、[动态采集调度](README.md#动态采集调度)、[失败重试与断线恢复](README.md#失败重试与断线恢复)和[点位样本与数据质量](README.md#点位样本与数据质量)，通过了[五台电表十分钟验收](docs/week03-report.md)。下一步进入第 4 周，接入样本输出并实现 MySQL 历史存储和 Redis 最新值。下文勾选项代表已验证的工作，其余内容为计划。
+**当前进度**　第 1–4 周已完成。第 3 周已实现[批量读取](README.md#批量读取)、[协议客户端抽象](README.md#协议客户端)、[长连接管理](README.md#长连接管理)、[动态采集调度](README.md#动态采集调度)、[失败重试与断线恢复](README.md#失败重试与断线恢复)和[点位样本与数据质量](README.md#点位样本与数据质量)，通过了[五台电表十分钟验收](docs/week03-report.md)。第 4 周已完成 [4.1 MySQL 历史存储](README.md#第-4-周点位历史存储)、[4.2 有界队列与异步批量写入](README.md#历史异步批量写入)、[4.3 Redis 最新值与新鲜度](README.md#redis-最新值与新鲜度)、[4.4 点位分钟统计](README.md#点位分钟统计)、[4.5 实时与历史查询接口](README.md#实时与历史查询接口)和 [4.6 SQL 与接口交叉验收](docs/week04-report.md)。下一步进入第 5 周的 Vue 管理界面与实时监控。下文勾选项代表已验证的工作，其余内容为计划。
 
 ## 01｜学习目标、边界与验收
 
@@ -164,7 +164,7 @@ IoT-Lab/
 ```text
 iot:device:{id}:status      -> ONLINE/OFFLINE/UNKNOWN
 iot:device:{id}:last_seen   -> 最近收到设备有效响应的时间（UTC）
-iot:device:{id}:latest      -> Hash(pointCode -> value/quality/time 的结构化值)
+iot:device:{id}:latest      -> Hash(pointId -> 最后有效值、最近尝试质量及各自时间)
 iot:alarm:active:{deviceId} -> 当前激活告警集合
 ```
 
@@ -179,7 +179,7 @@ POST   /api/collect-tasks
 PUT    /api/collect-tasks/{id}
 POST   /api/collect-tasks/{id}/execute
 GET    /api/devices/{id}/latest
-GET    /api/points/{id}/history?from=...&to=...
+GET    /api/points/{id}/history?from=...&to=...&page=1&size=100
 GET    /api/alarms
 POST   /api/devices/{id}/commands
 WS     /ws/telemetry
@@ -285,12 +285,24 @@ WS     /ws/telemetry
 **知识点：**Redis Hash、批量插入、UTC、数据质量 GOOD/BAD/STALE、历史查询索引。
 
 **动手任务：**
-- [ ] 接入第 3 周的 `PointSampleSink`，定义历史批量写入与按点位查询接口，先用 MySQL 实现。历史表 `iot_point_history` 按 `sample_id` 去重，保留 UTC 毫秒采集时间。
-- [ ] 用有界内存队列接收历史样本，达到批量条数或等待时间上限时异步写入，正常关闭时尽量排空队列。
-- [ ] 单独封装 Redis Hash 最新值更新逻辑，按采集时间防止旧样本覆盖新读数。分开记录最后有效值及其时间、最近一次采集的质量及时间，查询时按任务周期判断是否过期。
-- [ ] 分开设计采集、历史汇总和页面刷新周期。第一阶段保留原始样本，用一组已知读数校验分钟最小值、最大值、平均值及有效样本数。
-- [ ] 提供设备最新值接口 `GET /api/devices/{id}/latest` 和点位历史接口 `GET /api/points/{id}/history`，历史查询支持时间范围和分页。
-- [ ] 用 SQL 与接口结果交叉验证排序、分页、时间边界、重复样本和迟到样本。
+- [x] 接入第 3 周的 `PointSampleSink`，定义[历史批量写入与按点位查询接口](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointHistoryStore.java)，先用 MySQL 实现。[历史表](sql/week04.sql) `iot_point_history` 按 `sample_id` 去重，保留 UTC 毫秒采集时间。
+- [x] 用[有界内存队列](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/HistoryBatchWriter.java)接收历史样本，达到批量条数或等待时间上限时异步写入，正常关闭时尽量排空队列。
+- [x] 单独封装 [Redis Hash 最新值更新逻辑](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/RedisLatestValueStore.java)，按采集时间防止旧样本覆盖新读数。分开记录最后有效值及其时间、最近一次采集的质量及时间，查询时按任务周期判断是否过期。
+- [x] 分开设计[采集、历史汇总和页面刷新周期](README.md#点位分钟统计)。第一阶段保留原始样本，用一组已知读数校验分钟最小值、最大值、平均值及有效样本数。
+- [x] 提供设备最新值接口 `GET /api/devices/{id}/latest` 和点位历史接口 `GET /api/points/{id}/history`，历史查询支持时间范围和分页。见 [OpenAPI 契约](docs/week04-openapi.yaml)。
+- [x] 用 SQL 与接口结果交叉验证排序、分页、时间边界、重复样本和迟到样本。见[验收用例](iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week04AcceptanceIT.java)和[第 4 周复盘](docs/week04-report.md)。
+
+**4.1 实测记录（2026-12-22）**　[历史存储集成测试](README.md#第-4-周点位历史存储)在 MySQL 8.4.2 上通过。本机模拟电表连续两轮各读到 220.5 V，样本 ID 不同。批内和跨批重发保留首条记录，迟到及同毫秒样本均可查，UTC 毫秒时间与 SQL 查询结果一致。
+
+**4.2 实测记录（2026-12-22）**　[历史存储测试](README.md#历史存储测试)中，每轮采集一个点位，批量设为 2 条，凑批上限为 30 秒，8 秒内已从 MySQL 查到两条独立读数。另用模拟存储验证了不足一批时到期写入、连续入队不延长等待、队列满时丢弃余量、失败后继续消费、关闭时接收在途读数并排空，以及超时中断。
+
+**4.3 实测记录（2026-12-22）**　在独立 Redis 7.0.15 实例上验证了乱序、并发、同毫秒重发和数值精度。[断线恢复测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionLatestIT.java)使用 400 ms 采集周期、300 ms 超时和 3000 ms 退避。超时后保留 220.5 V，查询质量从 GOOD 变为 BAD，最后有效值超过 2000 ms 后显示 STALE，恢复采集后回到 GOOD。MySQL 历史仅记录实际采集的 GOOD 和 BAD。
+
+**4.4 实测记录（2026-12-22）**　[分钟统计集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MinuteStatisticsIT.java)中，补入迟到的 218 V 并重发首条样本后，08:00 这一分钟的有效条数由 4 变为 5，最小值 218 V、最大值 226 V、平均值 222 V，与 MySQL 独立聚合一致。超时样本保留在明细中，08:01 整的读数归入下一分钟。另验证了跨日边界、同毫秒多条记录、空窗口与极端数值。
+
+**4.5 实测记录（2026-12-22）**　[查询接口集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/TelemetryApiIT.java)通过 Spring MVC、MySQL 和独立 Redis 7 验证了无样本、首次失败、过期、迟到、恢复、布尔值和错误响应。历史查询支持带偏移量的时间范围，输出 UTC 毫秒，固定数据集内同毫秒样本翻页顺序稳定。两个接口的 [OpenAPI 文件](docs/week04-openapi.yaml)和成功响应示例均通过校验。
+
+**4.6 实测记录（2026-12-22）**　[数据流验收](README.md#第-4-周数据流验收)共回放 10 次，MySQL 去重后保留 9 条，跨年窗口内 7 条。HTTP 逐页返回 2、2、2、1、0 条，样本 ID 和顺序与独立 SQL 一致。重复和迟到投递未改变最新值。模拟电表超时后保留 220.5 V，展示质量依次为 GOOD、BAD、STALE、GOOD。[验收日志](docs/week04/acceptance.log)记录了恢复及清理结果。
 
 **已知限制**　队列满或写入失败时记录日志，存储异常不能让后续采集调度停止。本周允许丢失未写入的样本，进程崩溃时内存队列中的样本也可能丢失。
 

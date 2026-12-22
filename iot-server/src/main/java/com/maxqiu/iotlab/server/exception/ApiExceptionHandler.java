@@ -36,6 +36,13 @@ public class ApiExceptionHandler {
     }
 
     private String fieldMessage(FieldError field) {
+        if (field.isBindingFailure()) {
+            return switch (field.getField()) {
+                case "from", "to" -> field.getField() + " 请使用带 Z 或偏移量的 ISO 8601 时间";
+                case "page", "size" -> field.getField() + " 必须为整数";
+                default -> field.getField() + " 格式错误";
+            };
+        }
         return field.getField() + " " + field.getDefaultMessage();
     }
 

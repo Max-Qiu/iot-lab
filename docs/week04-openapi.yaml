@@ -1,0 +1,230 @@
+openapi: 3.0.3
+info:
+  title: IoT-Lab 实时与历史数据
+  version: 1.0.0
+  description: 只读查询，不触发设备通信。时间统一输出为 UTC，保留三位毫秒。
+servers:
+  - url: http://127.0.0.1:8080
+tags:
+  - name: 数据管理/实时数据
+  - name: 数据管理/历史数据
+paths:
+  /api/devices/{id}/latest:
+    get:
+      tags: [数据管理/实时数据]
+      operationId: getDeviceLatest
+      summary: 查询设备各点位最新值
+      description: 按点位 ID 升序返回设备当前配置的所有点位。尚无样本时仅点位配置有值。设备没有点位时返回空数组。
+      parameters:
+        - name: id
+          in: path
+          description: 设备 ID
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+          example: 1
+      responses:
+        '200':
+          description: 最新状态。展示质量过期时仍保留最后有效值，不能将其当作实时读数。
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PointLatest'
+              example:
+                - pointId: 101
+                  pointCode: VOLTAGE
+                  pointName: 电压
+                  unit: V
+                  value: 220.5
+                  collectedAt: '2026-12-22T08:00:00.123Z'
+                  quality: STALE
+                  lastAttemptAt: '2026-12-22T08:00:02.019Z'
+                  lastQuality: BAD
+                  failureType: TIMEOUT
+                  failureReason: 响应超时
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          description: 最新值存储暂不可用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/points/{id}/history:
+    get:
+      tags: [数据管理/历史数据]
+      operationId: getPointHistory
+      summary: 分页查询点位历史
+      description: |
+        按采集时间倒序，同一毫秒按历史主键倒序。时间范围为 [from, to)，from 必须早于 to。
+        时间须含 Z 或时区偏移量，精度不超过毫秒，换算后的 UTC 年份为 1000 至 9999。
+        单次响应中的总数与明细使用同一快照。翻页期间写入新样本可能改变后续页的位置。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 点位 ID
+          schema:
+            $ref: '#/components/schemas/Id'
+          example: 101
+        - name: from
+          in: query
+          required: true
+          description: 开始时间，包含该时刻
+          schema: {type: string, format: date-time}
+          example: '2026-12-22T08:00:00Z'
+        - name: to
+          in: query
+          required: true
+          description: 结束时间，不含该时刻
+          schema: {type: string, format: date-time}
+          example: '2026-12-22T08:01:00Z'
+        - name: page
+          in: query
+          description: 页码，从 1 开始
+          schema: {type: integer, format: int32, minimum: 1, maximum: 2147483647, default: 1}
+        - name: size
+          in: query
+          description: 每页条数
+          schema: {type: integer, format: int32, minimum: 1, maximum: 1000, default: 100}
+      responses:
+        '200':
+          description: 已入库的原始样本。没有匹配数据或超出末页时 records 为空数组。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointHistoryPage'
+              example:
+                page: 1
+                size: 100
+                total: 2
+                records:
+                  - sampleId: 161ca89e-1ff0-48f9-97d2-ab6a8a93f815
+                    deviceId: 1
+                    pointId: 101
+                    value: null
+                    rawHex: null
+                    quality: BAD
+                    collectedAt: '2026-12-22T08:00:02.019Z'
+                    failureType: TIMEOUT
+                    failureReason: 响应超时
+                  - sampleId: 7684df7e-a5ae-4851-ae6b-dad028ecfab0
+                    deviceId: 1
+                    pointId: 101
+                    value: 220.5
+                    rawHex: '08 9D'
+                    quality: GOOD
+                    collectedAt: '2026-12-22T08:00:00.123Z'
+                    failureType: null
+                    failureReason: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 点位缺少所属设备
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Id:
+      type: integer
+      format: int64
+      minimum: 1
+    Value:
+      description: 数值点返回工程值，开关点返回布尔值，无有效值时为空。
+      oneOf:
+        - type: number
+          nullable: true
+        - type: boolean
+    FailureType:
+      type: string
+      nullable: true
+      enum: [CONNECTION, TIMEOUT, COMMUNICATION, DEVICE_RESPONSE, INVALID_RESPONSE, DECODE, CONFIGURATION, NOT_READ, null]
+    PointLatest:
+      type: object
+      required: [pointId, pointCode, pointName, unit, value, collectedAt, quality, lastAttemptAt, lastQuality, failureType, failureReason]
+      properties:
+        pointId:
+          $ref: '#/components/schemas/Id'
+        pointCode: {type: string, description: 点位编码}
+        pointName: {type: string, description: 点位名称}
+        unit: {type: string, nullable: true, description: 工程单位}
+        value:
+          $ref: '#/components/schemas/Value'
+        collectedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: 最后有效采集时间，UTC 毫秒，从未成功时为空
+        quality:
+          type: string
+          nullable: true
+          enum: [GOOD, BAD, STALE, null]
+          description: 查询时的展示质量。超过五个采集周期或无有效采集任务时显示 STALE，尚无样本时为空。
+        lastAttemptAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: 最近一次尝试时间，UTC 毫秒
+        lastQuality:
+          type: string
+          nullable: true
+          enum: [GOOD, BAD, null]
+          description: 最近一次实际尝试的质量，尚无样本时为空
+        failureType:
+          $ref: '#/components/schemas/FailureType'
+        failureReason: {type: string, nullable: true, description: 最近一次尝试的失败原因}
+    PointHistoryPage:
+      type: object
+      required: [page, size, total, records]
+      properties:
+        page: {type: integer, format: int32, minimum: 1}
+        size: {type: integer, format: int32, minimum: 1, maximum: 1000}
+        total: {type: integer, format: int64, minimum: 0, description: 匹配样本总数，包含失败记录}
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointHistory'
+    PointHistory:
+      type: object
+      required: [sampleId, deviceId, pointId, value, rawHex, quality, collectedAt, failureType, failureReason]
+      properties:
+        sampleId: {type: string, format: uuid, description: 样本唯一标识}
+        deviceId:
+          $ref: '#/components/schemas/Id'
+        pointId:
+          $ref: '#/components/schemas/Id'
+        value:
+          $ref: '#/components/schemas/Value'
+        rawHex: {type: string, nullable: true, description: 原始字节的十六进制表示}
+        quality: {type: string, enum: [GOOD, BAD], description: 采集时的质量}
+        collectedAt: {type: string, format: date-time, description: 采集时间，UTC 毫秒}
+        failureType:
+          $ref: '#/components/schemas/FailureType'
+        failureReason: {type: string, nullable: true, description: 本次采集失败原因}
+    Error:
+      type: object
+      required: [status, message]
+      properties:
+        status: {type: integer}
+        message: {type: string}
+  responses:
+    BadRequest:
+      description: ID、时间范围、页码或每页条数无效
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: 设备或点位不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

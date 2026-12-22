@@ -31,6 +31,14 @@ public class IotCollectTaskService extends ServiceImpl<IotCollectTaskMapper, Iot
         return baseMapper.listSchedulable();
     }
 
+    List<IotCollectTask> listEnabledForDevice(long deviceId) {
+        LambdaQueryWrapper<IotCollectTask> query = new LambdaQueryWrapper<>();
+        query.eq(IotCollectTask::getDeviceId, deviceId);
+        query.eq(IotCollectTask::getEnabled, 1);
+        query.gt(IotCollectTask::getIntervalMs, 0);
+        return list(query);
+    }
+
     public List<IotCollectTask> listTasks() {
         LambdaQueryWrapper<IotCollectTask> query = new LambdaQueryWrapper<>();
         query.orderByAsc(IotCollectTask::getId);

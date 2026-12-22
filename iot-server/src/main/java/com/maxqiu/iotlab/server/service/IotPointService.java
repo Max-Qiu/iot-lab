@@ -45,6 +45,10 @@ public class IotPointService extends ServiceImpl<IotPointMapper, IotPoint> {
 
     public List<IotPoint> listForDevice(long deviceId) {
         devices.requireDevice(deviceId);
+        return listByDeviceId(deviceId);
+    }
+
+    List<IotPoint> listByDeviceId(long deviceId) {
         LambdaQueryWrapper<IotPoint> query = new LambdaQueryWrapper<>();
         query.eq(IotPoint::getDeviceId, deviceId);
         query.orderByAsc(IotPoint::getId);

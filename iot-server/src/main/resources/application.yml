@@ -1,4 +1,9 @@
 spring:
+  data:
+    redis:
+      host: redis
+      connect-timeout: 1s
+      timeout: 1s
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://mysql:3306/iot_lab?useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true # 连接地址

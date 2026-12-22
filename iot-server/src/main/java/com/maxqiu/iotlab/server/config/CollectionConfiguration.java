@@ -2,6 +2,7 @@ package com.maxqiu.iotlab.server.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
@@ -21,6 +22,7 @@ public class CollectionConfiguration {
 
     /** 使用默认拒绝策略，饱和时由调度器处理，避免定时线程代替工作线程执行网络请求。 */
     @Bean
+    @DependsOn("historyBatchWriter") // 关闭时先等待在途采集交付，再排空历史队列。
     public ThreadPoolTaskExecutor collectionWorkers(CollectionProperties properties) {
         ThreadPoolTaskExecutor workers = new ThreadPoolTaskExecutor();
         workers.setThreadNamePrefix("iot-collector-");

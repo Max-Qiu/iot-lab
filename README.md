@@ -107,7 +107,7 @@ mvn -B -ntp -pl iot-server -am "-Dtest=DeviceSessionIT" "-Dsurefire.failIfNoSpec
 
 ## 动态采集调度
 
-使用已导入 [week02.sql](sql/week02.sql) 的 MySQL 开发库，启动[模拟电表](#读取模拟电表)，再执行以下命令。默认任务 10 每秒采集一次，开启 DEBUG 日志可以看到任务开始时间、耗时、点位值和触发合并记录。
+MySQL 开发库需要 [week02.sql](sql/week02.sql) 的配置表和 [week04.sql](sql/week04.sql) 的历史表。已有第 2 周示例数据时只执行第 4 周脚本，避免重复插入。配置好 [Redis 最新值](#redis-最新值与新鲜度)并启动[模拟电表](#读取模拟电表)，再执行以下命令。默认任务 10 每秒采集一次，开启 DEBUG 日志可以看到任务开始时间、耗时、点位值和触发合并记录。
 
 ```powershell
 mvn -B -ntp -pl iot-server -am package
@@ -186,7 +186,7 @@ mvn -B -ntp -pl iot-server -am "-Dtest=CollectionSchedulerTest,MeterReadServiceT
 | `sampleId` | 每个样本独立的 UUID。后续重发同一样本应保留原 ID |
 | `deviceId`、`pointId` | 设备和点位的数据库主键 |
 | `value`、`raw` | 换算后的数值或布尔值，以及点位的十六进制原始字节。开关量按位拆成 `00` 或 `01` |
-| `quality` | 本次有效为 `GOOD`，失败为 `BAD`。第 4 周查询最新值时再按新鲜度判断 `STALE` |
+| `quality` | 本次有效为 `GOOD`，失败为 `BAD`。查询最新值时再按新鲜度判断 `STALE` |
 | `collectedAt` | UTC 毫秒时间。同一读取块共用收到响应的时刻，未收到响应时记录确认失败的时刻 |
 | `failureType`、`failureReason` | 失败类别和具体原因。成功时两者均为空，失败时 `value` 为空 |
 
@@ -199,7 +199,7 @@ mvn -B -ntp -pl iot-server -am "-Dtest=CollectionSchedulerTest,MeterReadServiceT
 | 响应长度错误、超时或通信中断 | 故障块分别标记 `INVALID_RESPONSE`、`TIMEOUT` 或 `COMMUNICATION`，后续未读点位标记 `NOT_READ`，保留本次已读取的结果 |
 | 建连失败 | 所有需要访问设备的点位记录连接失败或超时。退避期间跳过的周期不生成样本 |
 
-当前 [日志接收器](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/LoggingPointSampleSink.java) 只输出 DEBUG 日志。交付发生在设备锁和调度锁之外，由采集工作线程同步调用。接收器报错时记录日志，当前批次不补发，也不会触发设备重读。第 4 周再接入 Redis 和历史存储。
+[TelemetryService](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/TelemetryService.java) 在设备锁和调度锁之外先将最终样本交给[历史队列](#历史异步批量写入)，再同步更新 Redis。历史 SQL 独立执行，Redis 和 MySQL 的可见时间可能不同。Redis 更新失败时记录异常，后续轮次继续采集，本轮不重发。
 
 使用示例 MySQL 配置并启动模拟电表后，运行[样本集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/PointSampleIT.java)。测试只注册任务 10，用有界队列接收两轮实际读数，核对电压、电流、原始值、质量、时间和样本 ID。
 
@@ -207,9 +207,206 @@ mvn -B -ntp -pl iot-server -am "-Dtest=CollectionSchedulerTest,MeterReadServiceT
 mvn -B -ntp -pl iot-server -am "-Dtest=PointSampleIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
 ```
 
+## 第 4 周点位历史存储
+
+在 `iot_lab` 执行 [week04.sql](sql/week04.sql) 创建 `iot_point_history`，服务启动时不会自动建表。启动[动态采集调度](#动态采集调度)后，可用以下 SQL 检查示例电压点位最近的读数。单点试读和手动执行任务不写历史。
+
+```sql
+SELECT sample_id, collected_at, numeric_value, numeric_text, boolean_value,
+       raw_value, quality, failure_type, failure_reason
+FROM iot_point_history
+WHERE point_id = 101
+ORDER BY collected_at DESC, id DESC
+LIMIT 10;
+```
+
+[PointHistoryStore](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointHistoryStore.java) 提供批量写入和点位查询，当前由 [IotPointHistoryService](iot-server/src/main/java/com/maxqiu/iotlab/server/service/IotPointHistoryService.java) 实现。
+
+- `writeBatch` 每批使用一条 INSERT。重复的 `sample_id` 保留首次写入内容。迟到样本、同毫秒不同 ID 的样本分别保留。失败时工程值为空，保留失败类别、原因和已有原始字节。
+- `findByPoint` 按 UTC 毫秒区间 `[from, to)` 查询，按采集时间和主键降序，偏移量从 0 开始。联合索引为 `(point_id, collected_at, id)`。在固定数据集上翻页顺序稳定，查询期间插入迟到样本可能改变后续页的位置。
+- `collected_at` 对应采集事件，写入和读回均显式使用 UTC。`create_time` 由 MySQL 维护。布尔值单独存储。数值优先写入 `DECIMAL(65, 30)`，超出范围或精度时用 `numeric_text` 保存原值。统计时需同时考虑这两列，仅聚合 `numeric_value` 会漏掉极端值。
+
+### 历史异步批量写入
+
+[HistoryBatchWriter](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/HistoryBatchWriter.java) 用 `ArrayBlockingQueue` 接收多个采集线程提交的样本，单个 `iot-history-writer` 线程按入队顺序合批。多个设备、多个采集周期的样本可以放在同一批中。以下配置均为正整数，默认值见 [HistoryProperties](iot-server/src/main/java/com/maxqiu/iotlab/server/properties/HistoryProperties.java)。
+
+| 配置项 | 默认值 | 含义 |
+| --- | ---: | --- |
+| `iot.history.queue-capacity` | 10000 | 排队的样本条数，另有最多一批正在凑批或写入 |
+| `iot.history.batch-size` | 200 | 每批最多写入的样本条数，达到即写 |
+| `iot.history.max-wait-ms` | 1000 | 从批内首条样本入队起计算的最长凑批时间，单位毫秒 |
+| `iot.history.shutdown-timeout-ms` | 10000 | 正常关闭时等待历史线程结束的上限，单位毫秒 |
+
+例如，首条样本入队后 800 ms 又来一条，若仍不足 200 条，最多再等约 200 ms 就发起写入。前一批占用写入线程时，新样本的等待时间照常累计。此上限只控制凑批等待，慢 SQL 仍会延迟入库。
+
+- 队列满时保留已入队的样本，丢弃本次交付中放不下的剩余样本。写库异常时放弃失败批次，继续处理下一批。两种情况都记录条数和首条相关样本 ID，不重试、不触发设备重读。
+- 正常关闭时先停止调度，等待采集工作池结束，再停止历史入队并立即写入余量。超过关闭期限会尝试中断历史线程，正在执行的数据库请求可能无法立即停止。进程崩溃或强制退出可能丢失尚未落库的数据。
+
+### 历史存储测试
+
+在仓库根目录运行以下测试。第一条命令无需 MySQL。第二条命令需要第 2 周和第 4 周的表结构，无需另启模拟器。集成测试会推进数据库自增序号。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=HistoryBatchWriterTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl iot-server -am "-Dtest=PointHistoryIT,CollectionHistoryIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+- [HistoryBatchWriterTest](iot-server/src/test/java/com/maxqiu/iotlab/server/telemetry/HistoryBatchWriterTest.java) 验证按条数和时间写入、队列满、写入异常及关闭处理。
+- [PointHistoryIT](iot-server/src/test/java/com/maxqiu/iotlab/server/service/PointHistoryIT.java) 直接测试存储接口，检查批内和跨批去重、UTC 时间、迟到样本、同毫秒分页及类型还原，测试事务自动回滚。
+- [CollectionHistoryIT](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionHistoryIT.java) 仅调度本次创建的任务，真实采集线程从本机 FC03 模拟电表读取 `08 9D`。每轮一个点位，批量设为 2 条，凑批上限为 30 秒，要求 8 秒内从 MySQL 查到两条独立的 `220.5 V`。测试会提交并清理自己的历史和配置，强制退出可能留下编码以 `W4_` 开头的测试设备和关联数据。
+
+## Redis 最新值与新鲜度
+
+服务默认连接 `redis:6379`，连接和命令超时均为 1 秒。可通过环境变量 `SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT` 和 `SPRING_DATA_REDIS_DATABASE` 指向自己的开发实例。需要认证时由运行环境提供 `SPRING_DATA_REDIS_PASSWORD`，使用命名用户时还需 `SPRING_DATA_REDIS_USERNAME`。运行最新值测试时，Maven 进程也要能读取这些变量。
+
+[RedisLatestValueStore](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/RedisLatestValueStore.java) 对每台设备执行一次 [Lua 脚本](iot-server/src/main/resources/redis/update-latest.lua)，原子比较和更新本轮各点位的 UTC 毫秒时间。[键名](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/RedisKeys.java)为 `iot:device:{id}:latest`，实际键如 `iot:device:1:latest`。Hash 字段用稳定的点位 ID，点位编码改名不影响关联。示例设备自动采集后，可在 Redis 客户端查看电压和电流。
+
+```redis
+HMGET iot:device:1:latest 101 102
+```
+
+每个字段各存一个 JSON 对象。时间戳与十进制数在 JSON 中按字符串保存，Java 读取后还原为毫秒整数和 `BigDecimal`，布尔值保留 `true` 或 `false`。
+
+| 字段 | 更新规则 |
+| --- | --- |
+| `lastGoodAtMs`、`numericValue` 或 `booleanValue` | 收到更晚的成功样本才更新。失败保留旧值，从未成功时为空 |
+| `lastAttemptAtMs`、`lastQuality`、`failureType`、`failureReason` | 收到更晚的尝试才更新，成功后清除失败信息 |
+
+两组时间独立比较，同一组内同毫秒保留先到的样本。若先后收到第 1 秒的成功、第 3 秒的超时、第 2 秒的成功，最后有效值取第 2 秒的读数，最近尝试仍是第 3 秒的超时。
+
+[TelemetryQueryService.latestForDevice](iot-server/src/main/java/com/maxqiu/iotlab/server/service/TelemetryQueryService.java) 按设备当前点位批量读取 Hash，使用数据库中的任务周期在查询时判断质量。HTTP 调用见[实时与历史查询接口](#实时与历史查询接口)。
+
+- [新鲜度阈值](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/LatestPointValue.java)为 **5 个采集周期**。从最后有效时间算起，恰好达到阈值仍返回最近的 `GOOD` 或 `BAD`，超过后展示 `STALE`。连续失败不会延长有效值寿命，退避期间无需新样本也能过期。
+- 尚无样本时最新状态和展示质量均为空。只有失败记录时保留空值，按最近尝试时间判断 `BAD` 或 `STALE`。设备、点位、任务停用或缺少有效周期时，已有状态展示为 `STALE`。
+- `STALE` 不回写 Redis 或历史表。Hash 不设置过期时间，设备查询只读取当前配置的点位，删除配置后不再展示旧字段。
+
+在仓库根目录运行以下测试。第一条无需外部服务。第二条需要独立的 Redis 开发实例和已建表的 MySQL 开发库。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=LatestPointValueTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl iot-server -am "-Dtest=RedisLatestValueIT,CollectionLatestIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+[RedisLatestValueIT](iot-server/src/test/java/com/maxqiu/iotlab/server/telemetry/RedisLatestValueIT.java) 验证乱序、并发、重复写入、布尔值和数值精度。[CollectionLatestIT](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionLatestIT.java) 使用本机模拟电表，核对超时、退避与恢复时的 Redis 最新状态和 MySQL 历史。测试会清理自己的 Redis 字段、历史与临时配置，MySQL 自增序号会前移。
+
+## 点位分钟统计
+
+[PointHistoryStore.summarizeByMinute](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointHistoryStore.java) 按点位查询已入库的原始样本，返回按 UTC 自然分钟升序排列的[最小值、最大值、平均值和有效样本数](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointMinuteStats.java)。按需计算，无需新增表或启动定时汇总任务。迟到样本入库后，再查询原窗口即可复算。
+
+| 周期 | 由谁决定 | 示例 |
+| --- | --- | --- |
+| 设备采集 | MySQL 任务的 `interval_ms` | 任务 10 每秒采一次 |
+| 历史汇总 | 本次查询按 UTC 整分划分，每个窗口 60 秒 | 08:00:00.000 至 08:01:00.000，右端不含 |
+| 页面刷新 | 第 5 周由前端决定 | 可每 2 秒刷新一次，不触发设备重读 |
+
+统计先取毫秒区间 `[from, to)`，再按 `collected_at` 分钟分组。首尾不足一分钟时只算范围内的样本。仅统计 `GOOD` 数值，每条等权，布尔值和失败样本均不参与。没有有效数值的分钟不返回，实际读数为零时正常计数。相同毫秒的不同样本 ID 分别计数，重发同一 ID 只计一次。
+
+[MySQL 查询](iot-server/src/main/resources/mapper/IotPointHistoryMapper.xml)按采集时间升序逐行读取时间和两个数值字段。[分钟累加器](iot-server/src/main/java/com/maxqiu/iotlab/server/service/MinuteAccumulator.java)用 `BigDecimal` 精确求和。平均值能除尽时保留全部精度，循环小数按 `DECIMAL128` 保留 34 位有效数字，使用 `HALF_EVEN` 舍入。
+
+### 已知读数复算
+
+[MinuteStatisticsIT](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MinuteStatisticsIT.java) 在同一个 MySQL 事务内写入测试样本，核对原始明细、Java 统计与独立 SQL 聚合，结束后回滚。准备好历史表即可运行，无需 Redis 或模拟器。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=MinuteAccumulatorTest,MinuteStatisticsIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+| UTC 分钟 | 有效电压（V，按采集时间） | 最小值 | 最大值 | 平均值 | 有效条数 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 08:00，迟到前 | 220、222、224、226 | 220 | 226 | 223 | 4 |
+| 08:00，补入 08:00:30 并重发首条后 | 220、222、218、224、226 | 218 | 226 | 222 | 5 |
+| 08:01 | 230 | 230 | 230 | 230 | 1 |
+
+08:00:20 的超时样本保留在明细中。补入后两分钟共有 7 条原始记录，其中 6 条有效，第一分钟的平均电压为 `(220 + 222 + 218 + 224 + 226) / 5 = 222 V`。
+
+对示例电压点 101，可修改下面的 UTC 时间范围核对实际读数。`text_count` 为 0 时，SQL 的定点数统计覆盖全部有效数值。若该列大于 0，需用 Java 统计合并 `numeric_text` 中的极端读数。
+
+```sql
+SELECT DATE_FORMAT(collected_at, '%Y-%m-%dT%H:%i:00Z') AS minute_start,
+       MIN(numeric_value) AS min_value, MAX(numeric_value) AS max_value,
+       AVG(numeric_value) AS avg_value, COUNT(numeric_value) AS decimal_count,
+       COUNT(numeric_text) AS text_count
+FROM iot_point_history
+WHERE point_id = 101 AND quality = 'GOOD'
+  AND collected_at >= '2026-12-22 08:00:00.000'
+  AND collected_at <  '2026-12-22 08:02:00.000'
+  AND (numeric_value IS NOT NULL OR numeric_text IS NOT NULL)
+GROUP BY minute_start
+ORDER BY minute_start;
+```
+
+## 实时与历史查询接口
+
+[TelemetryController](iot-server/src/main/java/com/maxqiu/iotlab/server/controller/TelemetryController.java) 提供两个只读接口，查询不会触发设备通信。启动服务后可直接调用，也可将 [week04-openapi.yaml](docs/week04-openapi.yaml) 导入 Apifox。该文件只包含本周新增的两个接口，已有的设备、点位和任务接口仍使用 [week02-openapi.yaml](docs/week02-openapi.yaml)。
+
+```powershell
+$base = 'http://127.0.0.1:8080/api'
+Invoke-RestMethod "$base/devices/1/latest" | ConvertTo-Json -Depth 4
+
+# 查询电压点位最近一小时，翻页时保持 from 和 to 不变。
+$end = [DateTime]::UtcNow
+$from = $end.AddHours(-1).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")
+$to = $end.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")
+Invoke-RestMethod "$base/points/101/history?from=$from&to=$to&page=1&size=100" | ConvertTo-Json -Depth 5
+```
+
+### GET /api/devices/{id}/latest
+
+按点位 ID 升序返回设备当前配置的所有点位。设备没有点位时返回空数组。尚无样本的点位保留 `pointId`、`pointCode`、`pointName`、`unit`，读数、时间和质量等字段为空。
+
+| 响应字段 | 含义 |
+| --- | --- |
+| `value`、`collectedAt` | 最后有效值及其 UTC 时间，从未成功时均为空 |
+| `quality` | 供页面展示的 GOOD、BAD 或 STALE，规则见[新鲜度判断](#redis-最新值与新鲜度) |
+| `lastQuality`、`lastAttemptAt` | 最近一次尝试的实际质量和 UTC 时间 |
+| `failureType`、`failureReason` | 最近一次失败的类别和原因，成功后清空 |
+
+例如 `quality=STALE`、`lastQuality=BAD` 且 `value=220.5` 表示最近尝试失败，保留的 220.5 V 已经过期。Redis 读取失败时返回 503，避免将存储故障显示成没有样本。
+
+### GET /api/points/{id}/history
+
+| 查询参数 | 约定 |
+| --- | --- |
+| `from`、`to` | 必填，范围为 `[from, to)`，开始早于结束。ISO 8601 时间须带 `Z` 或偏移量，精度不超过毫秒，UTC 年份 1000 至 9999 |
+| `page` | 从 1 开始，默认 1 |
+| `size` | 每页 1 至 1000 条，默认 100 |
+
+如果直接拼接 URL，偏移量中的 `+` 需要编码，例如 `2026-12-22T16:00:00%2B08:00`。响应时间统一为 UTC 毫秒格式，例如 `2026-12-22T08:00:00.000Z`。
+
+返回 `page`、`size`、`total` 和 `records`。按采集时间、历史主键降序排列，失败记录计入总数，失败行的 `value` 为空。没有匹配记录或超出末页时 `records` 为空数组。总数与明细来自单次请求内的同一数据库快照。跨请求翻页期间若有迟到样本写入，后续页的位置仍可能变化。
+
+两个接口的 ID 必须为正整数。参数错误返回 400，当前设备或点位不存在时返回 404，点位缺少所属设备时历史查询返回 409。错误响应统一包含 `status` 和 `message`。
+
+### 查询接口测试
+
+第一条命令无需数据库。第二条使用真实 MySQL 和 Redis，并通过 Spring MVC 的 MockMvc 验证响应。需要两周的表结构和可用的 Redis 开发实例，测试关闭自动调度，无需另外启动服务或模拟器。MySQL 测试事务回滚，自增序号会前移，Redis 只清理本次测试写入的字段。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=TelemetryControllerTest,TelemetryQueryServiceTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl iot-server -am "-Dtest=TelemetryApiIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+## 第 4 周数据流验收
+
+[第 4 周验收报告](docs/week04-report.md)记录了跨年窗口逐页对账、分钟统计及模拟电表断线恢复结果。[Week04AcceptanceIT](iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week04AcceptanceIT.java) 在本机随机端口启动 HTTP 服务和 FC03 模拟电表，使用真实 MySQL、Redis 和异步历史线程。无需另启应用或 Python 模拟器。
+
+1. 使用隔离开发库，确认已有 [week02.sql](sql/week02.sql) 的三张配置表和 [week04.sql](sql/week04.sql) 的历史表。已有示例数据时不要重复插入。完整回归中的 `IotDatabaseIT` 还会核对第 2 周示例。
+2. 为 Maven 进程设置好 [Redis 连接参数](#redis-最新值与新鲜度)。测试只调度新建任务，提交后按本次设备和点位 ID 清理 MySQL 记录和 Redis 字段。自增序号会前移，强制中断可能留下 `W4_` 开头的临时设备及关联数据。
+3. 在仓库根目录运行以下命令。单独复现 4.6 时只需第一条。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=Week04AcceptanceIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+
+# 第 4 周集成测试和全仓库常规构建
+mvn -B -ntp -pl iot-server -am "-Dtest=IotDatabaseIT,PointHistoryIT,CollectionHistoryIT,RedisLatestValueIT,CollectionLatestIT,MinuteStatisticsIT,TelemetryApiIT,Week04AcceptanceIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp verify
+```
+
+在 `iot-server/target/surefire-reports/TEST-com.maxqiu.iotlab.server.service.Week04AcceptanceIT.xml` 查找“第四周验收”。固定窗口内共 7 条，逐页为 2、2、2、1、0 条。电表阶段应依次观察到 GOOD、BAD、STALE、GOOD，最后确认本次数据已清理。
+
 ## 第 3 周五台电表验收
 
-[十分钟运行报告](docs/week03-report.md)包含每个任务的周期偏差、执行耗时、排队深度和故障恢复过程。复现时需要配置好开发库的三张表，无需另外启动应用或 Python 模拟器。
+[十分钟运行报告](docs/week03-report.md)包含每个任务的周期偏差、执行耗时、排队深度和故障恢复过程。该测试替换了历史与最新值存储实现，保留原有日志统计，不写历史和 Redis。复现时需要配置好第 2 周的三张表，无需另外启动应用或 Python 模拟器。
 
 ```powershell
 mvn -B -ntp -pl iot-server -am "-Dtest=Week03RunIT" "-Dweek03.run=true" "-Dsurefire.failIfNoSpecifiedTests=false" test
@@ -257,7 +454,7 @@ mvn -B -pl week01-modbus-demo "-Dtest=ModbusTcpDemoTest" test
 
 ## 使用 Apifox 手动采集
 
-1. 确认 MySQL 已导入 [week02.sql](sql/week02.sql)。数据源指向 `iot_lab` 库，使用其他开发库时可设置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME` 和 `SPRING_DATASOURCE_PASSWORD`。模拟器和 Java 服务运行在同一台机器上。
+1. 确认 MySQL 已导入 [week02.sql](sql/week02.sql) 和 [week04.sql](sql/week04.sql)。数据源指向 `iot_lab` 库，使用其他开发库时可设置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME` 和 `SPRING_DATASOURCE_PASSWORD`。模拟器和 Java 服务运行在同一台机器上。
 2. 按[读取模拟电表](#读取模拟电表)启动模拟器。项目未设置 `server.address`，接口尚未接入鉴权，本机联调时请将监听地址限定为 `127.0.0.1`。在 IDEA 的 `IotServerApplication` 运行配置中，将 `--server.address=127.0.0.1` 填入程序参数（Program arguments）后启动，或完成 Maven 打包后执行下面的命令。
 3. 通过下面的 IDEA 插件步骤上传接口，或在 Apifox 中导入 [week02-openapi.yaml](docs/week02-openapi.yaml)。同一批接口选一种方式即可。将环境的前置 URL 设为 `http://127.0.0.1:8080`，路径已包含 `/api`。如果调整了服务端口，同步修改前置 URL。
 
@@ -269,7 +466,7 @@ java -jar .\iot-server\target\iot-server-0.0.1-SNAPSHOT.jar --server.address=127
 
 项目根目录的 [.apifox-helper.properties](.apifox-helper.properties) 配置解析规则。上传前在 Apifox Helper 中确认目标项目、模块和覆盖方式，已有接口时先检查是否会覆盖手工维护的示例。访问令牌只保存在本机插件设置中。
 
-选择 [controller 包](iot-server/src/main/java/com/maxqiu/iotlab/server/controller) 中的三个 `Iot*Controller`，用 Apifox Helper 预览接口。方法 Javadoc 首行为接口名，`@folder` 指定目录。预期共 17 个接口，分别位于 `设备管理/设备`（6 个）、`设备管理/点位`（6 个）和 `采集管理/采集任务`（5 个）。
+选择 [controller 包](iot-server/src/main/java/com/maxqiu/iotlab/server/controller) 中的三个 `Iot*Controller` 和 `TelemetryController`，用 Apifox Helper 预览接口。方法 Javadoc 首行为接口名，`@folder` 指定目录。共 19 个接口，分别位于 `设备管理/设备`（6 个）、`设备管理/点位`（6 个）、`采集管理/采集任务`（5 个）、`数据管理/实时数据`（1 个）和 `数据管理/历史数据`（1 个）。
 
 上传前检查 `POST /api/collect-tasks/{id}/execute` 的成功响应为数组，`value` 可以是数字或布尔值。若插件预览未完整展示 Java record 字段、条件必填说明、201/204 状态码或错误响应，可使用上面的 OpenAPI 文件导入。
 

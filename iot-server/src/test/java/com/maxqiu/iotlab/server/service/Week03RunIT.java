@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,8 @@ import com.maxqiu.iotlab.server.entity.IotCollectTask;
 import com.maxqiu.iotlab.server.entity.IotDevice;
 import com.maxqiu.iotlab.server.entity.IotPoint;
 import com.maxqiu.iotlab.server.properties.CollectionProperties;
+import com.maxqiu.iotlab.server.telemetry.PointHistoryStore;
+import com.maxqiu.iotlab.server.telemetry.RedisLatestValueStore;
 import com.maxqiu.iotlab.server.vo.ReadingVO;
 
 import lombok.RequiredArgsConstructor;
@@ -39,6 +42,7 @@ import static org.mockito.Mockito.doAnswer;
         "logging.level.com.maxqiu.iotlab.server.telemetry=DEBUG"})
 @EnabledIfSystemProperty(named = "week03.run", matches = "true")
 @MockitoSpyBean(types = IotCollectTaskService.class)
+@MockitoBean(types = {PointHistoryStore.class, RedisLatestValueStore.class})
 @DirtiesContext
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @RequiredArgsConstructor
