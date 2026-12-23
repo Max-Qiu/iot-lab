@@ -35,6 +35,11 @@ public class TelemetryQueryService {
     private final PointHistoryStore history;
 
     public List<PointReading> latestForDevice(long deviceId) {
+        return snapshot(deviceId).readings();
+    }
+
+    /** 推送使用同一份点位配置生成读数，避免配置变更时错配点位。 */
+    public DeviceSnapshot snapshot(long deviceId) {
         IotDevice device = devices.requireDevice(deviceId);
         List<IotPoint> configured = points.listByDeviceId(deviceId);
         Map<Long, Integer> intervals = new HashMap<>();
@@ -61,7 +66,17 @@ public class TelemetryQueryService {
             readings.add(new PointReading(point.getId(), point.getPointCode(), point.getPointName(),
                     point.getUnit(), value, quality));
         }
-        return readings;
+        return new DeviceSnapshot(device, configured, readings);
+    }
+
+    /**
+     * 设备运行状态与点位快照。
+     *
+     * @param device 当前设备配置和通信状态
+     * @param configured 全部点位配置，包含已停用的点位
+     * @param readings 与点位配置一一对应的最新读数
+     */
+    public record DeviceSnapshot(IotDevice device, List<IotPoint> configured, List<PointReading> readings) {
     }
 
     /** 单次请求中的总条数和明细使用同一快照，避免并发入库造成两者不一致。 */

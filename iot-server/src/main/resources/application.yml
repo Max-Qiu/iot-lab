@@ -2,6 +2,7 @@ spring:
   data:
     redis:
       host: redis
+      password: "123"
       connect-timeout: 1s
       timeout: 1s
   datasource:

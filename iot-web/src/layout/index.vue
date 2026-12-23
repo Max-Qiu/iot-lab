@@ -5,7 +5,7 @@
     <div class="layout-main">
       <Header :is-collapsed="isCollapsed" @toggle-collapse="isCollapsed = !isCollapsed" />
       <main class="layout-content">
-        <router-view />
+        <router-view :key="route.path" />
       </main>
     </div>
   </div>

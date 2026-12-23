@@ -19,6 +19,9 @@ import com.maxqiu.iotlab.server.entity.IotDevice;
  * @param enabled 是否启用，1 是，0 否
  * @param status 通信状态，UNKNOWN、ONLINE、OFFLINE
  * @param lastSeenAt 最近收到有效响应的时间，UTC，精确到毫秒，尚未收到响应时为空
+ * @param lastSuccessAt 最近成功采集到有效点位值的时间，UTC，精确到毫秒，尚未成功时为空
+ * @param consecutiveFailureCount 连续通信失败次数，按读取尝试计数，收到有效响应后归零
+ * @param lastError 最近通信失败原因，尚未失败或通信恢复后为空
  */
 public record IotDeviceVO(
         Long id,
@@ -30,7 +33,10 @@ public record IotDeviceVO(
         Integer unitId,
         Byte enabled,
         String status,
-        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS") LocalDateTime lastSeenAt) {
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS") LocalDateTime lastSeenAt,
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS") LocalDateTime lastSuccessAt,
+        Long consecutiveFailureCount,
+        String lastError) {
     public static IotDeviceVO from(IotDevice device) {
         return new IotDeviceVO(
                 device.getId(),
@@ -42,6 +48,9 @@ public record IotDeviceVO(
                 device.getUnitId(),
                 device.getEnabled(),
                 device.getStatus(),
-                device.getLastSeenAt());
+                device.getLastSeenAt(),
+                device.getLastSuccessAt(),
+                device.getConsecutiveFailureCount(),
+                device.getLastError());
     }
 }

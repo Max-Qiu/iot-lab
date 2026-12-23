@@ -5,7 +5,7 @@
       <span v-if="!isCollapsed">IoT-Lab</span>
     </router-link>
     <el-menu
-      :default-active="route.path"
+      :default-active="route.meta.activeMenu ?? route.path"
       :collapse="isCollapsed"
       :collapse-transition="false"
       router

@@ -9,6 +9,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -44,6 +45,7 @@ import com.maxqiu.iotlab.server.vo.ReadingVO;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,6 +55,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -80,6 +83,7 @@ class MeterReadServiceTest {
         when(factory.open("127.0.0.1", 1502, 1, 2000)).thenReturn(client);
 
         assertTrue(service.testConnection(1L).connected());
+        verify(devices, never()).recordRead(any(), any());
         verify(client).close();
         verifyNoMoreInteractions(client);
     }
@@ -160,7 +164,73 @@ class MeterReadServiceTest {
         assertTrue(samples.get(2).failureReason().contains("NaN"));
         assertEquals(false, samples.getLast().value());
         assertEquals("00", samples.getLast().raw());
+        DeviceReadState state = recordedState();
+        assertNull(state.getLastError());
+        assertEquals(samples.get(1).collectedAt(), state.getLastSuccessAt().toInstant(ZoneOffset.UTC));
         verify(client, never()).close();
+    }
+
+    @Test
+    void configurationAloneDoesNotChangeCommunicationState() {
+        configureMeter(1502);
+        when(points.listEnabledForTask(1L, 10L)).thenReturn(List.of(point(101, "INVALID", 3, -1, "1", null)));
+        CollectionAttempt attempt = service.collect(10L);
+        assertEquals(FailureType.CONFIGURATION, attempt.samples().getFirst().failureType());
+        verify(devices, never()).recordRead(any(), any());
+        verifyNoInteractions(factory);
+    }
+
+    @Test
+    void exceptionResponseAndDecodeFailureProveReachabilityWithoutGoodData() throws ProtocolException {
+        configureMeter(1502);
+        IotPoint temperature = point(103, "TEMP", 4, 0, "1", "℃");
+        temperature.setDataType("FLOAT32");
+        when(points.listEnabledForTask(1L, 10L)).thenReturn(List.of(
+                point(101, "VOLTAGE", 3, 0, "0.1", "V"), temperature));
+        when(factory.open("127.0.0.1", 1502, 1, 3000)).thenReturn(client);
+        ProtocolException illegalAddress = new ProtocolException(ProtocolException.Kind.DEVICE_RESPONSE, "0x02", null);
+        when(client.read(any(ReadBlock.class))).thenThrow(illegalAddress).thenReturn(HEX.parseHex("7f c0 00 00"));
+        CollectionAttempt attempt = service.collect(10L);
+        assertEquals(FailureType.DEVICE_RESPONSE, attempt.samples().getFirst().failureType());
+        assertEquals(FailureType.DECODE, attempt.samples().getLast().failureType());
+        DeviceReadState state = recordedState();
+        assertEquals(attempt.samples().getLast().collectedAt(), state.getLastSeenAt().toInstant(ZoneOffset.UTC));
+        assertNull(state.getLastSuccessAt());
+        assertNull(state.getLastError());
+    }
+
+    @Test
+    void statusWriteFailureDoesNotChangeSamplesOrProtocolError() throws ProtocolException {
+        configureMeter(1502);
+        when(factory.open("127.0.0.1", 1502, 1, 3000)).thenReturn(client);
+        ProtocolException timeout = new ProtocolException(ProtocolException.Kind.TIMEOUT, "超时", null);
+        when(client.read(any(ReadBlock.class))).thenReturn(HEX.parseHex("08 9d 02 0b")).thenThrow(timeout);
+        doThrow(new IllegalStateException("模拟状态写入失败")).when(devices).recordRead(any(), any());
+        CollectionAttempt attempt = service.collect(10L);
+        assertSame(timeout, attempt.failure());
+        assertEquals(Quality.GOOD, attempt.samples().getFirst().quality());
+        assertEquals(FailureType.TIMEOUT, attempt.samples().get(1).failureType());
+        verify(client, times(2)).read(any(ReadBlock.class));
+    }
+
+    private DeviceReadState recordedState() {
+        ArgumentCaptor<DeviceReadState> state = ArgumentCaptor.forClass(DeviceReadState.class);
+        verify(devices).recordRead(any(IotDevice.class), state.capture());
+        return state.getValue();
+    }
+
+    @Test
+    void boundsErrorTextWithoutSplittingSupplementaryCharacters() throws ProtocolException {
+        configureMeter(1502);
+        String detail = "故障𠀀".repeat(300);
+        ProtocolException failure = new ProtocolException(ProtocolException.Kind.COMMUNICATION, detail, null);
+        when(factory.open("127.0.0.1", 1502, 1, 3000)).thenThrow(failure);
+        CollectionAttempt attempt = service.collect(10L);
+        assertSame(failure, attempt.failure());
+        String error = recordedState().getLastError();
+        assertEquals(512, error.codePointCount(0, error.length()));
+        assertTrue(("COMMUNICATION " + detail).startsWith(error));
+        assertFalse(Character.isHighSurrogate(error.charAt(error.length() - 1)));
     }
 
     @Test
@@ -186,6 +256,10 @@ class MeterReadServiceTest {
         CollectionAttempt attempt = service.collect(10L);
         assertSame(failure, attempt.failure());
         assertEquals(3, attempt.samples().size());
+        DeviceReadState state = recordedState();
+        assertNull(state.getLastSeenAt());
+        assertNull(state.getLastSuccessAt());
+        assertTrue(state.getLastError().startsWith("CONNECTION"));
         for (PointSample sample : attempt.samples()) {
             assertEquals(Quality.BAD, sample.quality());
             assertEquals(FailureType.CONNECTION, sample.failureType());
@@ -205,6 +279,9 @@ class MeterReadServiceTest {
         assertEquals(ProtocolException.Kind.INVALID_RESPONSE, attempt.failure().getKind());
         assertEquals(FailureType.NOT_READ, attempt.samples().getFirst().failureType());
         assertEquals(FailureType.INVALID_RESPONSE, attempt.samples().getLast().failureType());
+        DeviceReadState state = recordedState();
+        assertNull(state.getLastSeenAt());
+        assertTrue(state.getLastError().startsWith("INVALID_RESPONSE"));
         assertNull(attempt.samples().getLast().raw());
         verify(client).close();
     }
@@ -220,6 +297,10 @@ class MeterReadServiceTest {
         assertEquals(new BigDecimal("220.5"), attempt.samples().getFirst().value());
         assertEquals(FailureType.TIMEOUT, attempt.samples().get(1).failureType());
         assertEquals(new BigDecimal("5.23"), attempt.samples().getLast().value());
+        DeviceReadState state = recordedState();
+        assertTrue(state.getLastError().startsWith("TIMEOUT"));
+        assertEquals(attempt.samples().getFirst().collectedAt(), state.getLastSuccessAt().toInstant(ZoneOffset.UTC));
+        assertEquals(state.getLastSeenAt(), state.getLastSuccessAt());
         verify(client).close();
     }
 
@@ -264,6 +345,10 @@ class MeterReadServiceTest {
                     assertTrue(readings.stream().allMatch((PointSample sample) -> sample.quality() == PointSample.Quality.GOOD));
                     assertEquals(new BigDecimal("220.5"), readings.getFirst().value());
                     assertEquals(new BigDecimal("5.23"), readings.getLast().value());
+                    ArgumentCaptor<DeviceReadState> states = ArgumentCaptor.forClass(DeviceReadState.class);
+                    verify(devices, times(2)).recordRead(any(IotDevice.class), states.capture());
+                    assertTrue(states.getAllValues().getFirst().getLastError().startsWith("COMMUNICATION"));
+                    assertNull(states.getAllValues().getLast().getLastError());
                 }
             } finally {
                 scheduler.stop();

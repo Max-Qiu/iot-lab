@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { AxiosError, AxiosHeaders } from 'axios'
 import type { InternalAxiosRequestConfig } from 'axios'
-import { getDevices } from './device'
+import { getDevice, getDevices } from './device'
+import { getDevicePoints } from './point'
 import { getCollectTasks } from './collect-task'
 import { getDeviceLatest, getPointHistory } from './telemetry'
 import request, { errorMessage } from '@/utils/request'
@@ -25,8 +26,16 @@ describe('只读查询契约', () => {
     }
     expect(await getDevices()).toEqual([])
     expect(await getCollectTasks()).toEqual([])
+    await getDevice(12)
+    expect(await getDevicePoints(12)).toEqual([])
     expect(await getDeviceLatest(12)).toEqual([])
-    expect(urls).toEqual(['/api/devices', '/api/collect-tasks', '/api/devices/12/latest'])
+    expect(urls).toEqual([
+      '/api/devices',
+      '/api/collect-tasks',
+      '/api/devices/12',
+      '/api/devices/12/points',
+      '/api/devices/12/latest',
+    ])
   })
 
   it('保留布尔值、零值和无数据点位', async () => {

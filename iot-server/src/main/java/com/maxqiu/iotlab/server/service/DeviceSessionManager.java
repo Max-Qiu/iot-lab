@@ -1,5 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -41,7 +42,17 @@ public class DeviceSessionManager implements AutoCloseable {
         T run(ProtocolClient client) throws ProtocolException;
     }
 
+    @FunctionalInterface
+    interface ReadOperation<T> {
+        T run(ProtocolClient client, DeviceReadState state) throws ProtocolException;
+    }
+
     <T> T execute(long deviceId, int timeoutMs, Mode mode, Operation<T> operation) throws ProtocolException {
+        return execute(deviceId, timeoutMs, mode,
+                (ProtocolClient client, DeviceReadState state) -> operation.run(client));
+    }
+
+    <T> T execute(long deviceId, int timeoutMs, Mode mode, ReadOperation<T> operation) throws ProtocolException {
         while (true) {
             Session session = sessions.computeIfAbsent(deviceId, (Long id) -> new Session());
             synchronized (session) {
@@ -65,7 +76,7 @@ public class DeviceSessionManager implements AutoCloseable {
         }
     }
 
-    private <T> T useSession(Session session, long deviceId, int timeoutMs, Mode mode, Operation<T> operation)
+    private <T> T useSession(Session session, long deviceId, int timeoutMs, Mode mode, ReadOperation<T> operation)
             throws ProtocolException {
         // 获得设备锁后再读配置，避免排队的请求用旧地址重新建连。
         IotDevice device = currentDevice(deviceId, session);
@@ -83,19 +94,23 @@ public class DeviceSessionManager implements AutoCloseable {
         // 连接测试必须验证新握手。停用设备仍允许诊断，但不为其保留长连接。
         if (mode == Mode.PROBE || !enabled) {
             try (ProtocolClient probe = clientFactory.open(endpoint.host(), endpoint.port(), endpoint.unitId(), timeoutMs)) {
-                return operation.run(probe);
+                return operation.run(probe, new DeviceReadState());
             }
         }
-        // 驱动在建连时固定请求超时，不同任务不能沿用彼此的超时。
-        if (session.client == null || session.timeoutMs != timeoutMs) {
+        // 驱动在建连时固定超时。临时握手不参与比较，避免关闭正在复用的采集连接。
+        if (session.client != null && session.timeoutMs != timeoutMs) {
             session.disconnect();
-            session.client = clientFactory.open(endpoint.host(), endpoint.port(), endpoint.unitId(), timeoutMs);
-            session.endpoint = endpoint;
-            session.timeoutMs = timeoutMs;
         }
+        DeviceReadState state = new DeviceReadState();
         try {
-            return operation.run(session.client);
+            if (session.client == null) {
+                session.client = clientFactory.open(endpoint.host(), endpoint.port(), endpoint.unitId(), timeoutMs);
+                session.endpoint = endpoint;
+                session.timeoutMs = timeoutMs;
+            }
+            return operation.run(session.client, state);
         } catch (ProtocolException exception) {
+            state.failed(exception, Instant.now());
             // 设备明确返回异常码仍是一帧有效响应。超时后则要隔离可能迟到的旧响应。
             if (exception.getKind() != ProtocolException.Kind.DEVICE_RESPONSE) {
                 session.discard(exception);
@@ -104,6 +119,15 @@ public class DeviceSessionManager implements AutoCloseable {
         } catch (RuntimeException exception) {
             session.discard(exception);
             throw exception;
+        } finally {
+            // 在释放设备锁前按尝试顺序写一次。状态存储失败不能覆盖协议异常、丢弃样本或触发重读。
+            if (state.getLastSeenAt() != null || state.getLastError() != null) {
+                try {
+                    devices.recordRead(device, state);
+                } catch (RuntimeException exception) {
+                    log.error("设备 {} 通信状态写入失败", deviceId, exception);
+                }
+            }
         }
     }
 

@@ -88,6 +88,22 @@ public class IotDevice extends Model<IotDevice> {
     @TableField("last_seen_at")
     private LocalDateTime lastSeenAt;
 
+    /** 最近成功采集到有效点位值的时间，UTC，精确到毫秒，尚未成功时为空 */
+    @TableField("last_success_at")
+    private LocalDateTime lastSuccessAt;
+
+    /** 连续通信失败次数，按读取尝试计数，收到有效响应后归零 */
+    @TableField("consecutive_failure_count")
+    private Long consecutiveFailureCount;
+
+    /** 最近通信失败原因，尚未失败或通信恢复后为空 */
+    @TableField("last_error")
+    private String lastError;
+
+    /** 连接配置版本，地址、端口、单元标识或启用状态变化时递增 */
+    @TableField("connection_version")
+    private Long connectionVersion;
+
     @Override
     public Serializable pkVal() {
         return this.id;

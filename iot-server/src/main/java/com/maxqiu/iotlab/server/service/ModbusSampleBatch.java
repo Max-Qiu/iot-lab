@@ -66,7 +66,7 @@ final class ModbusSampleBatch {
         }
     }
 
-    private CollectionAttempt read(ProtocolClient client) throws ProtocolException {
+    private CollectionAttempt read(ProtocolClient client, DeviceReadState state) throws ProtocolException {
         for (ReadBlock block : blocks) {
             try {
                 byte[] data = client.read(block);
@@ -74,7 +74,11 @@ final class ModbusSampleBatch {
                 for (Point point : block.points()) {
                     int index = positions.get(point.index());
                     byte[] bytes = block.extract(point, data);
+                    state.received(receivedAt);
                     samples[index] = decode(selected.get(index).getId(), point.spec(), bytes, receivedAt);
+                    if (samples[index].quality() == PointSample.Quality.GOOD) {
+                        state.decoded();
+                    }
                 }
             } catch (ProtocolException exception) {
                 Instant failedAt = Instant.now();
@@ -87,6 +91,7 @@ final class ModbusSampleBatch {
                 if (exception.getKind() != ProtocolException.Kind.DEVICE_RESPONSE) {
                     throw exception;
                 }
+                state.received(failedAt);
             }
         }
         return new CollectionAttempt(List.of(samples), null);

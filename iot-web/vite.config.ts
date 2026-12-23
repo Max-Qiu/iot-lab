@@ -30,13 +30,20 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      rollupOptions: {
+      rolldownOptions: {
         output: {
-          manualChunks(id) {
-            if (!id.includes('node_modules')) return
-            if (id.includes('echarts')) return 'vendor-echarts'
-            if (id.includes('element-plus') || id.includes('@element-plus')) return 'vendor-element'
-            if (id.includes('vue') || id.includes('pinia')) return 'vendor-vue'
+          codeSplitting: {
+            groups: [
+              { name: 'vendor-zrender', test: /node_modules.*zrender/, priority: 4 },
+              { name: 'vendor-echarts', test: /node_modules.*echarts/, priority: 3 },
+              {
+                name: 'vendor-element',
+                test: /node_modules.*element-plus/,
+                priority: 2,
+                includeDependenciesRecursively: false,
+              },
+              { name: 'vendor-vue', test: /node_modules.*(vue|pinia)/, priority: 1 },
+            ],
           },
         },
       },
@@ -48,7 +55,8 @@ export default defineConfig(({ mode }) => {
       proxy: {
         // 服务端路由已包含 /api，转发时保留完整路径。
         '/api': { target, changeOrigin: true },
-        '/ws': { target, changeOrigin: true, ws: true },
+        // 保留浏览器的 Host 和 Origin，交给后端执行同源校验。
+        '/ws': { target, ws: true },
       },
     },
     preview: { host: '127.0.0.1' },

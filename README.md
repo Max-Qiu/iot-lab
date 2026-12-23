@@ -13,7 +13,13 @@ python -m venv iot-simulator/.venv
 & .\iot-simulator\.venv\Scripts\python.exe -m pip install -r .\iot-simulator\requirements.txt
 ```
 
+### MySQL 建表与升级
+
+新建开发库按顺序执行 [week02.sql](sql/week02.sql)、[week04.sql](sql/week04.sql)、[week05.sql](sql/week05.sql)。已完成第 4 周的库只需在启动新版服务前执行一次 `week05.sql`，不要重复插入示例或重复添加字段。脚本默认使用 `iot_lab`，使用其他库时先核对 `USE` 语句。服务启动不会自动升级表结构。
+
 ## 第 5 周管理端
+
+第 5 周已通过[五台电表联调验收](docs/week05-report.md)。报告包含演示启动步骤、页面截图、设备离线与恢复时间线、浏览器重连结果以及历史记录对账。
 
 [iot-web](iot-web/) 使用 Vue 3、TypeScript、Vite、Element Plus 和 Pinia。开发环境使用 Node.js 24，`package.json` 固定 pnpm 版本。以下命令从仓库根目录执行，已安装 pnpm 时可直接用 `pnpm` 代替 `corepack pnpm`。
 
@@ -23,9 +29,9 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-打开 [设备总览](http://127.0.0.1:35172/devices) 或 [采集任务](http://127.0.0.1:35172/collect-tasks)。进入页面和手动刷新只发起配置查询，搜索在浏览器本地完成。启用状态来自配置，不代表设备在线。请求失败时统计显示为破折号，后端恢复后可点击“重新加载”。
+打开 [设备总览](http://127.0.0.1:35172/devices) 或 [采集任务](http://127.0.0.1:35172/collect-tasks)。点击设备名称进入[设备详情](#设备详情与点位最新值)。总览和详情通过 [WebSocket 接收实时快照](#实时推送与断线重连)，保留 GET 查询和手动刷新，搜索在浏览器本地完成。启用状态来自配置，不代表设备在线。
 
-开发服务器仅监听本机，端口被占用时会报错。[Vite 代理](iot-web/vite.config.ts) 将 `/api` 和预留的 `/ws` 原样转发到 `http://127.0.0.1:8080`。修改目标地址可在 `iot-web/.env.development.local` 中设置 `VITE_API_TARGET` 并重启前端。生产部署需要为这两个路径配置同源转发，并将页面路由回退到 `index.html`。
+开发服务器仅监听本机，端口被占用时会报错。[Vite 代理](iot-web/vite.config.ts) 将 `/api` 和 `/ws` 转发到 `http://127.0.0.1:8080`。修改目标地址可在 `iot-web/.env.development.local` 中设置 `VITE_API_TARGET` 并重启前端。部署时两个路径需同源转发，`/ws` 支持 WebSocket 升级并保留原始 Host 和 Origin，页面路由回退到 `index.html`。
 
 查看真实配置需先准备 MySQL 并[启动服务端](#使用-apifox-手动采集)。只查配置时可在后端启动参数中加入 `--iot.collection.enabled=false`，避免自动轮询。当前页面未接入登录和设备控制，运行时请保持本机隔离。前端只读模式不限制其他客户端对后端接口的访问。
 
@@ -36,6 +42,64 @@ corepack pnpm test
 corepack pnpm lint
 corepack pnpm format:check
 corepack pnpm build
+```
+
+### 设备详情与点位最新值
+
+从设备总览点击名称，或直接打开 [1 号电表](http://127.0.0.1:35172/devices/1)。进入详情和点击“刷新”会并行查询 `/api/devices/{id}`、`/api/devices/{id}/points` 和 `/api/devices/{id}/latest`，按点位 ID 合并结果。页面不会触发采集。收到新快照后，仍在途的旧 HTTP 响应会被丢弃。
+
+- 可按点位名称、编码和质量筛选。点开行首箭头可查看任务、字节序、比例、偏移量、单位和读写属性。地址从 0 开始。
+- “最新有效值”保留数值 0 和布尔值 false。时间列上行为有效值更新时间，下行为最近一次采集尝试时间，均为 UTC 毫秒。
+- 正常、失败、过期对应服务端的 GOOD、BAD、STALE。失败或过期时，保留的读数标为“上次有效值”。最近尝试失败时显示原因，即使读数已过期也保留提示。
+- 从未收到样本的点位显示“未采集”。HTTP 最新值查询失败时显示错误并清空旧读数，仍可查看点位配置。恢复后会自动接收下一帧，也可点击“刷新”重试。
+
+### 点位历史曲线
+
+在设备详情点击点位名称或“历史曲线”进入[电压历史示例](http://127.0.0.1:35172/devices/1/history?point=101)。页面只查询当前设备的点位。默认最近 1 小时，可选择 15 分钟、6 小时、24 小时或输入 UTC 起止时间后查询。时间范围包含开始，不含结束。拖动图下方的滑块可缩放，悬停查看样本的 UTC 毫秒时间和读数。
+
+| 图中标记 | 含义 |
+| --- | --- |
+| 蓝色 | 数值型点位绘制折线，布尔型点位绘制阶梯线。仅手动试读或无法取得任务周期时只显示采样点 |
+| 红色菱形 | 本次采集失败，曲线断开。标记在图底，不表示数值为零。展开“查看失败记录”可核对时间、失败类型及原因 |
+| 浅黄色区间 | 当前段内相邻样本或查询边界与最近样本间隔超过当前任务周期的 1.5 倍，按疑似缺口断线。任务曾停用或调整周期时也可能出现，不能据此认定设备离线 |
+
+页面通过 [历史查询接口](#get-apipointsidhistory) 按每页 1,000 条读取原始记录，每段最多 5,000 条，先加载最新一段。段内按时间正序绘制，切换分段时保持查询起止时间固定。尚未加载的其他段不计入缺口。分页期间发现总数变化或段内重复样本时，页面提示重新查询。切换点位会取消旧请求，空结果与查询错误单独提示。
+
+### 实时推送与断线重连
+
+浏览器按页面协议选择同源 `ws` 或 `wss`。每条连接只订阅一个页面，客户端无需发送消息。通道只读，拒绝无效订阅参数和客户端命令。
+
+| 连接路径 | JSON 消息内容 |
+| --- | --- |
+| `/ws/telemetry` | `type=overview`，`devices` 与设备列表接口一致 |
+| `/ws/telemetry?deviceId=1` | `type=device`，包含指定设备的 `device`、完整点位配置 `points` 及同序的最新值 `latest` |
+| 任一连接查询失败 | `type=error`，`message` 给出提示。服务端下轮继续查询 |
+
+[服务端](iot-server/src/main/java/com/maxqiu/iotlab/server/websocket/TelemetryWebSocketHandler.java)每秒按订阅分组查询一次，同一设备共享结果。无订阅时不查库，已有查询未完成或客户端仍在写入时跳过本轮。快照复用最新值接口的过期判断，采集停止后仍能变为 STALE。小于一秒的多次采集可能合并展示，查看逐条样本请使用历史曲线。
+
+[浏览器](iot-web/src/composables/use-telemetry.ts)在连接关闭、出错或连续 6 秒未收到有效消息时提示数据可能已失效，原 GOOD 读数显示“实时性未知”。重试间隔从 1 秒逐次翻倍，最长 30 秒。收到新的完整快照后恢复实时展示。切换设备或离开页面会关闭旧连接并取消重试。连接状态、设备通信状态、点位质量分别展示。
+
+验证重连时保持详情页打开，停止并重新启动后端。无需刷新页面，确认出现断线提示，随后回到“实时更新中”，上次刷新时间继续前进。开发库只读联调可用 `--iot.collection.enabled=false`。自动化测试覆盖共享查询、失效与恢复、旧连接隔离和迟到响应。
+
+### 设备运行状态
+
+[设备列表及详情接口](docs/week02-openapi.yaml)返回最近一次 Modbus 读取的通信结果。设备总览按 UTC 展示毫秒时间，第一行是最近成功采集，第二行是最近有效响应。页面刷新只查库。无新读取时保留上次结果，判断读数是否过期仍以点位的 `quality` 为准。
+
+| 读取结果 | 通信状态 | 时间与错误 |
+| --- | --- | --- |
+| 新建、启停 | UNKNOWN | 清除失败次数和错误，启停保留原时间 |
+| 有效响应且成功解码 | ONLINE | 更新 `lastSeenAt` 和 `lastSuccessAt`，失败次数归零，清除 `lastError` |
+| 合法异常帧或响应合法但解码失败 | ONLINE | 仅更新 `lastSeenAt`，清除通信错误，点位失败单独报告 |
+| 建连失败、超时、通信中断、响应长度错误 | OFFLINE | 保留此前时间，`consecutiveFailureCount` 加一，记录错误类型和原因 |
+
+自动采集（含每次重试）、手动执行和启用设备的单点试读均参与统计。同一次尝试最多计一次失败。先读到有效帧再超时时，保留本次已取得的时间，连续失败从 1 开始。TCP 握手、停用设备的诊断、纯配置错误和退避跳过均不更新状态。自动采集仍只交付最后一次尝试的样本。
+
+通过接口改名保留状态，切换主机、端口或 Unit ID 时清空原时间并重置状态。每次读取结束在设备锁内局部更新一次，校验连接版本，避免改址后旧请求写回。状态写入异常会记日志，不改变采集结果或重试决定。
+
+在完成[数据库升级](#mysql-建表与升级)的隔离开发库运行 [DeviceStatusIT](iot-server/src/test/java/com/maxqiu/iotlab/server/service/DeviceStatusIT.java)。测试使用本机临时端口的 FC03 电表和 Spring MVC，核对超时、连续失败、恢复以及配置切换，结束后回滚，MySQL 自增序号会前移。无需启动 Redis 或外部模拟器。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=DeviceStatusIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
 ```
 
 ## 读取模拟电表
@@ -132,7 +196,7 @@ mvn -B -ntp -pl iot-server -am "-Dtest=DeviceSessionIT" "-Dsurefire.failIfNoSpec
 
 ## 动态采集调度
 
-MySQL 开发库需要 [week02.sql](sql/week02.sql) 的配置表和 [week04.sql](sql/week04.sql) 的历史表。已有第 2 周示例数据时只执行第 4 周脚本，避免重复插入。配置好 [Redis 最新值](#redis-最新值与新鲜度)并启动[模拟电表](#读取模拟电表)，再执行以下命令。默认任务 10 每秒采集一次，开启 DEBUG 日志可以看到任务开始时间、耗时、点位值和触发合并记录。
+先完成 [MySQL 建表与升级](#mysql-建表与升级)。配置好 [Redis 最新值](#redis-最新值与新鲜度)并启动[模拟电表](#读取模拟电表)，再执行以下命令。默认任务 10 每秒采集一次，开启 DEBUG 日志可以看到任务开始时间、耗时、点位值和触发合并记录。
 
 ```powershell
 mvn -B -ntp -pl iot-server -am package
@@ -269,7 +333,7 @@ LIMIT 10;
 
 ### 历史存储测试
 
-在仓库根目录运行以下测试。第一条命令无需 MySQL。第二条命令需要第 2 周和第 4 周的表结构，无需另启模拟器。集成测试会推进数据库自增序号。
+在仓库根目录运行以下测试。第一条命令无需 MySQL。第二条命令需要[当前表结构](#mysql-建表与升级)，无需另启模拟器。集成测试会推进数据库自增序号。
 
 ```powershell
 mvn -B -ntp -pl iot-server -am "-Dtest=HistoryBatchWriterTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
@@ -282,7 +346,9 @@ mvn -B -ntp -pl iot-server -am "-Dtest=PointHistoryIT,CollectionHistoryIT" "-Dsu
 
 ## Redis 最新值与新鲜度
 
-服务默认连接 `redis:6379`，连接和命令超时均为 1 秒。可通过环境变量 `SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT` 和 `SPRING_DATA_REDIS_DATABASE` 指向自己的开发实例。需要认证时由运行环境提供 `SPRING_DATA_REDIS_PASSWORD`，使用命名用户时还需 `SPRING_DATA_REDIS_USERNAME`。运行最新值测试时，Maven 进程也要能读取这些变量。
+服务默认连接 `redis:6379`，连接和命令超时均为 1 秒。可通过环境变量 `SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT` 和 `SPRING_DATA_REDIS_DATABASE` 指向自己的开发实例。认证可使用 `SPRING_DATA_REDIS_PASSWORD`，使用命名用户时还需 `SPRING_DATA_REDIS_USERNAME`。
+
+开发环境密码直接配置在 [application.yml](iot-server/src/main/resources/application.yml) 的 `spring.data.redis.password`，随源码和服务端 JAR 分发。其他环境通过 `SPRING_DATA_REDIS_PASSWORD` 覆盖，请勿复用开发密码。
 
 [RedisLatestValueStore](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/RedisLatestValueStore.java) 对每台设备执行一次 [Lua 脚本](iot-server/src/main/resources/redis/update-latest.lua)，原子比较和更新本轮各点位的 UTC 毫秒时间。[键名](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/RedisKeys.java)为 `iot:device:{id}:latest`，实际键如 `iot:device:1:latest`。Hash 字段用稳定的点位 ID，点位编码改名不影响关联。示例设备自动采集后，可在 Redis 客户端查看电压和电流。
 
@@ -322,7 +388,7 @@ mvn -B -ntp -pl iot-server -am "-Dtest=RedisLatestValueIT,CollectionLatestIT" "-
 | --- | --- | --- |
 | 设备采集 | MySQL 任务的 `interval_ms` | 任务 10 每秒采一次 |
 | 历史汇总 | 本次查询按 UTC 整分划分，每个窗口 60 秒 | 08:00:00.000 至 08:01:00.000，右端不含 |
-| 页面刷新 | 第 5 周由前端决定 | 可每 2 秒刷新一次，不触发设备重读 |
+| 页面刷新 | WebSocket 每秒推送完整快照 | 仅查询已订阅页面，不触发设备重读 |
 
 统计先取毫秒区间 `[from, to)`，再按 `collected_at` 分钟分组。首尾不足一分钟时只算范围内的样本。仅统计 `GOOD` 数值，每条等权，布尔值和失败样本均不参与。没有有效数值的分钟不返回，实际读数为零时正常计数。相同毫秒的不同样本 ID 分别计数，重发同一 ID 只计一次。
 
@@ -404,7 +470,7 @@ Invoke-RestMethod "$base/points/101/history?from=$from&to=$to&page=1&size=100" |
 
 ### 查询接口测试
 
-第一条命令无需数据库。第二条使用真实 MySQL 和 Redis，并通过 Spring MVC 的 MockMvc 验证响应。需要两周的表结构和可用的 Redis 开发实例，测试关闭自动调度，无需另外启动服务或模拟器。MySQL 测试事务回滚，自增序号会前移，Redis 只清理本次测试写入的字段。
+第一条命令无需数据库。第二条使用真实 MySQL 和 Redis，并通过 Spring MVC 的 MockMvc 验证响应。需要[当前表结构](#mysql-建表与升级)和可用的 Redis 开发实例，测试关闭自动调度，无需另外启动服务或模拟器。MySQL 测试事务回滚，自增序号会前移，Redis 只清理本次测试写入的字段。
 
 ```powershell
 mvn -B -ntp -pl iot-server -am "-Dtest=TelemetryControllerTest,TelemetryQueryServiceTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
@@ -415,7 +481,7 @@ mvn -B -ntp -pl iot-server -am "-Dtest=TelemetryApiIT" "-Dsurefire.failIfNoSpeci
 
 [第 4 周验收报告](docs/week04-report.md)记录了跨年窗口逐页对账、分钟统计及模拟电表断线恢复结果。[Week04AcceptanceIT](iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week04AcceptanceIT.java) 在本机随机端口启动 HTTP 服务和 FC03 模拟电表，使用真实 MySQL、Redis 和异步历史线程。无需另启应用或 Python 模拟器。
 
-1. 使用隔离开发库，确认已有 [week02.sql](sql/week02.sql) 的三张配置表和 [week04.sql](sql/week04.sql) 的历史表。已有示例数据时不要重复插入。完整回归中的 `IotDatabaseIT` 还会核对第 2 周示例。
+1. 使用隔离开发库，确认已完成 [MySQL 建表与升级](#mysql-建表与升级)。已有示例数据时不要重复插入。完整回归中的 `IotDatabaseIT` 还会核对第 2 周示例。
 2. 为 Maven 进程设置好 [Redis 连接参数](#redis-最新值与新鲜度)。测试只调度新建任务，提交后按本次设备和点位 ID 清理 MySQL 记录和 Redis 字段。自增序号会前移，强制中断可能留下 `W4_` 开头的临时设备及关联数据。
 3. 在仓库根目录运行以下命令。单独复现 4.6 时只需第一条。
 
@@ -431,7 +497,7 @@ mvn -B -ntp verify
 
 ## 第 3 周五台电表验收
 
-[十分钟运行报告](docs/week03-report.md)包含每个任务的周期偏差、执行耗时、排队深度和故障恢复过程。该测试替换了历史与最新值存储实现，保留原有日志统计，不写历史和 Redis。复现时需要配置好第 2 周的三张表，无需另外启动应用或 Python 模拟器。
+[十分钟运行报告](docs/week03-report.md)包含每个任务的周期偏差、执行耗时、排队深度和故障恢复过程。该测试替换了历史与最新值存储实现，保留原有日志统计，不写历史和 Redis。复现时需完成[设备表升级](#mysql-建表与升级)，无需另外启动应用或 Python 模拟器。
 
 ```powershell
 mvn -B -ntp -pl iot-server -am "-Dtest=Week03RunIT" "-Dweek03.run=true" "-Dsurefire.failIfNoSpecifiedTests=false" test
@@ -452,7 +518,7 @@ python .\iot-simulator\week03_report.py
 
 ## 数据库集成测试
 
-[IotDatabaseIT](iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 通过 MyBatis-Plus 只读查询 MySQL。运行前确认 `iot-server` 的数据源指向 `iot_lab`，并已导入 [week02.sql](sql/week02.sql) 的示例数据。已有示例数据时无需重复插入。
+[IotDatabaseIT](iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 通过 MyBatis-Plus 只读查询 MySQL。运行前确认 `iot-server` 的数据源指向 `iot_lab`，并已[导入示例数据和升级设备表](#mysql-建表与升级)。已有示例数据时无需重复插入。
 
 在 IDEA 中直接运行测试类，或在仓库根目录执行以下命令。测试会加载 Spring 容器，无需另外启动 Web 服务或模拟电表。
 
@@ -479,7 +545,7 @@ mvn -B -pl week01-modbus-demo "-Dtest=ModbusTcpDemoTest" test
 
 ## 使用 Apifox 手动采集
 
-1. 确认 MySQL 已导入 [week02.sql](sql/week02.sql) 和 [week04.sql](sql/week04.sql)。数据源指向 `iot_lab` 库，使用其他开发库时可设置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME` 和 `SPRING_DATASOURCE_PASSWORD`。模拟器和 Java 服务运行在同一台机器上。
+1. 确认已完成 [MySQL 建表与升级](#mysql-建表与升级)。数据源指向 `iot_lab` 库，使用其他开发库时可设置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME` 和 `SPRING_DATASOURCE_PASSWORD`。模拟器和 Java 服务运行在同一台机器上。
 2. 按[读取模拟电表](#读取模拟电表)启动模拟器。项目未设置 `server.address`，接口尚未接入鉴权，本机联调时请将监听地址限定为 `127.0.0.1`。在 IDEA 的 `IotServerApplication` 运行配置中，将 `--server.address=127.0.0.1` 填入程序参数（Program arguments）后启动，或完成 Maven 打包后执行下面的命令。
 3. 通过下面的 IDEA 插件步骤上传接口，或在 Apifox 中导入 [week02-openapi.yaml](docs/week02-openapi.yaml)。同一批接口选一种方式即可。将环境的前置 URL 设为 `http://127.0.0.1:8080`，路径已包含 `/api`。如果调整了服务端口，同步修改前置 URL。
 

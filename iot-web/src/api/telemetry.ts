@@ -40,7 +40,8 @@ export function getDeviceLatest(deviceId: number): Promise<PointLatestVO[]> {
 
 export function getPointHistory(
   pointId: number,
-  params: PointHistoryQueryRequest
+  params: PointHistoryQueryRequest,
+  signal?: AbortSignal
 ): Promise<PageResult<PointHistoryVO>> {
-  return request.get(`/points/${pointId}/history`, { params })
+  return request.get(`/points/${pointId}/history`, { params, signal })
 }

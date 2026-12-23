@@ -49,8 +49,12 @@ final class TestMeter implements AutoCloseable {
         return port;
     }
 
-    void interruptNextRead() throws InterruptedException {
+    void dropNextRead() {
         interruptNext.set(true);
+    }
+
+    void interruptNextRead() throws InterruptedException {
+        dropNextRead();
         if (!interrupted.await(5, TimeUnit.SECONDS)) {
             throw new IllegalStateException("未等到自动采集请求");
         }

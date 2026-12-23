@@ -1,5 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 
@@ -43,7 +44,20 @@ public class MeterReadService {
         IotPoint point = points.requirePoint(pointId);
         ModbusReadSpec spec = PointRules.readSpec(point);
         return sessions.execute(point.getDeviceId(), DEFAULT_TIMEOUT_MS, Mode.POINT,
-                (ProtocolClient client) -> decode(point, spec, client.read(spec)));
+                (ProtocolClient client, DeviceReadState state) -> {
+                    byte[] bytes = client.read(spec);
+                    Instant receivedAt = Instant.now();
+                    if (bytes.length != Math.ceilDiv(spec.type().getBitCount(), Byte.SIZE)) {
+                        ProtocolException failure = new ProtocolException(ProtocolException.Kind.INVALID_RESPONSE,
+                                "点位 " + point.getPointCode() + " 响应数据长度错误", null);
+                        state.failed(failure, receivedAt);
+                        throw new ResponseStatusException(BAD_GATEWAY, failure.getMessage(), failure);
+                    }
+                    state.received(receivedAt);
+                    ReadingVO reading = decode(point, spec, bytes);
+                    state.decoded();
+                    return reading;
+                });
     }
 
     /** 每次触发重新查询配置，本轮所有读取块共用设备会话。 */
@@ -54,7 +68,7 @@ public class MeterReadService {
         List<ModbusReadSpec> specs = selected.stream().map(PointRules::readSpec).toList();
         List<ReadBlock> blocks = BatchReadPlanner.plan(specs);
         return sessions.execute(task.getDeviceId(), task.getTimeoutMs(), Mode.TASK,
-                (ProtocolClient client) -> readBlocks(client, selected, blocks));
+                (ProtocolClient client, DeviceReadState state) -> readBlocks(client, selected, blocks, state));
     }
 
     /** 自动采集按点位记录质量，重试与最终交付由调度器决定。 */
@@ -87,14 +101,18 @@ public class MeterReadService {
         return selected;
     }
 
-    private List<ReadingVO> readBlocks(ProtocolClient client, List<IotPoint> selected, List<ReadBlock> blocks)
-            throws ProtocolException {
+    private List<ReadingVO> readBlocks(ProtocolClient client, List<IotPoint> selected, List<ReadBlock> blocks,
+                                       DeviceReadState state) throws ProtocolException {
         ReadingVO[] readings = new ReadingVO[selected.size()];
         for (ReadBlock block : blocks) {
             byte[] data = client.read(block);
+            Instant receivedAt = Instant.now();
             for (Point point : block.points()) {
                 int index = point.index();
-                readings[index] = decode(selected.get(index), point.spec(), block.extract(point, data));
+                byte[] bytes = block.extract(point, data);
+                state.received(receivedAt);
+                readings[index] = decode(selected.get(index), point.spec(), bytes);
+                state.decoded();
             }
         }
         return List.of(readings);

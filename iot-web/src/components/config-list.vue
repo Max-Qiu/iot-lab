@@ -7,6 +7,7 @@
       </div>
       <el-button type="primary" :icon="Refresh" :loading="loading" @click="reload">刷新</el-button>
     </div>
+    <slot name="status" />
     <div class="stats">
       <article v-for="item in stats" :key="item.label" :class="item.color">
         <el-icon><component :is="item.icon" /></el-icon>
@@ -56,7 +57,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends { id: number; enabled: Enabled }">
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import type { Component } from 'vue'
 import { CircleCheck, Connection, Refresh, Search, VideoPause } from '@element-plus/icons-vue'
 import type { Enabled } from '@/types'
@@ -67,6 +68,7 @@ const props = defineProps<{
   subject: string
   icon: Component
   load: () => Promise<T[]>
+  snapshot?: T[]
   placeholder: string
   searchText: (row: T) => string
 }>()
@@ -93,21 +95,39 @@ const filtered = computed(() => {
   return rows.value?.filter((item) => props.searchText(item).toLowerCase().includes(query)) ?? []
 })
 
+function display(data: T[]) {
+  rows.value = data
+  failure.value = ''
+  updatedAt.value = new Date().toLocaleString('zh-CN', { hour12: false })
+}
+
+watch(
+  () => props.snapshot,
+  (data) => {
+    if (data) {
+      display(data)
+      loading.value = false
+    }
+  }
+)
+
 async function reload() {
   if (loading.value) return
+  const previous = props.snapshot
   loading.value = true
   failure.value = ''
   try {
     const data = await props.load()
+    if (props.snapshot !== previous) return
     if (!Array.isArray(data)) throw new Error('列表响应格式错误')
-    rows.value = data
-    updatedAt.value = new Date().toLocaleString('zh-CN', { hour12: false })
+    display(data)
   } catch (error) {
+    if (props.snapshot !== previous) return
     rows.value = null
     updatedAt.value = ''
     failure.value = errorMessage(error)
   } finally {
-    loading.value = false
+    if (props.snapshot === previous) loading.value = false
   }
 }
 

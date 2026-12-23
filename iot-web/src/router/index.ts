@@ -7,6 +7,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     title?: string
     icon?: Component
+    activeMenu?: string
   }
 }
 
@@ -22,6 +23,18 @@ const routes: RouteRecordRaw[] = [
         name: 'Devices',
         component: () => import('@/views/dashboard.vue'),
         meta: { title: '设备总览', icon: Monitor },
+      },
+      {
+        path: 'devices/:id([1-9]\\d*)',
+        name: 'DeviceDetail',
+        component: () => import('@/views/device-detail.vue'),
+        meta: { title: '设备详情', activeMenu: '/devices' },
+      },
+      {
+        path: 'devices/:id([1-9]\\d*)/history',
+        name: 'PointHistory',
+        component: () => import('@/views/point-history.vue'),
+        meta: { title: '历史曲线', activeMenu: '/devices' },
       },
       {
         path: 'collect-tasks',
