@@ -7,6 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
+import com.maxqiu.iotlab.server.service.AlarmEvaluationService;
 import com.maxqiu.iotlab.server.telemetry.LatestPointValue.Quality;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,19 +47,23 @@ class LatestPointValueTest {
     }
 
     @Test
-    void redisFailureDoesNotBlockHistoryOrSubsequentUpdates() {
+    void redisAndAlarmFailuresDoNotInterruptOtherDeliveries() {
         HistoryBatchWriter writer = mock(HistoryBatchWriter.class);
         RedisLatestValueStore latest = mock(RedisLatestValueStore.class);
-        TelemetryService service = new TelemetryService(writer, latest);
-        List<PointSample> first = List.of(PointSample.good(1, 101, true, "01", Instant.EPOCH));
-        List<PointSample> second = List.of(PointSample.good(1, 101, false, "00", Instant.EPOCH.plusSeconds(1)));
+        AlarmEvaluationService alarms = mock(AlarmEvaluationService.class);
+        TelemetryService service = new TelemetryService(writer, latest, alarms);
+        List<PointSample> first = List.of(PointSample.good(1, 101, BigDecimal.ONE, "00 01", Instant.EPOCH));
+        List<PointSample> second = List.of(PointSample.good(1, 101, BigDecimal.ZERO, "00 00", Instant.EPOCH.plusSeconds(1)));
         doThrow(new IllegalStateException("模拟 Redis 更新失败")).when(latest).update(first);
+        doThrow(new IllegalStateException("模拟告警判定失败")).when(alarms).evaluate(first);
         service.accept(first);
         service.accept(second);
-        InOrder order = inOrder(writer, latest);
+        InOrder order = inOrder(writer, latest, alarms);
         order.verify(writer).enqueue(first);
         order.verify(latest).update(first);
+        order.verify(alarms).evaluate(first);
         order.verify(writer).enqueue(second);
         order.verify(latest).update(second);
+        order.verify(alarms).evaluate(second);
     }
 }

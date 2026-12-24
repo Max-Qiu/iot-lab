@@ -2,6 +2,7 @@ package com.maxqiu.iotlab.server.exception;
 
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -69,6 +70,10 @@ public class ApiExceptionHandler {
     }
 
     private ResponseEntity<ApiErrorVO> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(new ApiErrorVO(status.value(), message));
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(status);
+        if (status == HttpStatus.UNAUTHORIZED) {
+            response.header(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+        }
+        return response.body(new ApiErrorVO(status.value(), message));
     }
 }

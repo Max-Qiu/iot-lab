@@ -6,6 +6,10 @@
         设备总览
       </router-link>
       <span v-if="updatedAt" class="hint">上次刷新 {{ updatedAt }}</span>
+      <router-link v-if="device" :to="{ name: 'Alarms', query: { deviceId: id } }" class="history">
+        <el-icon><Bell /></el-icon>
+        告警事件
+      </router-link>
       <router-link v-if="device && points.length" :to="{ name: 'PointHistory', params: { id } }" class="history">
         <el-icon><TrendCharts /></el-icon>
         历史曲线
@@ -171,7 +175,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowLeft, Refresh, Search, TrendCharts } from '@element-plus/icons-vue'
+import { ArrowLeft, Bell, Refresh, Search, TrendCharts } from '@element-plus/icons-vue'
 import DeviceStatus from '@/components/device-status.vue'
 import TelemetryStatus from '@/components/telemetry-status.vue'
 import { useTelemetry } from '@/composables/use-telemetry'
@@ -363,6 +367,7 @@ dd {
   margin: 4px 0 0;
 }
 @media (max-width: 840px) {
+  .toolbar,
   .filters,
   .identity {
     flex-wrap: wrap;

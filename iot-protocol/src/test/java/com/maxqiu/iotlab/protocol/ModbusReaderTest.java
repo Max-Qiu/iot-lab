@@ -16,6 +16,9 @@ import com.digitalpetri.modbus.FunctionCode;
 import com.digitalpetri.modbus.exceptions.ModbusException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.maxqiu.iotlab.protocol.enums.ModbusByteOrder;
 import com.maxqiu.iotlab.protocol.enums.ModbusDataType;
@@ -70,6 +73,95 @@ class ModbusReaderTest {
             }
             simulator.get();
         }
+    }
+
+    @Test
+    void verifiesSingleRegisterInWireOrderOnTheSameConnection() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
+             ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            server.setSoTimeout(3000);
+            Future<Void> simulator = executor.submit(() -> {
+                try (Socket socket = server.accept()) {
+                    socket.setSoTimeout(3000);
+                    exchange(socket, "06 00 01 03 57", "06 00 01 03 57");
+                    exchange(socket, "03 00 01 00 01", "03 02 03 57");
+                }
+                return null;
+            });
+            try (ModbusReader reader = new ModbusReader("127.0.0.1", server.getLocalPort(), 7, 2000)) {
+                assertThrows(IllegalArgumentException.class, () -> reader.writeSingleRegisterAndVerify(1, 65536));
+                assertThrows(IllegalArgumentException.class, () -> reader.writeSingleRegisterAndVerify(-1, 855));
+                assertArrayEquals(HEX.parseHex("03 57"), reader.writeSingleRegisterAndVerify(1, 855));
+            }
+            simulator.get();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "06 00 00 03 57, , INVALID_RESPONSE",
+            "06 00 01 03 58, , INVALID_RESPONSE",
+            "06 00 01 03 57 00, , INVALID_RESPONSE",
+            "86 03, , DEVICE_RESPONSE",
+            "06 00 01 03 57, 03 02 00 FA, INVALID_RESPONSE",
+            "06 00 01 03 57, 83 02, DEVICE_RESPONSE"
+    })
+    void rejectsWrongEchoOrReadback(String echo, String readback, ProtocolException.Kind expected) throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
+             ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            server.setSoTimeout(3000);
+            Future<Void> simulator = executor.submit(() -> {
+                try (Socket socket = server.accept()) {
+                    socket.setSoTimeout(3000);
+                    exchange(socket, "06 00 01 03 57", echo);
+                    if (readback != null) {
+                        exchange(socket, "03 00 01 00 01", readback);
+                    }
+                    assertEquals(-1, socket.getInputStream().read(), "校验失败后不再发送请求");
+                }
+                return null;
+            });
+            try (ModbusReader reader = new ModbusReader("127.0.0.1", server.getLocalPort(), 7, 2000)) {
+                ProtocolException failure = assertThrows(ProtocolException.class,
+                        () -> reader.writeSingleRegisterAndVerify(1, 855));
+                assertEquals(expected, failure.getKind());
+                assertEquals(readback != null, failure.isWriteAcknowledged());
+                assertTrue(failure.getMessage().contains(readback == null ? "FC06" : "FC03"));
+            }
+            simulator.get();
+        }
+    }
+
+    @Test
+    void writeTimeoutDoesNotRetry() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
+             ModbusReader reader = new ModbusReader("127.0.0.1", server.getLocalPort(), 7, 500);
+             Socket socket = server.accept()) {
+            socket.setSoTimeout(2000);
+            ProtocolException failure = assertThrows(ProtocolException.class,
+                    () -> reader.writeSingleRegisterAndVerify(1, 855));
+            assertEquals(ProtocolException.Kind.TIMEOUT, failure.getKind());
+            assertInstanceOf(ModbusException.class, failure.getCause());
+            DataInputStream input = new DataInputStream(socket.getInputStream());
+            input.readUnsignedShort();
+            assertArrayEquals(HEX.parseHex("00 00 00 06 07 06 00 01 03 57"), input.readNBytes(10));
+            assertEquals(0, input.available());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"9.9", "90.1", "10.01", "25.55", "-1", "6553.6"})
+    void rejectsUnrepresentableTemperaturesBeforeConnecting(String target) {
+        assertThrows(IllegalArgumentException.class,
+                () -> TemperatureSimulator.writeAndVerify(new BigDecimal(target), 1000));
+    }
+
+    @Test
+    void acceptsExactTenthsIncludingBoundaries() {
+        assertEquals(100, TemperatureSimulator.encodeSetpoint(new BigDecimal("10")));
+        assertEquals(855, TemperatureSimulator.encodeSetpoint(new BigDecimal("85.500")));
+        assertEquals(900, TemperatureSimulator.encodeSetpoint(new BigDecimal("90.0")));
+        assertThrows(IllegalArgumentException.class, () -> TemperatureSimulator.encodeSetpoint(null));
     }
 
     @Test

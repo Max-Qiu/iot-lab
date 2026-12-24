@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.maxqiu.iotlab.server.service.AlarmEvaluationService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 public class TelemetryService implements PointSampleSink {
     private final HistoryBatchWriter historyWriter;
     private final RedisLatestValueStore latest;
+    private final AlarmEvaluationService alarms;
 
     @Override
     public void accept(List<PointSample> samples) {
@@ -23,6 +26,11 @@ public class TelemetryService implements PointSampleSink {
             latest.update(samples);
         } catch (RuntimeException exception) {
             log.error("Redis 最新值更新失败，本轮共 {} 条样本，历史写入独立处理", samples.size(), exception);
+        }
+        try {
+            alarms.evaluate(samples);
+        } catch (RuntimeException exception) {
+            log.error("告警判定失败，本轮共 {} 条样本，后续采集继续判定", samples.size(), exception);
         }
     }
 }

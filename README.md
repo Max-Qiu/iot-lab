@@ -15,7 +15,203 @@ python -m venv iot-simulator/.venv
 
 ### MySQL 建表与升级
 
-新建开发库按顺序执行 [week02.sql](sql/week02.sql)、[week04.sql](sql/week04.sql)、[week05.sql](sql/week05.sql)。已完成第 4 周的库只需在启动新版服务前执行一次 `week05.sql`，不要重复插入示例或重复添加字段。脚本默认使用 `iot_lab`，使用其他库时先核对 `USE` 语句。服务启动不会自动升级表结构。
+新建开发库按顺序执行 [week02.sql](sql/week02.sql)、[week04.sql](sql/week04.sql)、[week05.sql](sql/week05.sql)、[week06.sql](sql/week06.sql)。已完成第 5 周的库只需执行 `week06.sql`，第 4 周的库还需先执行一次 `week05.sql`。不要重复插入示例或重复添加字段。脚本默认使用 `iot_lab`，使用其他库时先核对 `USE` 语句。服务启动不会自动升级表结构。
+
+仅从 6.1 升级时，先执行 `SHOW COLUMNS FROM iot_alarm_rule LIKE 'last_evaluated_at';`。如果查不到该列，停服后执行一次 [week06-02.sql](sql/week06-02.sql)，用已有事件的最后触发或恢复时间初始化判定时间。新版 `week06.sql` 已包含该列，新建库无需执行增量脚本。
+
+## 第 6 周告警与命令数据模型
+
+6.1 新增三张 InnoDB 表及对应的实体、Mapper 和 Service。脚本不写入示例数据。6.2 已接入自动采集，6.5 提供默认关闭写权限的本机模拟控制接口。
+
+| 表 | 约束与查询 |
+| --- | --- |
+| [iot_alarm_rule](iot-server/src/main/java/com/maxqiu/iotlab/server/service/IotAlarmRuleService.java) | 按点位查询启用规则。上限规则 `>` 的恢复值须低于触发值，下限规则 `<` 则相反。例如温度超过 80 ℃ 触发，降至 75 ℃ 或以下恢复。 |
+| [iot_alarm_event](iot-server/src/main/java/com/maxqiu/iotlab/server/service/IotAlarmEventService.java) | 活动时生成列 `active_rule_id` 等于规则 ID，唯一索引阻止重复登记。恢复后该列变为 NULL，同一规则可保留多次恢复记录。 |
+| [iot_device_command](iot-server/src/main/java/com/maxqiu/iotlab/server/service/IotDeviceCommandService.java) | `request_id` 全局唯一、区分大小写。登记时默认为 `PENDING`。成功、失败、拒绝或结果未知均须记录响应或原因及完成时间。 |
+
+事件状态只区分 `ACTIVE` 和 `RECOVERED`。人工确认同时填写 `acknowledged_by` 和 `acknowledged_at`，确认后仍可查询到尚未恢复的事件。业务时间按 UTC 保留毫秒，创建和更新时间由 MySQL 维护。规则阈值、事件读数和命令目标值使用 `DECIMAL(65, 30)`，适用于本周的模拟温度数据。
+
+在已升级的 MySQL 开发库运行 [AlarmCommandModelIT](iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmCommandModelIT.java) 可验证以上约束。测试禁用自动采集，事务结束后回滚，自增序号会前移。无需启动 Redis 或模拟器。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=AlarmCommandModelIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+### 6.2 告警状态机
+
+[告警判定服务](iot-server/src/main/java/com/maxqiu/iotlab/server/service/AlarmEvaluationService.java) 直接处理自动采集交付的样本。每条启用规则独立判定，首个越界样本立即触发。手动试读、手动执行任务和页面刷新均不触发告警。
+
+下表以温度上限 80 ℃、恢复值 75 ℃ 为例。下限规则方向相反，例如低于 10 ℃ 触发，达到 15 ℃ 恢复。
+
+| 当前状态 | 输入 | 判定结果 |
+| --- | --- | --- |
+| 无活动事件 | 80 ℃ 或以下 | 保持正常 |
+| 无活动事件 | 超过 80 ℃ | 新建 `ACTIVE` 事件，保存触发值、采集时间和告警级别 |
+| 活动，含已确认 | 高于 75 ℃ | 保留同一事件及首次触发信息，不重复登记 |
+| 活动，含已确认 | 75 ℃ 或以下 | 原事件变为 `RECOVERED`，记录恢复值和采集时间，保留人工确认信息 |
+| 已恢复 | 再次超过 80 ℃ | 新建事件，保留之前的历史 |
+| 任意 | 采集失败、布尔值、停采或规则停用 | 不触发、不恢复，不推进判定时间 |
+
+只处理 `GOOD` 数值样本。超出告警表定点数精度的读数会记录警告并跳过，历史仍保留原值。每条规则按交付顺序处理，采集时间必须晚于 `last_evaluated_at`，同一毫秒以先到的有效读数为准。即使事件未变化，判定时间也会推进，因此规则的 `update_time` 也可能随采集刷新。
+
+一次交付在同一 MySQL 事务中锁定相关规则，批量查询活动事件，写入事件和判定时间。服务重启后，下一次有效采集直接沿用数据库中的状态。事务失败时整批告警变更回滚并记录异常，后续轮次继续判定，本轮不自动补算。
+
+在仓库根目录执行以下测试。第一条是[阈值边界单测](iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmTransitionTest.java)。第二条需要已升级的 MySQL 开发库。[状态转换测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmEvaluationIT.java)在事务内回滚。[重启测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmRestartIT.java)用模拟读数驱动真实调度器，先后启动两个 Spring 上下文，验证活动事件延续和并发重复交付，结束后清理测试规则及事件。两项测试均无需外部模拟器或 Redis。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=AlarmTransitionTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -B -ntp -pl iot-server -am "-Dtest=AlarmEvaluationIT,AlarmRestartIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+### 6.3 告警查询与人工确认
+
+启动服务和[管理端](#第-5-周管理端)后，进入侧栏的[告警事件](http://127.0.0.1:35172/alarms)，或从设备详情进入该设备的告警列表。可组合筛选“活动中 / 已恢复”和“未确认 / 已确认”。列表手动刷新，时间为 UTC 毫秒。规则、设备和点位名称及单位取自当前配置，配置删除后仍可凭 ID 查阅事件。
+
+确认表示值班员已知悉，活动中的告警仍需等采集值达到恢复阈值才能恢复。已恢复的事件也能补确认。当前为本机模拟环境，确认人由值班员手工填写，未经登录认证。查询和确认均不向设备发送指令。
+
+[告警接口](iot-server/src/main/java/com/maxqiu/iotlab/server/controller/AlarmController.java)可通过 [week06-openapi.yaml](docs/week06-openapi.yaml) 导入 Apifox。
+
+| 方法与路径 | 约定 |
+| --- | --- |
+| `GET /api/alarms` | 可选 `deviceId`、`pointId`、`status`（`ACTIVE` 或 `RECOVERED`）、`acknowledged`（`true` 或 `false`）。默认 `page=1&size=20`，每页最多 100 条，按触发时间和事件 ID 倒序。 |
+| `POST /api/alarms/{id}/acknowledge` | 请求体示例 `{"acknowledgedBy":"王芳"}`。确认人不能为空或全为空白，最长 100 个字符。确认成功及同名重试均返回 204，保留第一次确认时间。事件不存在返回 404，其他人已确认或触发时间晚于服务器时间返回 409。 |
+
+返回的 `status` 表示告警状态，`acknowledgedAt` 为空表示未确认。只有首次提交会写入确认人和服务器当前 UTC 时间。查询、刷新和取消确认弹窗均不写库。
+
+以下命令分别执行[控制器校验测试](iot-server/src/test/java/com/maxqiu/iotlab/server/controller/AlarmControllerTest.java)、[MySQL 接口测试](iot-server/src/test/java/com/maxqiu/iotlab/server/AlarmApiIT.java)和[告警页面测试](iot-web/src/views/alarms.test.ts)。接口测试需已升级的 MySQL 开发库，禁用自动采集并回滚测试数据，自增序号会前移。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=AlarmControllerTest,AlarmApiIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+Set-Location iot-web
+corepack pnpm exec vitest run src/views/alarms.test.ts
+```
+
+### 6.4 本机温控器与 FC06 写入
+
+[温控器模拟器](iot-simulator/week06_temperature.py) 独立监听 `127.0.0.1:15601`，Unit ID 为 1。两个保持寄存器均按零基地址、UINT16、ABCD、比例 0.1、偏移 0 解码，重启时恢复为 25.0 ℃。
+
+| 地址 | 演示点位 ID | 含义 | 操作 |
+| --- | --- | --- | --- |
+| 0 | 660011 | 实测温度，按每秒 10 ℃ 向设定值变化，到达后保持 | 只读，FC03 |
+| 1 | 660012 | 温度设定值，10.0 至 90.0 ℃，步长 0.1 ℃ | FC03 读取，FC06 单个写入 |
+
+[TemperatureSimulator.writeAndVerify](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/TemperatureSimulator.java) 只接受目标温度和超时，写入地址固定为 1。先校验范围和精度，再在同一条短连接上校验 FC06 回显和 FC03 读回。只读采集接口保持不变。写入超时或读回不符均不自动重发。服务端通过 [6.5 受控写入与命令审计](#65-受控写入与命令审计) 调用该入口。
+
+例如 85.5 ℃ 对应整数 855，即 `03 57`。下表列出不含 MBAP 报头的 PDU。FC03 读回确认的是设定值，实测温度需要另读地址 0。驱动的回显校验和模拟器的写入限制见[协议实现决策](docs/decisions.md)。
+
+| 操作 | 请求 | 正常响应 |
+| --- | --- | --- |
+| FC06 写入地址 1 | `06 00 01 03 57` | `06 00 01 03 57` |
+| FC03 读回地址 1 | `03 00 01 00 01` | `03 02 03 57` |
+
+**独立验证**　在仓库根目录执行。前两条命令使用临时回环端口，分别验证模拟器拒绝非法写入、Java 客户端处理错误回显和读回不符。第三条启动本机模拟器，保持该终端运行。
+
+```powershell
+& .\iot-simulator\.venv\Scripts\python.exe iot-simulator/test_week06_temperature.py -v
+mvn -B -ntp -pl iot-protocol "-Dtest=ModbusReaderTest" test
+& .\iot-simulator\.venv\Scripts\python.exe iot-simulator/week06_temperature.py
+```
+
+在另一终端显式运行[温控器集成测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/TemperatureSimulatorIT.java)。确认该端口由上述模拟器独占，测试期间避免其他写入。测试先检查两项初始读数，再写入 85.5 ℃，等实测值达到目标后保持两秒，最后写回 25.0 ℃ 并核对降温。正常约需 15 秒，无需 Spring Boot、MySQL 或 Redis。
+
+```powershell
+mvn -B -ntp -pl iot-protocol "-Dtest=TemperatureSimulatorIT" test
+```
+
+**联调告警**　如需观察告警，在运行上述集成测试前先启动自动采集。使用已升级的 `iot_lab` 复制表结构，在独立空库执行一次 [week06-demo.sql](sql/week06-demo.sql)，固定设备和任务 ID 均为 66001。
+
+```sql
+CREATE DATABASE iot_lab_week06 CHARACTER SET utf8mb4;
+CREATE TABLE iot_lab_week06.iot_device LIKE iot_lab.iot_device;
+CREATE TABLE iot_lab_week06.iot_collect_task LIKE iot_lab.iot_collect_task;
+CREATE TABLE iot_lab_week06.iot_point LIKE iot_lab.iot_point;
+CREATE TABLE iot_lab_week06.iot_point_history LIKE iot_lab.iot_point_history;
+CREATE TABLE iot_lab_week06.iot_alarm_rule LIKE iot_lab.iot_alarm_rule;
+CREATE TABLE iot_lab_week06.iot_alarm_event LIKE iot_lab.iot_alarm_event;
+CREATE TABLE iot_lab_week06.iot_device_command LIKE iot_lab.iot_device_command;
+```
+
+确认 Redis 15 号库空闲，或换用其他独立逻辑库。以下命令按项目默认 MySQL 主机和端口启动服务。启动后先确认 `GET /api/devices/66001/latest` 的两个点位均为 25.0 ℃、质量为 GOOD，再运行集成测试。通过 `GET /api/alarms?deviceId=66001` 或[告警页面](http://127.0.0.1:35172/alarms?deviceId=66001)查看事件。
+
+```powershell
+mvn -B -ntp verify
+$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://mysql:3306/iot_lab_week06?useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true'
+$env:SPRING_DATA_REDIS_DATABASE = '15'
+java -jar iot-server/target/iot-server-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1
+```
+
+2026-12-24 联调时每秒读取两个寄存器，共记录 96 条 GOOD 样本。实测温度在 03:37:20.459 UTC 达到 85.5 ℃，触发一次上限告警。降至 75.4 ℃ 时仍保持活动，03:37:24.459 UTC 采得 65.4 ℃ 后恢复。两个点位最后均为 25.0 ℃。触发和恢复时间取自采集样本，具体读数随轮询时刻变化。验证结束后先停止服务，再停止模拟器。
+
+### 6.5 受控写入与命令审计
+
+[命令接口](iot-server/src/main/java/com/maxqiu/iotlab/server/controller/DeviceCommandController.java)只供隔离的本机实验使用。默认没有操作者和令牌，写权限关闭。服务端将一个专用 Bearer 令牌关联到一个操作者。告警确认人、请求体中的姓名和管理页面都不能授予写权限。
+
+按 [6.4](#64-本机温控器与-fc06-写入) 准备独立演示库和本机模拟器。需要手动写入时，先停止原服务，在 PowerShell 7.1 及以上版本运行以下命令。为本次实验生成独立的随机令牌，通过隐藏输入提供，不要把它放入仓库、前端或共享的 Apifox 环境。
+
+```powershell
+$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://mysql:3306/iot_lab_week06?useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true'
+$env:IOT_CONTROL_USERNAME = Read-Host '操作者姓名'
+$env:IOT_CONTROL_TOKEN = Read-Host '本次实验的随机令牌' -MaskInput
+$env:IOT_CONTROL_WRITABLE = 'true'
+try {
+    java -jar iot-server/target/iot-server-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1 --iot.collection.enabled=false
+} finally {
+    Remove-Item Env:IOT_CONTROL_TOKEN, Env:IOT_CONTROL_USERNAME, Env:IOT_CONTROL_WRITABLE
+}
+```
+
+将 [OpenAPI](docs/week06-openapi.yaml) 导入 Apifox，选择 `POST /api/devices/66001/commands`，在 Bearer Token 栏填入同一令牌。每条新命令生成独立的 UUID，重试时保留原值。
+
+```json
+{
+    "requestId": "62b586ac-80a1-44ca-8739-a39d4183b844",
+    "pointId": 660012,
+    "targetValue": 35.5
+}
+```
+
+[白名单检查](iot-server/src/main/java/com/maxqiu/iotlab/server/service/SimulatorWritePolicy.java)在设备锁内重新读取配置。只允许已启用的 `TEMP_SIM_01`（66001，`127.0.0.1:15601`，Unit ID 1）及其已启用、可写的 `SETPOINT`（660012）。要求 FC03 地址 1、UINT16、ABCD、比例 0.1、偏移 0、单位 ℃。目标温度为 10.0 至 90.0 ℃，步长 0.1 ℃。使用所属采集任务的超时，独立短连接只执行一次 FC06 和一次 FC03，不使用采集重试次数。
+
+| HTTP | 处理结果 |
+| --- | --- |
+| 400 | 路径、字段格式或数值存储精度不符，未登记命令 |
+| 401 / 403 | 未认证或无写权限。首次使用的标识记为 `REJECTED`，未认证时发起人为空 |
+| 409 | 标识已被其他操作者或不同参数占用，原记录不变 |
+| 422 | `REJECTED`，白名单、配置或目标值校验失败，未发包 |
+| 202 | `PENDING`，已有相同命令，尚无最终回执 |
+| 200 | `SUCCESS`，写回显和读回值均已校验 |
+| 502 | `FAILED` 表示连接失败或设备明确拒绝写入。超时、异常回显或读回失败记为 `UNKNOWN` |
+
+[命令服务](iot-server/src/main/java/com/maxqiu/iotlab/server/service/DeviceCommandService.java)先独立提交 `PENDING`，再访问模拟器，最后按原状态更新结果。相同发起人、设备、点位和数值用同一标识重试只查询原记录。拒绝也会占用标识。若写入后进程中断或回执落库失败，记录可能停留在 `PENDING`。对长时间未结束或 `UNKNOWN` 的命令，先人工核实模拟器日志和设定值，避免更换标识盲目重发。
+
+```sql
+SELECT request_id, device_id, point_id, target_value, requested_by, requested_at,
+       status, response, completed_at
+FROM iot_lab_week06.iot_device_command
+ORDER BY id DESC LIMIT 10;
+```
+
+[MySQL 接口测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/DeviceCommandApiIT.java)替换设备通信，结束后只清理本次创建的记录。[模拟器测试](iot-server/src/test/java/com/maxqiu/iotlab/server/DeviceCommandSimulatorIT.java)使用 Spring MVC、独立演示库和真实回环连接，无需另启服务。先确认模拟器刚启动且设定值为 25.0 ℃，测试期间不要让其他客户端写入。该测试保留审计记录，12 个并发请求及后续重试应只在模拟器终端新增一条 FC06 日志。
+
+```powershell
+mvn -B -ntp -pl iot-server -am "-Dtest=DeviceCommandApiIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://mysql:3306/iot_lab_week06?useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true'
+mvn -B -ntp -pl iot-server -am "-Dtest=DeviceCommandSimulatorIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+### 6.6 告警与写入联调验收
+
+[验收报告](docs/week06-report.md)附 [HTTP 联调日志](docs/week06/acceptance.log)、[模拟器日志](docs/week06/simulator.log)和 [MySQL 对账结果](docs/week06/mysql.tsv)。12 个并发升温请求只产生一次 FC06，9 个被拒绝的命令均未调用写入入口。连续 3 个超限样本只触发一条事件，人工确认后降至 78 ℃ 仍保持活动，达到 75 ℃ 时恢复。
+
+按 [6.4](#64-本机温控器与-fc06-写入) 准备独立演示库、空闲的 Redis 逻辑库和初始为 25.0 ℃ 的模拟器。只启动模拟器，关闭其他访问演示库和模拟器的服务。然后从仓库根目录执行以下命令。[验收测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week06AcceptanceIT.java)自行启动回环 HTTP 服务并生成临时令牌。它会短暂关闭再恢复设定点的可写标志，依次写入 85.5、78.0、75.0、25.0 ℃，保留数据库审计、告警和历史样本。
+
+```powershell
+$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://mysql:3306/iot_lab_week06?useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true'
+$env:SPRING_DATA_REDIS_DATABASE = '15'
+mvn -B -ntp -pl iot-server -am "-Dtest=Week06AcceptanceIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+请核对 `Tests run: 1` 且 `Skipped: 0`。缺少指定演示库 URL 或非零 Redis 库号时会跳过测试。用 [week06-acceptance.sql](sql/week06-acceptance.sql) 查询命令、事件和逐轮读数。重复运行时查询会包含前几次的记录。
 
 ## 第 5 周管理端
 
@@ -288,7 +484,7 @@ mvn -B -ntp -pl iot-server -am "-Dtest=CollectionSchedulerTest,MeterReadServiceT
 | 响应长度错误、超时或通信中断 | 故障块分别标记 `INVALID_RESPONSE`、`TIMEOUT` 或 `COMMUNICATION`，后续未读点位标记 `NOT_READ`，保留本次已读取的结果 |
 | 建连失败 | 所有需要访问设备的点位记录连接失败或超时。退避期间跳过的周期不生成样本 |
 
-[TelemetryService](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/TelemetryService.java) 在设备锁和调度锁之外先将最终样本交给[历史队列](#历史异步批量写入)，再同步更新 Redis。历史 SQL 独立执行，Redis 和 MySQL 的可见时间可能不同。Redis 更新失败时记录异常，后续轮次继续采集，本轮不重发。
+[TelemetryService](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/TelemetryService.java) 在设备锁和调度锁之外先将最终样本交给[历史队列](#历史异步批量写入)，再依次更新 Redis 和执行[告警判定](#62-告警状态机)。历史 SQL 独立执行，Redis 和 MySQL 的可见时间可能不同。Redis 更新失败仍会判定告警，告警异常也不会引发设备重读。
 
 使用示例 MySQL 配置并启动模拟电表后，运行[样本集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/PointSampleIT.java)。测试只注册任务 10，用有界队列接收两轮实际读数，核对电压、电流、原始值、质量、时间和样本 ID。
 
@@ -546,7 +742,7 @@ mvn -B -pl week01-modbus-demo "-Dtest=ModbusTcpDemoTest" test
 ## 使用 Apifox 手动采集
 
 1. 确认已完成 [MySQL 建表与升级](#mysql-建表与升级)。数据源指向 `iot_lab` 库，使用其他开发库时可设置 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME` 和 `SPRING_DATASOURCE_PASSWORD`。模拟器和 Java 服务运行在同一台机器上。
-2. 按[读取模拟电表](#读取模拟电表)启动模拟器。项目未设置 `server.address`，接口尚未接入鉴权，本机联调时请将监听地址限定为 `127.0.0.1`。在 IDEA 的 `IotServerApplication` 运行配置中，将 `--server.address=127.0.0.1` 填入程序参数（Program arguments）后启动，或完成 Maven 打包后执行下面的命令。
+2. 按[读取模拟电表](#读取模拟电表)启动模拟器。项目未设置 `server.address`，除模拟写入外的接口尚未接入鉴权，本机联调时请将监听地址限定为 `127.0.0.1`。在 IDEA 的 `IotServerApplication` 运行配置中，将 `--server.address=127.0.0.1` 填入程序参数（Program arguments）后启动，或完成 Maven 打包后执行下面的命令。
 3. 通过下面的 IDEA 插件步骤上传接口，或在 Apifox 中导入 [week02-openapi.yaml](docs/week02-openapi.yaml)。同一批接口选一种方式即可。将环境的前置 URL 设为 `http://127.0.0.1:8080`，路径已包含 `/api`。如果调整了服务端口，同步修改前置 URL。
 
 ```powershell

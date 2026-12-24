@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
+import com.maxqiu.iotlab.server.telemetry.EngineeringDecimal;
 import com.maxqiu.iotlab.server.telemetry.PointSample;
 import com.maxqiu.iotlab.server.telemetry.PointSample.FailureType;
 import com.maxqiu.iotlab.server.telemetry.PointSample.Quality;
@@ -81,10 +82,8 @@ public class IotPointHistory {
         row.setPointId(sample.pointId());
         if (sample.value() instanceof BigDecimal value) {
             // FLOAT32 经比例和偏移换算后可能超过 DECIMAL(65, 30)，避免溢出或将极小值舍入为零。
-            BigDecimal normalized = value.stripTrailingZeros();
-            if (normalized.scale() <= 30 && normalized.precision() - normalized.scale() <= 35) {
-                row.setNumericValue(normalized);
-            } else {
+            row.setNumericValue(EngineeringDecimal.normalize(value));
+            if (row.getNumericValue() == null) {
                 row.setNumericText(value.toString());
             }
         } else if (sample.value() instanceof Boolean value) {

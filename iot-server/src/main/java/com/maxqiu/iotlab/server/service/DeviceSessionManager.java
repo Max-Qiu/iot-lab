@@ -33,7 +33,7 @@ public class DeviceSessionManager implements AutoCloseable {
     private volatile boolean closed;
 
     enum Mode {
-        PROBE, POINT, TASK
+        PROBE, POINT, TASK, COMMAND
     }
 
     @FunctionalInterface
@@ -53,6 +53,25 @@ public class DeviceSessionManager implements AutoCloseable {
     }
 
     <T> T execute(long deviceId, int timeoutMs, Mode mode, ReadOperation<T> operation) throws ProtocolException {
+        return withLock(deviceId, mode, (Session session) -> useSession(session, deviceId, timeoutMs, mode, operation));
+    }
+
+    @FunctionalInterface
+    interface Command<T> {
+        T run() throws ProtocolException;
+    }
+
+    /** 写操作与整轮采集互斥，但不创建或复用采集连接，也不触发采集重试。 */
+    <T> T executeCommand(long deviceId, Command<T> command) throws ProtocolException {
+        return withLock(deviceId, Mode.COMMAND, (Session session) -> command.run());
+    }
+
+    @FunctionalInterface
+    private interface LockedOperation<T> {
+        T run(Session session) throws ProtocolException;
+    }
+
+    private <T> T withLock(long deviceId, Mode mode, LockedOperation<T> operation) throws ProtocolException {
         while (true) {
             Session session = sessions.computeIfAbsent(deviceId, (Long id) -> new Session());
             synchronized (session) {
@@ -65,7 +84,7 @@ public class DeviceSessionManager implements AutoCloseable {
                     if (closed) {
                         throw new ResponseStatusException(SERVICE_UNAVAILABLE, "设备会话管理器已关闭");
                     }
-                    return useSession(session, deviceId, timeoutMs, mode, operation);
+                    return operation.run(session);
                 } finally {
                     log.debug("会话占用,{},{},{},{}", deviceId, mode, enteredNanos, System.nanoTime());
                     if (session.client == null) {

@@ -75,6 +75,10 @@ CREATE TABLE iot_lab_week05.iot_device LIKE iot_lab.iot_device;
 CREATE TABLE iot_lab_week05.iot_collect_task LIKE iot_lab.iot_collect_task;
 CREATE TABLE iot_lab_week05.iot_point LIKE iot_lab.iot_point;
 CREATE TABLE iot_lab_week05.iot_point_history LIKE iot_lab.iot_point_history;
+
+-- 用 6.2 及之后的代码复现时，还需从已升级的开发库复制告警表结构，保留空规则集。
+CREATE TABLE iot_lab_week05.iot_alarm_rule LIKE iot_lab.iot_alarm_rule;
+CREATE TABLE iot_lab_week05.iot_alarm_event LIKE iot_lab.iot_alarm_event;
 ```
 
 2. 终端一启动[五台电表模拟器](../iot-simulator/week05_demo.py)，仅监听本机 15501 至 15505，Unit ID 均为 1。

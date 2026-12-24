@@ -3,7 +3,7 @@ title: Java 工业物联网全周期学习与项目实战计划
 audience: 3年以上 Java 后端开发者
 mode: 纯软件模拟，Codex 结对学习
 version: 2.0
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Java 工业物联网全周期学习与项目实战计划
@@ -20,7 +20,7 @@ updated: 2026-12-23
 | 二 · 网关与多协议接入 | 11–12 | 工厂断网期间如何继续采集并在恢复后补传？ | MQTT 通信、可独立运行的边缘网关、补传对账 |
 | 二 · 网关与多协议接入 | 13–16 | 如何管理长期历史并接入不同协议的设备？ | 时序存储对比、OPC UA 订阅、Modbus RTU 模拟、多协议演示 |
 
-**当前进度**　第 1–5 周已完成。第 3 周已实现[批量读取](README.md#批量读取)、[协议客户端抽象](README.md#协议客户端)、[长连接管理](README.md#长连接管理)、[动态采集调度](README.md#动态采集调度)、[失败重试与断线恢复](README.md#失败重试与断线恢复)和[点位样本与数据质量](README.md#点位样本与数据质量)，通过了[五台电表十分钟验收](docs/week03-report.md)。第 4 周已完成 [4.1 MySQL 历史存储](README.md#第-4-周点位历史存储)、[4.2 有界队列与异步批量写入](README.md#历史异步批量写入)、[4.3 Redis 最新值与新鲜度](README.md#redis-最新值与新鲜度)、[4.4 点位分钟统计](README.md#点位分钟统计)、[4.5 实时与历史查询接口](README.md#实时与历史查询接口)和 [4.6 SQL 与接口交叉验收](docs/week04-report.md)。第 5 周已完成 [5.1 前端初始化](README.md#第-5-周管理端)、[5.2 设备运行状态维护](README.md#设备运行状态)、[5.3 设备详情与点位最新值](README.md#设备详情与点位最新值)、[5.4 点位历史曲线](README.md#点位历史曲线)、[5.5 实时推送与断线重连](README.md#实时推送与断线重连)和 [5.6 五台电表联调验收](docs/week05-report.md)，下一步进入第 6 周告警规则与安全写入。下文勾选项代表已验证的工作，其余内容为计划。
+**当前进度**　第 1–6 周已完成。第 3 周已实现[批量读取](README.md#批量读取)、[协议客户端抽象](README.md#协议客户端)、[长连接管理](README.md#长连接管理)、[动态采集调度](README.md#动态采集调度)、[失败重试与断线恢复](README.md#失败重试与断线恢复)和[点位样本与数据质量](README.md#点位样本与数据质量)，通过了[五台电表十分钟验收](docs/week03-report.md)。第 4 周已完成 [4.1 MySQL 历史存储](README.md#第-4-周点位历史存储)、[4.2 有界队列与异步批量写入](README.md#历史异步批量写入)、[4.3 Redis 最新值与新鲜度](README.md#redis-最新值与新鲜度)、[4.4 点位分钟统计](README.md#点位分钟统计)、[4.5 实时与历史查询接口](README.md#实时与历史查询接口)和 [4.6 SQL 与接口交叉验收](docs/week04-report.md)。第 5 周已完成 [5.1 前端初始化](README.md#第-5-周管理端)、[5.2 设备运行状态维护](README.md#设备运行状态)、[5.3 设备详情与点位最新值](README.md#设备详情与点位最新值)、[5.4 点位历史曲线](README.md#点位历史曲线)、[5.5 实时推送与断线重连](README.md#实时推送与断线重连)和 [5.6 五台电表联调验收](docs/week05-report.md)。第 6 周已完成 [6.1 告警与命令数据模型](README.md#第-6-周告警与命令数据模型)、[6.2 告警状态机](README.md#62-告警状态机)、[6.3 告警查询与人工确认](README.md#63-告警查询与人工确认)、[6.4 本机温控器与 FC06 写入](README.md#64-本机温控器与-fc06-写入)、[6.5 受控写入与命令审计](README.md#65-受控写入与命令审计)和 [6.6 告警与写入联调验收](docs/week06-report.md)。下一步进入第 7 周，验证 20 台设备并开展故障注入。下文勾选项代表已验证的工作，其余内容为计划。
 
 ## 01｜学习目标、边界与验收
 
@@ -153,9 +153,9 @@ IoT-Lab/
 | iot_point | id、device_id、point_code、function_code、register_address、data_type、byte_order、scale_factor、writable | 设备点位 |
 | iot_collect_task | id、device_id、interval_ms、timeout_ms、retry_count、enabled | 采集策略 |
 | iot_point_history | sample_id、point_id、numeric_value、raw_value、quality、collected_at | 第 4 周新增，按稳定的样本 ID 去重 |
-| iot_alarm_rule | point_id、operator、threshold_value、recovery_value、severity | 告警规则 |
-| iot_alarm_event | rule_id、point_id、triggered_at、recovered_at、status | 告警状态记录 |
-| iot_device_command | request_id、point_id、target_value、requested_by、status、completed_at | 受控写入与审计 |
+| iot_alarm_rule | point_id、operator、threshold_value、recovery_value、severity、last_evaluated_at | 告警规则与最近判定时间 |
+| iot_alarm_event | rule_id、point_id、triggered_at、recovered_at、status、acknowledged_at、acknowledged_by | 告警状态与人工确认 |
+| iot_device_command | request_id、device_id、point_id、target_value、requested_by、requested_at、status、response、completed_at | 受控写入与审计 |
 
 **建模注意**　历史表按 `sample_id` 建唯一约束，按 `(point_id, collected_at)` 建查询索引。告警恢复与人工确认是不同事件，分别记录时间与状态。
 
@@ -181,6 +181,7 @@ POST   /api/collect-tasks/{id}/execute
 GET    /api/devices/{id}/latest
 GET    /api/points/{id}/history?from=...&to=...&page=1&size=100
 GET    /api/alarms
+POST   /api/alarms/{id}/acknowledge
 POST   /api/devices/{id}/commands
 WS     /ws/telemetry
 ```
@@ -348,12 +349,12 @@ WS     /ws/telemetry
 **知识点：**阈值比较、滞回、状态机、告警去重、权限与审计、Modbus 写功能码。
 
 **动手任务：**
-- [ ] 创建告警规则/事件两张表，支持 `>`、`<` 等比较。
-- [ ] 添加超限触发、恢复阈值、持续时间判定（可选）。
-- [ ] 区分 ACTIVE、RECOVERED、ACKNOWLEDGED 的业务含义。
-- [ ] 增加受控写入端点，仅允许模拟器白名单点位。
-- [ ] 记录 `request_id`、发起人、目标值、响应、完成时间。
-- [ ] 验证越权写入、不可写点位、超范围值均被拒绝。
+- [x] 6.1 [告警与命令数据模型](README.md#第-6-周告警与命令数据模型)。创建[规则、事件和命令审计表](sql/week06.sql)，通过 [MySQL 集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmCommandModelIT.java)验证阈值方向、活动事件唯一性、确认与恢复独立记录、请求标识唯一性和审计字段约束。
+- [x] 6.2 [告警状态机](README.md#62-告警状态机)接入自动采集，按 `>` 和 `<` 判断超限。已验证滞回边界、连续 100 次超限去重、迟到样本过滤、人工确认信息保留、并发交付及重启恢复。当前首个越界样本立即触发，未启用可选的持续时间判定。
+- [x] 6.3 [告警查询与人工确认](README.md#63-告警查询与人工确认)。提供[分页查询和人工确认接口](docs/week06-openapi.yaml)，在[管理端](iot-web/src/views/alarms.vue)独立筛选和展示告警状态与确认状态。已验证活动告警确认、恢复后补确认、同名重试和不同确认人并发提交。
+- [x] 6.4 [本机温控器与 FC06 写入](README.md#64-本机温控器与-fc06-写入)。在回环端口验证单个设定值的 FC06 回显和 FC03 读回，覆盖越界、只读地址、错误回显、读回不符和超时不重发。实测温度升降期间只产生一条告警并正常恢复。
+- [x] 6.5 [受控写入与命令审计](README.md#65-受控写入与命令审计)。[命令接口](docs/week06-openapi.yaml)校验操作者凭据、写权限、模拟器白名单、点位可写性和目标温度。按全局唯一的 `request_id` 登记和回查结果，记录发起人、目标值、响应及完成时间。[本机模拟器测试](iot-server/src/test/java/com/maxqiu/iotlab/server/DeviceCommandSimulatorIT.java)验证 12 个并发请求与后续重试只下发一次 FC06。
+- [x] 6.6 [告警与写入联调验收](docs/week06-report.md)。[真实 HTTP 测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week06AcceptanceIT.java)验证越权、不可写、越界等 9 个命令在调用写入入口前被拒绝，12 个并发升温请求仅下发一次。连续 3 个超限样本只触发一条告警，达到恢复阈值后保留人工确认信息。
 
 **可交付：**告警列表、事件状态转换测试、模拟写入审计。
 

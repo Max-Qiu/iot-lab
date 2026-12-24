@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import type { Component } from 'vue'
-import { Monitor, Timer } from '@element-plus/icons-vue'
+import { Bell, Monitor, Timer } from '@element-plus/icons-vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -11,7 +11,7 @@ declare module 'vue-router' {
   }
 }
 
-// 本地只读入口。登录和写操作需要服务端先提供鉴权与授权。
+// 本地管理端仅允许登记告警确认，设备和任务页面保持只读。
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -41,6 +41,12 @@ const routes: RouteRecordRaw[] = [
         name: 'CollectTasks',
         component: () => import('@/views/collect-tasks.vue'),
         meta: { title: '采集任务', icon: Timer },
+      },
+      {
+        path: 'alarms',
+        name: 'Alarms',
+        component: () => import('@/views/alarms.vue'),
+        meta: { title: '告警事件', icon: Bell },
       },
     ],
   },

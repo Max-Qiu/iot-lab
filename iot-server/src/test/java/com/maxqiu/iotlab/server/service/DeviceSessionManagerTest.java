@@ -154,15 +154,18 @@ class DeviceSessionManagerTest {
                     }));
             assertTrue(started.await(2, TimeUnit.SECONDS));
             Future<Boolean> queued = executor.submit(() -> read(1L));
+            Future<Boolean> command = executor.submit(() -> sessions.executeCommand(1L, () -> true));
             Future<Boolean> other = executor.submit(() -> read(2L));
             try {
                 assertTrue(other.get(2, TimeUnit.SECONDS));
                 assertThrows(TimeoutException.class, () -> queued.get(150, TimeUnit.MILLISECONDS));
+                assertThrows(TimeoutException.class, () -> command.get(150, TimeUnit.MILLISECONDS));
             } finally {
                 finish.countDown();
             }
             assertTrue(slow.get(2, TimeUnit.SECONDS));
             assertTrue(queued.get(2, TimeUnit.SECONDS));
+            assertTrue(command.get(2, TimeUnit.SECONDS));
             verify(factory).open("127.0.0.1", 1502, 1, 2000);
         }
     }

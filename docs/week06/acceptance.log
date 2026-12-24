@@ -1,0 +1,22 @@
+2026-12-24T17:18:14.874+08:00  INFO 8588 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 52417 (http) with context path '/'
+2026-12-24T17:18:16.180+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，anonymous HTTP 401，缺少或无效的操作者凭据
+2026-12-24T17:18:16.202+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，invalid HTTP 401，缺少或无效的操作者凭据
+2026-12-24T17:18:16.219+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，forbidden HTTP 403，操作者没有模拟写入权限
+2026-12-24T17:18:16.255+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，device HTTP 422，只允许写入本机温控器的设定值点位
+2026-12-24T17:18:16.279+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，measurement HTTP 422，只允许写入本机温控器的设定值点位
+2026-12-24T17:18:16.318+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，readonly HTTP 422，设定值点位不存在、不属于该设备、已停用或不可写
+2026-12-24T17:18:16.466+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，readonly HTTP 422，设定值点位不存在、不属于该设备、已停用或不可写
+2026-12-24T17:18:16.500+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，low HTTP 422，模拟设定温度必须在 10.0 至 90.0 ℃ 之间
+2026-12-24T17:18:16.525+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，high HTTP 422，模拟设定温度必须在 10.0 至 90.0 ℃ 之间
+2026-12-24T17:18:16.549+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，step HTTP 422，模拟设定温度步长为 0.1 ℃
+2026-12-24T17:18:16.552+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，拒绝阶段写入入口调用 0 次，批次 64ec377f-144c-4aae-88c3-a2238a319601
+2026-12-24T17:18:17.720+08:00  INFO 8588 --- [aitility-thread] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，实测与设定值均为 25.0 ℃，采集时间 "2026-12-24T09:18:17.631Z"
+2026-12-24T17:18:17.877+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，升温并发响应 [202, 202, 200, 202, 202, 202, 202, 202, 202, 202, 202, 202]，同值重试 200，改值冲突 409，无凭据重试 401，写入 1 次
+2026-12-24T17:18:24.630+08:00  INFO 8588 --- [aitility-thread] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，实测与设定值均为 85.5 ℃，采集时间 "2026-12-24T09:18:24.562Z"
+2026-12-24T17:18:24.790+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，触发 {"id":1,"ruleId":66001,"ruleName":"实测温度过高","deviceId":66001,"deviceName":"模拟温控器","pointId":660011,"pointName":"实测温度","unit":"℃","severity":"WARNING","status":"ACTIVE","triggeredAt":"2026-12-24T09:18:23.569Z","triggerValue":82.6,"recoveredAt":null,"recoveredValue":null,"acknowledgedAt":null,"acknowledgedBy":null}
+2026-12-24T17:18:26.626+08:00  INFO 8588 --- [aitility-thread] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，实测与设定值均为 78.0 ℃，采集时间 "2026-12-24T09:18:26.574Z"
+2026-12-24T17:18:26.658+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，滞回区内已确认事件 {"id":1,"ruleId":66001,"ruleName":"实测温度过高","deviceId":66001,"deviceName":"模拟温控器","pointId":660011,"pointName":"实测温度","unit":"℃","severity":"WARNING","status":"ACTIVE","triggeredAt":"2026-12-24T09:18:23.569Z","triggerValue":82.6,"recoveredAt":null,"recoveredValue":null,"acknowledgedAt":"2026-12-24T09:18:24.809Z","acknowledgedBy":"验收员"}
+2026-12-24T17:18:27.778+08:00  INFO 8588 --- [aitility-thread] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，实测与设定值均为 75.0 ℃，采集时间 "2026-12-24T09:18:27.570Z"
+2026-12-24T17:18:27.917+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，恢复 {"id":1,"ruleId":66001,"ruleName":"实测温度过高","deviceId":66001,"deviceName":"模拟温控器","pointId":660011,"pointName":"实测温度","unit":"℃","severity":"WARNING","status":"RECOVERED","triggeredAt":"2026-12-24T09:18:23.569Z","triggerValue":82.6,"recoveredAt":"2026-12-24T09:18:27.570Z","recoveredValue":75.0,"acknowledgedAt":"2026-12-24T09:18:24.809Z","acknowledgedBy":"验收员"}
+2026-12-24T17:18:33.598+08:00  INFO 8588 --- [aitility-thread] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，实测与设定值均为 25.0 ℃，采集时间 "2026-12-24T09:18:33.564Z"
+2026-12-24T17:18:33.618+08:00  INFO 8588 --- [           main] c.m.i.server.service.Week06AcceptanceIT  : 第六周验收，新增审计 13 条，写入入口调用顺序 [85.5, 78.0, 75.0, 25.0]，结束时无活动告警

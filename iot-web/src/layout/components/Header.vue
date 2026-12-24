@@ -12,7 +12,7 @@
     </el-breadcrumb>
     <span class="mode">
       <el-icon><View /></el-icon>
-      只读模式
+      {{ route.name === 'Alarms' ? '设备只读' : '只读模式' }}
     </span>
   </header>
 </template>

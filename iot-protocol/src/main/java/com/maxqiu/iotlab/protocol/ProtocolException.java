@@ -13,10 +13,21 @@ public final class ProtocolException extends Exception {
     }
 
     private final Kind kind;
+    private final boolean writeAcknowledged;
 
     public ProtocolException(Kind kind, String message, Throwable cause) {
+        this(kind, message, cause, false);
+    }
+
+    ProtocolException(Kind kind, String message, Throwable cause, boolean writeAcknowledged) {
         super(message, cause);
         this.kind = kind;
+        this.writeAcknowledged = writeAcknowledged;
+    }
+
+    /** FC06 已回显后，FC03 返回的设备异常不能当成对写请求的拒绝。 */
+    public boolean isWriteAcknowledged() {
+        return writeAcknowledged;
     }
 
     public Kind getKind() {

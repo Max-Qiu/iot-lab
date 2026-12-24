@@ -1,0 +1,248 @@
+openapi: 3.0.3
+info:
+  title: IoT-Lab 告警事件与模拟写入
+  version: 1.1.0
+  description: 本地模拟环境的告警查询、人工确认和受控写入。只有命令接口访问模拟器。时间均为 UTC，保留三位毫秒。
+servers:
+  - url: http://127.0.0.1:8080
+tags:
+  - name: 告警管理/事件查询
+  - name: 告警管理/人工确认
+  - name: 设备管理/受控写入
+paths:
+  /api/alarms:
+    get:
+      tags: [告警管理/事件查询]
+      operationId: getAlarms
+      summary: 分页查询告警事件
+      description: 按触发时间倒序，同一毫秒按事件 ID 倒序。筛选条件可组合，省略时不限制对应字段。
+      parameters:
+        - name: deviceId
+          in: query
+          description: 触发时所属设备 ID
+          schema: {$ref: '#/components/schemas/Id'}
+        - name: pointId
+          in: query
+          description: 触发时监测点位 ID
+          schema: {$ref: '#/components/schemas/Id'}
+        - name: status
+          in: query
+          description: 告警状态，独立于确认状态
+          schema: {$ref: '#/components/schemas/Status'}
+        - name: acknowledged
+          in: query
+          description: 是否已人工确认
+          schema: {type: boolean}
+        - name: page
+          in: query
+          description: 页码
+          schema: {type: integer, format: int32, minimum: 1, default: 1}
+        - name: size
+          in: query
+          description: 每页条数
+          schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: 符合条件的事件分页，超出末页时 records 为空数组
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AlarmPage'}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/alarms/{id}/acknowledge:
+    post:
+      tags: [告警管理/人工确认]
+      operationId: acknowledgeAlarm
+      summary: 人工确认告警事件
+      description: 活动和已恢复事件都可确认。姓名由值班员手工填写，服务端去除两端空白，记录首次确认时间，不改变告警状态。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 告警事件 ID
+          schema: {$ref: '#/components/schemas/Id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [acknowledgedBy]
+              properties:
+                acknowledgedBy:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: 确认人，不能全为空白或包含控制字符
+                  example: 王芳
+      responses:
+        '204':
+          description: 确认成功，或同名确认人重复提交。无响应体。
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: 告警事件不存在
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: 已由其他人确认，或触发时间晚于服务器当前时间
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/devices/{id}/commands:
+    post:
+      tags: [设备管理/受控写入]
+      operationId: submitDeviceCommand
+      summary: 提交模拟温控器设定值命令
+      description: |
+        仅允许已授权操作者写入本机模拟器 66001 的设定值点位 660012。
+        首次受理时登记全局唯一的 requestId，包括身份或权限校验失败的请求。
+        重试须保持发起人、设备、点位和目标值一致。只返回已有记录，不重复下发。
+      security:
+        - ControlBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 目标设备 ID
+          schema: {$ref: '#/components/schemas/Id'}
+          example: 66001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DeviceCommandRequest'}
+      responses:
+        '200':
+          description: FC06 回显及 FC03 读回校验通过
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeviceCommand'}
+        '202':
+          description: 相同请求已登记，尚无终态。可用原请求复查
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeviceCommand'}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: 缺少或无效的操作者凭据
+          headers:
+            WWW-Authenticate:
+              schema: {type: string, example: Bearer}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '403':
+          description: 操作者没有模拟写入权限
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: 请求标识已用于其他发起人、设备、点位或目标值
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422':
+          description: 已拒绝的命令，包括白名单、设备或点位配置、温度范围和步长不符
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeviceCommand'}
+        '502':
+          description: 连接失败或设备明确拒绝为 FAILED，超时、回显或读回异常等结果未知为 UNKNOWN。请人工核实
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeviceCommand'}
+components:
+  securitySchemes:
+    ControlBearer:
+      type: http
+      scheme: bearer
+      description: 本机实验专用令牌。发起人及写权限由服务端配置决定
+  responses:
+    BadRequest:
+      description: 请求参数或请求体不符合约束
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    DeviceCommandRequest:
+      type: object
+      required: [requestId, pointId, targetValue]
+      properties:
+        requestId:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{1,64}$'
+          description: 区分大小写，每条新命令建议使用新的 UUID
+          example: '62b586ac-80a1-44ca-8739-a39d4183b844'
+        pointId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 660012
+        targetValue:
+          type: number
+          minimum: 10
+          maximum: 90
+          multipleOf: 0.1
+          description: 设定温度，单位 ℃。可入库的越界或步长错误值也会被记录
+          example: 35.5
+    DeviceCommand:
+      type: object
+      required: [requestId, deviceId, pointId, targetValue, requestedBy, requestedAt, status, response, completedAt]
+      properties:
+        requestId: {type: string}
+        deviceId: {$ref: '#/components/schemas/Id'}
+        pointId: {$ref: '#/components/schemas/Id'}
+        targetValue: {type: number, description: 请求写入的工程值}
+        requestedBy: {type: string, description: 服务端认证的发起人}
+        requestedAt: {type: string, format: date-time}
+        status: {type: string, enum: [PENDING, SUCCESS, REJECTED, FAILED, UNKNOWN]}
+        response: {type: string, nullable: true, description: 设备响应或处理结果说明，待处理时可为空}
+        completedAt: {type: string, format: date-time, nullable: true, description: 待处理时为空}
+    Id:
+      type: integer
+      format: int64
+      minimum: 1
+    Status:
+      type: string
+      enum: [ACTIVE, RECOVERED]
+      description: ACTIVE 表示活动中，RECOVERED 表示已恢复
+    AlarmPage:
+      type: object
+      required: [page, size, total, records]
+      properties:
+        page: {type: integer, minimum: 1}
+        size: {type: integer, minimum: 1, maximum: 100}
+        total: {type: integer, format: int64, minimum: 0}
+        records:
+          type: array
+          items: {$ref: '#/components/schemas/Alarm'}
+    Alarm:
+      type: object
+      description: 事件保留触发时的设备、点位和规则 ID。名称、单位使用当前配置，配置删除后返回 null。
+      required: [id, ruleId, ruleName, deviceId, deviceName, pointId, pointName, unit, severity, status, triggeredAt, triggerValue, recoveredAt, recoveredValue, acknowledgedAt, acknowledgedBy]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        ruleId: {$ref: '#/components/schemas/Id'}
+        ruleName: {type: string, nullable: true, example: 出水温度过高}
+        deviceId: {$ref: '#/components/schemas/Id'}
+        deviceName: {type: string, nullable: true, example: 一号温控器}
+        pointId: {$ref: '#/components/schemas/Id'}
+        pointName: {type: string, nullable: true, example: 出水温度}
+        unit: {type: string, nullable: true, example: ℃}
+        severity: {type: string, example: WARNING}
+        status: {$ref: '#/components/schemas/Status'}
+        triggeredAt: {type: string, format: date-time, example: '2026-12-23T15:06:24.345Z'}
+        triggerValue: {type: number, example: 85.4}
+        recoveredAt: {type: string, format: date-time, nullable: true, description: 活动时为空}
+        recoveredValue: {type: number, nullable: true, description: 活动时为空}
+        acknowledgedAt: {type: string, format: date-time, nullable: true, description: 未确认时为空}
+        acknowledgedBy: {type: string, nullable: true, description: 未确认时为空}
+    Error:
+      type: object
+      required: [status, message]
+      properties:
+        status: {type: integer}
+        message: {type: string}
