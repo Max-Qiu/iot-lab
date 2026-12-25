@@ -80,7 +80,7 @@ updated: 2026-12-24
 | 可视化 | Vue、WebSocket、ECharts | 设备总览及实时/历史曲线 |
 | 工程能力 | Docker、Testcontainers、JUnit、日志、指标 | 自动化验证和运行手册 |
 
-**技术栈**　Java 25、Spring Boot 4.x、Maven、MyBatis-Plus、Lombok、MySQL 8、Redis 7、JUnit Jupiter、Testcontainers、Vue 3、ECharts、Docker Compose。Modbus 生产级 API 优先评估 digitalpetri/modbus（要求 Java 17+）。模拟端使用 PyModbus。根 POM 声明 Java 和 Spring Boot 版本，服务模块通过 Spring Boot BOM 管理配套依赖，Python 依赖版本记录在 `iot-simulator/requirements.txt`。
+**技术栈**　Java 25、Spring Boot 4.x、Maven、MyBatis-Plus、Lombok、MySQL 8、Redis 7、JUnit Jupiter、Testcontainers、Vue 3、ECharts、Docker Compose。Modbus 生产级 API 优先评估 digitalpetri/modbus（要求 Java 17+）。模拟端使用 PyModbus。[后端父 POM](backend/pom.xml) 声明 Java 和 Spring Boot 版本，服务模块通过 Spring Boot BOM 管理配套依赖，Python 依赖版本记录在 `simulator/requirements.txt`。
 
 **协议与时间约定**　Modbus 使用 **0-based 协议地址**，不直接将手册中的 40001 等显示地址发入报文。UINT32/FLOAT32 的寄存器顺序显式配置。各协议统一输出 GOOD、BAD、STALE 质量状态，时间戳按 UTC 存储。
 
@@ -117,17 +117,20 @@ updated: 2026-12-24
 
 ```text
 IoT-Lab/
-├── pom.xml                      # 依赖管理、插件、Java 版本
-├── docker-compose.yml           # MySQL、Redis 等本地依赖
+├── backend/                     # Java 后端工程
+│   ├── pom.xml                  # 依赖管理、插件、Java 版本
+│   ├── week01-modbus-demo/      # 第 1 周 Socket 示例
+│   ├── iot-protocol/            # 协议接口、Modbus TCP、解码、读取计划
+│   ├── iot-server/              # Spring Boot、API、WebSocket
+│   ├── iot-common/              # 规划中的值对象、枚举、通用异常
+│   ├── iot-collector/           # 规划中的调度、会话、限流、失败恢复
+│   ├── iot-business/            # 规划中的设备、点位、遥测、告警、控制
+│   └── iot-gateway/             # 第 12 周，独立采集进程、MQTT 上报、缓存补传
+├── frontend/                    # Vue 3 前端
+├── simulator/                   # PyModbus 模拟设备与故障注入
+├── sql/                         # 建表、升级和验收脚本
 ├── docs/                        # 设计决策、协议笔记、排错与周报
-├── iot-common/                  # 值对象、枚举、通用异常
-├── iot-protocol/                # 协议接口、Modbus TCP、解码、读取计划
-├── iot-collector/               # 调度、会话、限流、失败恢复
-├── iot-gateway/                 # 第 12 周，独立采集进程、MQTT 上报、缓存补传
-├── iot-business/                # 设备、点位、遥测、告警、控制
-├── iot-server/                  # Spring Boot、API、WebSocket
-├── iot-simulator/               # PyModbus 模拟设备与故障注入
-├── iot-web/                     # Vue 3 前端
+├── docker-compose.yml           # MySQL、Redis 等本地依赖
 └── tests/                       # 端到端脚本、基准与场景数据
 ```
 
@@ -212,9 +215,9 @@ WS     /ws/telemetry
 - [x] 编写 Java Socket Demo：读取两个寄存器，解析出 220.5V、5.23A。
 - [x] 编写 4 个负面测试：错误 Unit ID、超时、非法寄存器、异常功能码响应。
 
-**可交付：**`week01-modbus-demo`、`docs/ModbusTCP报文拆解.md`、`docs/week01-report.md`。
+**可交付：**`backend/week01-modbus-demo/`、`docs/ModbusTCP报文拆解.md`、`docs/week01-report.md`。
 
-**验收命令/证据：**`mvn test` 通过；日志出现原始报文 Hex 和换算值；保留失败日志与复现步骤。
+**验收命令/证据：**`mvn -f backend/pom.xml test` 通过；日志出现原始报文 Hex 和换算值；保留失败日志与复现步骤。
 
 **Codex 协作**　结合仓库里的 FC03 示例逐字节解释报文，补充代码注释和负面测试。用自己的话复述请求如何组装、发出，以及响应如何解析。
 
@@ -227,37 +230,37 @@ WS     /ws/telemetry
 **动手任务：**
 - [x] 新增 `iot-protocol` 和 `iot-server` 两个 Maven 模块，验证服务可独立启动。
 - [x] 在[寄存器字顺序、比例与偏移](docs/Modbus寄存器字顺序、比例与偏移.md)中明确 `ABCD/CDAB/BADC/DCBA` 的含义。
-- [x] 在 `iot-protocol` 引入 `modbus-tcp`，通过[模拟电表联调测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)核对 FC03 原始字节和非法地址异常。
+- [x] 在 `iot-protocol` 引入 `modbus-tcp`，通过[模拟电表联调测试](backend/iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)核对 FC03 原始字节和非法地址异常。
 - [x] 在协议模块定义数据类型、单点读取数量和字节顺序，用已知字节验证四种排列。
-- [x] 编写 [RegisterDecoder](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/RegisterDecoder.java)，支持 UINT16、INT16、UINT32、FLOAT32、BOOL，验证电表读数和倍率换算。
-- [x] 用[解码器单元测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/RegisterDecoderTest.java)覆盖符号扩展、边界值、NaN、无穷大、字节序和数据长度错误。
+- [x] 编写 [RegisterDecoder](backend/iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/RegisterDecoder.java)，支持 UINT16、INT16、UINT32、FLOAT32、BOOL，验证电表读数和倍率换算。
+- [x] 用[解码器单元测试](backend/iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/RegisterDecoderTest.java)覆盖符号扩展、边界值、NaN、无穷大、字节序和数据长度错误。
 - [x] 设计[设备、点位与采集任务](docs/设备、点位与采集任务.md)的关联关系，在本地虚拟机的 MySQL 中手动执行[建表及示例数据脚本](sql/week02.sql)。
 - [x] 在 `iot-server` 接入 MyBatis-Plus 和 Lombok，生成 `IotDevice`、`IotPoint`、`IotCollectTask` 实体及对应的 Mapper、Service 和 Controller 骨架。
-- [x] 通过 [IotDatabaseIT](iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 的 3 个只读集成测试，核对 `METER_01` 的连接参数、任务 10 的采集策略和电压、电流点位的解码配置。
-- [x] 实现 DTO 和业务校验，[点位校验规则](iot-server/src/main/java/com/maxqiu/iotlab/server/service/PointRules.java)复用第三方 `FunctionCode`，检查数据类型、字节顺序、地址范围和写权限。
-- [x] [按数据库配置采集](iot-server/src/main/java/com/maxqiu/iotlab/server/service/MeterReadService.java)，验证电压 `08 9D` 对应 220.5 V，电流 `02 0B` 对应 5.23 A。
+- [x] 通过 [IotDatabaseIT](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 的 3 个只读集成测试，核对 `METER_01` 的连接参数、任务 10 的采集策略和电压、电流点位的解码配置。
+- [x] 实现 DTO 和业务校验，[点位校验规则](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/service/PointRules.java)复用第三方 `FunctionCode`，检查数据类型、字节顺序、地址范围和写权限。
+- [x] [按数据库配置采集](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/service/MeterReadService.java)，验证电压 `08 9D` 对应 220.5 V，电流 `02 0B` 对应 5.23 A。
 - [x] 实现设备和点位 CRUD、连接测试、单点试读及任务手动执行，提供 [OpenAPI 文件](docs/week02-openapi.yaml)和 [Apifox 联调步骤](README.md#使用-apifox-手动采集)。
 
 **可交付**　手动执行的 SQL 脚本、OpenAPI 文件、寄存器解码器、测试用例。
 
-**验收结果**　50 个解码测试通过。[接口集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/IotApiIT.java)保持任务和点位 ID 不变，更新点位地址和比例后重新执行任务，读取结果从 220.5 变为 5.23。另通过 HTTP 验证 OpenAPI 文件中的 16 个操作。
+**验收结果**　50 个解码测试通过。[接口集成测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/IotApiIT.java)保持任务和点位 ID 不变，更新点位地址和比例后重新执行任务，读取结果从 220.5 变为 5.23。另通过 HTTP 验证 OpenAPI 文件中的 16 个操作。
 
 **Codex 协作**　分阶段编码，每次先解释本阶段的目标和验收条件，再实现、测试和复盘。解码器阶段先整理包含类型、输入寄存器、期望值和失败原因的测试用例表。
 
 ### 第 3 周｜采集引擎与连接生命周期
 
-**目标**　把 [MeterReadService](iot-server/src/main/java/com/maxqiu/iotlab/server/service/MeterReadService.java) 的手动单轮采集扩展为 5 台设备按任务周期自动采集，支持运行中改频和断线恢复。
+**目标**　把 [MeterReadService](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/service/MeterReadService.java) 的手动单轮采集扩展为 5 台设备按任务周期自动采集，支持运行中改频和断线恢复。
 
 **知识点**　对比 `@Scheduled` 和编程式 `TaskScheduler`，理解 `ThreadPoolTaskScheduler`、JDK `ScheduledExecutorService` 与 `ScheduledFuture` 的关系。用耗时超过周期的例子比较固定频率、固定延迟和跳过过期轮次的效果。
 
 **动手任务：**
-- [x] 实现 [BatchReadPlanner](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/BatchReadPlanner.java)。按功能码合并相邻或重叠地址，限制单次读取数量，按偏移切分响应。[规划器测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/BatchReadPlannerTest.java)覆盖地址空洞、双寄存器、位打包和长度越界，[报文测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)核对 FC03 合并、FC04 分组和返回顺序。
-- [x] 抽象 [ProtocolClient](iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/ProtocolClient.java)，通过工厂注入 Modbus TCP 实现。[驱动测试](iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusReaderTest.java)验证四种功能码和异常分类，[服务测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)验证握手、超时参数和异常关闭。
-- [x] 由 [DeviceSessionManager](iot-server/src/main/java/com/maxqiu/iotlab/server/service/DeviceSessionManager.java) 按设备串行访问，跨轮复用连接。已验证中途断线后下轮重连，以及配置变更、停用、删除、事务回滚和关闭时的[连接生命周期](README.md#长连接管理)。
-- [x] 用 [CollectionScheduler](iot-server/src/main/java/com/maxqiu/iotlab/server/service/CollectionScheduler.java) 启动加载符合条件的任务，按任务 ID 保存调度句柄。已补齐任务完整更新接口和 OpenAPI。[调度联调](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerIT.java)覆盖事务提交、回滚、改频、启停和清理。
-- [x] 调度线程只提交采集请求，网络读写交给有界工作池。手动和自动采集共用设备级串行控制。[调度测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerTest.java)验证重复触发合并、慢周期任务保留、旧回调失效和工作池拒绝后的恢复。
-- [x] 自动采集按任务的超时和重试次数执行，通信故障按设备做有上限的指数退避，非法地址单独报告。[调度测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerTest.java)验证次数耗尽、跨轮退避和恢复后重置，[TCP 断线测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)验证第二块读取中断后重新建连并完整重读。
-- [x] 区分通信、协议、解码和点位配置错误，按点位生成 `GOOD` 或 `BAD` 样本。每轮只把最终结果交给 [PointSampleSink](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointSampleSink.java)。[样本集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/PointSampleIT.java)用测试接收器核对任务 10 连续两轮的样本 ID、数值、原始字节、质量和时间。
+- [x] 实现 [BatchReadPlanner](backend/iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/BatchReadPlanner.java)。按功能码合并相邻或重叠地址，限制单次读取数量，按偏移切分响应。[规划器测试](backend/iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/BatchReadPlannerTest.java)覆盖地址空洞、双寄存器、位打包和长度越界，[报文测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)核对 FC03 合并、FC04 分组和返回顺序。
+- [x] 抽象 [ProtocolClient](backend/iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/ProtocolClient.java)，通过工厂注入 Modbus TCP 实现。[驱动测试](backend/iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusReaderTest.java)验证四种功能码和异常分类，[服务测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)验证握手、超时参数和异常关闭。
+- [x] 由 [DeviceSessionManager](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/service/DeviceSessionManager.java) 按设备串行访问，跨轮复用连接。已验证中途断线后下轮重连，以及配置变更、停用、删除、事务回滚和关闭时的[连接生命周期](README.md#长连接管理)。
+- [x] 用 [CollectionScheduler](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/service/CollectionScheduler.java) 启动加载符合条件的任务，按任务 ID 保存调度句柄。已补齐任务完整更新接口和 OpenAPI。[调度联调](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerIT.java)覆盖事务提交、回滚、改频、启停和清理。
+- [x] 调度线程只提交采集请求，网络读写交给有界工作池。手动和自动采集共用设备级串行控制。[调度测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerTest.java)验证重复触发合并、慢周期任务保留、旧回调失效和工作池拒绝后的恢复。
+- [x] 自动采集按任务的超时和重试次数执行，通信故障按设备做有上限的指数退避，非法地址单独报告。[调度测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionSchedulerTest.java)验证次数耗尽、跨轮退避和恢复后重置，[TCP 断线测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/MeterReadServiceTest.java)验证第二块读取中断后重新建连并完整重读。
+- [x] 区分通信、协议、解码和点位配置错误，按点位生成 `GOOD` 或 `BAD` 样本。每轮只把最终结果交给 [PointSampleSink](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointSampleSink.java)。[样本集成测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/PointSampleIT.java)用测试接收器核对任务 10 连续两轮的样本 ID、数值、原始字节、质量和时间。
 - [x] 模拟 5 台设备运行 10 分钟，期间改频、断开并恢复一台设备。已记录每个任务的[逐次触发与执行时间](docs/week03/trace.csv)、[周期偏差、耗时、合并次数与队列深度](docs/week03/summary.csv)和[恢复过程](docs/week03-report.md)。
 
 **可交付**　批量读取规划器、采集调度与会话服务、样本输出接口、更新后的 API 契约和运行报告。
@@ -286,22 +289,22 @@ WS     /ws/telemetry
 **知识点：**Redis Hash、批量插入、UTC、数据质量 GOOD/BAD/STALE、历史查询索引。
 
 **动手任务：**
-- [x] 接入第 3 周的 `PointSampleSink`，定义[历史批量写入与按点位查询接口](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointHistoryStore.java)，先用 MySQL 实现。[历史表](sql/week04.sql) `iot_point_history` 按 `sample_id` 去重，保留 UTC 毫秒采集时间。
-- [x] 用[有界内存队列](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/HistoryBatchWriter.java)接收历史样本，达到批量条数或等待时间上限时异步写入，正常关闭时尽量排空队列。
-- [x] 单独封装 [Redis Hash 最新值更新逻辑](iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/RedisLatestValueStore.java)，按采集时间防止旧样本覆盖新读数。分开记录最后有效值及其时间、最近一次采集的质量及时间，查询时按任务周期判断是否过期。
+- [x] 接入第 3 周的 `PointSampleSink`，定义[历史批量写入与按点位查询接口](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/PointHistoryStore.java)，先用 MySQL 实现。[历史表](sql/week04.sql) `iot_point_history` 按 `sample_id` 去重，保留 UTC 毫秒采集时间。
+- [x] 用[有界内存队列](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/HistoryBatchWriter.java)接收历史样本，达到批量条数或等待时间上限时异步写入，正常关闭时尽量排空队列。
+- [x] 单独封装 [Redis Hash 最新值更新逻辑](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/RedisLatestValueStore.java)，按采集时间防止旧样本覆盖新读数。分开记录最后有效值及其时间、最近一次采集的质量及时间，查询时按任务周期判断是否过期。
 - [x] 分开设计[采集、历史汇总和页面刷新周期](README.md#点位分钟统计)。第一阶段保留原始样本，用一组已知读数校验分钟最小值、最大值、平均值及有效样本数。
 - [x] 提供设备最新值接口 `GET /api/devices/{id}/latest` 和点位历史接口 `GET /api/points/{id}/history`，历史查询支持时间范围和分页。见 [OpenAPI 契约](docs/week04-openapi.yaml)。
-- [x] 用 SQL 与接口结果交叉验证排序、分页、时间边界、重复样本和迟到样本。见[验收用例](iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week04AcceptanceIT.java)和[第 4 周复盘](docs/week04-report.md)。
+- [x] 用 SQL 与接口结果交叉验证排序、分页、时间边界、重复样本和迟到样本。见[验收用例](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week04AcceptanceIT.java)和[第 4 周复盘](docs/week04-report.md)。
 
 **4.1 实测记录（2026-12-22）**　[历史存储集成测试](README.md#第-4-周点位历史存储)在 MySQL 8.4.2 上通过。本机模拟电表连续两轮各读到 220.5 V，样本 ID 不同。批内和跨批重发保留首条记录，迟到及同毫秒样本均可查，UTC 毫秒时间与 SQL 查询结果一致。
 
 **4.2 实测记录（2026-12-22）**　[历史存储测试](README.md#历史存储测试)中，每轮采集一个点位，批量设为 2 条，凑批上限为 30 秒，8 秒内已从 MySQL 查到两条独立读数。另用模拟存储验证了不足一批时到期写入、连续入队不延长等待、队列满时丢弃余量、失败后继续消费、关闭时接收在途读数并排空，以及超时中断。
 
-**4.3 实测记录（2026-12-22）**　在独立 Redis 7.0.15 实例上验证了乱序、并发、同毫秒重发和数值精度。[断线恢复测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionLatestIT.java)使用 400 ms 采集周期、300 ms 超时和 3000 ms 退避。超时后保留 220.5 V，查询质量从 GOOD 变为 BAD，最后有效值超过 2000 ms 后显示 STALE，恢复采集后回到 GOOD。MySQL 历史仅记录实际采集的 GOOD 和 BAD。
+**4.3 实测记录（2026-12-22）**　在独立 Redis 7.0.15 实例上验证了乱序、并发、同毫秒重发和数值精度。[断线恢复测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/CollectionLatestIT.java)使用 400 ms 采集周期、300 ms 超时和 3000 ms 退避。超时后保留 220.5 V，查询质量从 GOOD 变为 BAD，最后有效值超过 2000 ms 后显示 STALE，恢复采集后回到 GOOD。MySQL 历史仅记录实际采集的 GOOD 和 BAD。
 
-**4.4 实测记录（2026-12-22）**　[分钟统计集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/MinuteStatisticsIT.java)中，补入迟到的 218 V 并重发首条样本后，08:00 这一分钟的有效条数由 4 变为 5，最小值 218 V、最大值 226 V、平均值 222 V，与 MySQL 独立聚合一致。超时样本保留在明细中，08:01 整的读数归入下一分钟。另验证了跨日边界、同毫秒多条记录、空窗口与极端数值。
+**4.4 实测记录（2026-12-22）**　[分钟统计集成测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/MinuteStatisticsIT.java)中，补入迟到的 218 V 并重发首条样本后，08:00 这一分钟的有效条数由 4 变为 5，最小值 218 V、最大值 226 V、平均值 222 V，与 MySQL 独立聚合一致。超时样本保留在明细中，08:01 整的读数归入下一分钟。另验证了跨日边界、同毫秒多条记录、空窗口与极端数值。
 
-**4.5 实测记录（2026-12-22）**　[查询接口集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/TelemetryApiIT.java)通过 Spring MVC、MySQL 和独立 Redis 7 验证了无样本、首次失败、过期、迟到、恢复、布尔值和错误响应。历史查询支持带偏移量的时间范围，输出 UTC 毫秒，固定数据集内同毫秒样本翻页顺序稳定。两个接口的 [OpenAPI 文件](docs/week04-openapi.yaml)和成功响应示例均通过校验。
+**4.5 实测记录（2026-12-22）**　[查询接口集成测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/TelemetryApiIT.java)通过 Spring MVC、MySQL 和独立 Redis 7 验证了无样本、首次失败、过期、迟到、恢复、布尔值和错误响应。历史查询支持带偏移量的时间范围，输出 UTC 毫秒，固定数据集内同毫秒样本翻页顺序稳定。两个接口的 [OpenAPI 文件](docs/week04-openapi.yaml)和成功响应示例均通过校验。
 
 **4.6 实测记录（2026-12-22）**　[数据流验收](README.md#第-4-周数据流验收)共回放 10 次，MySQL 去重后保留 9 条，跨年窗口内 7 条。HTTP 逐页返回 2、2、2、1、0 条，样本 ID 和顺序与独立 SQL 一致。重复和迟到投递未改变最新值。模拟电表超时后保留 220.5 V，展示质量依次为 GOOD、BAD、STALE、GOOD。[验收日志](docs/week04/acceptance.log)记录了恢复及清理结果。
 
@@ -329,14 +332,14 @@ WS     /ws/telemetry
 **知识点：**Vue 3、Axios、WebSocket 生命周期、ECharts、前端异常提示。
 
 **动手任务：**
-- [x] 5.1 [前端初始化](iot-web/)，设备和任务只读查询、搜索与刷新。
+- [x] 5.1 [前端初始化](frontend/)，设备和任务只读查询、搜索与刷新。
 - [x] 5.2 [设备运行状态维护](README.md#设备运行状态)，设备列表显示通信状态、最近成功采集和有效响应时间、连续通信失败次数与原因。
 - [x] 5.3 [设备详情与点位最新值](README.md#设备详情与点位最新值)，展示点位配置、有效值、质量、更新时间与最近尝试时间，支持搜索和按质量筛选。
 - [x] 5.4 [点位历史曲线](README.md#点位历史曲线)，支持点位选择、UTC 时间范围、分段查询、曲线缩放、采集失败和疑似缺口标记。
 - [x] 5.5 [实时推送与断线重连](README.md#实时推送与断线重连)，设备总览与详情接收 WebSocket 快照，断线提示数据失效并自动重连。
 - [x] 5.6 [五台电表联调验收](docs/week05-report.md)，验证十个点位实时更新、单设备故障隔离、历史曲线、浏览器断线重连和刷新只读行为。
 
-**可交付：**`iot-web/`、页面截图、接口联调记录。
+**可交付：**`frontend/`、页面截图、接口联调记录。
 
 **验收：**断线时明确提示数据失效；历史曲线正常展示；刷新页面不导致控制命令重复发出。
 
@@ -349,12 +352,12 @@ WS     /ws/telemetry
 **知识点：**阈值比较、滞回、状态机、告警去重、权限与审计、Modbus 写功能码。
 
 **动手任务：**
-- [x] 6.1 [告警与命令数据模型](README.md#第-6-周告警与命令数据模型)。创建[规则、事件和命令审计表](sql/week06.sql)，通过 [MySQL 集成测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmCommandModelIT.java)验证阈值方向、活动事件唯一性、确认与恢复独立记录、请求标识唯一性和审计字段约束。
+- [x] 6.1 [告警与命令数据模型](README.md#第-6-周告警与命令数据模型)。创建[规则、事件和命令审计表](sql/week06.sql)，通过 [MySQL 集成测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmCommandModelIT.java)验证阈值方向、活动事件唯一性、确认与恢复独立记录、请求标识唯一性和审计字段约束。
 - [x] 6.2 [告警状态机](README.md#62-告警状态机)接入自动采集，按 `>` 和 `<` 判断超限。已验证滞回边界、连续 100 次超限去重、迟到样本过滤、人工确认信息保留、并发交付及重启恢复。当前首个越界样本立即触发，未启用可选的持续时间判定。
-- [x] 6.3 [告警查询与人工确认](README.md#63-告警查询与人工确认)。提供[分页查询和人工确认接口](docs/week06-openapi.yaml)，在[管理端](iot-web/src/views/alarms.vue)独立筛选和展示告警状态与确认状态。已验证活动告警确认、恢复后补确认、同名重试和不同确认人并发提交。
+- [x] 6.3 [告警查询与人工确认](README.md#63-告警查询与人工确认)。提供[分页查询和人工确认接口](docs/week06-openapi.yaml)，在[管理端](frontend/src/views/alarms.vue)独立筛选和展示告警状态与确认状态。已验证活动告警确认、恢复后补确认、同名重试和不同确认人并发提交。
 - [x] 6.4 [本机温控器与 FC06 写入](README.md#64-本机温控器与-fc06-写入)。在回环端口验证单个设定值的 FC06 回显和 FC03 读回，覆盖越界、只读地址、错误回显、读回不符和超时不重发。实测温度升降期间只产生一条告警并正常恢复。
-- [x] 6.5 [受控写入与命令审计](README.md#65-受控写入与命令审计)。[命令接口](docs/week06-openapi.yaml)校验操作者凭据、写权限、模拟器白名单、点位可写性和目标温度。按全局唯一的 `request_id` 登记和回查结果，记录发起人、目标值、响应及完成时间。[本机模拟器测试](iot-server/src/test/java/com/maxqiu/iotlab/server/DeviceCommandSimulatorIT.java)验证 12 个并发请求与后续重试只下发一次 FC06。
-- [x] 6.6 [告警与写入联调验收](docs/week06-report.md)。[真实 HTTP 测试](iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week06AcceptanceIT.java)验证越权、不可写、越界等 9 个命令在调用写入入口前被拒绝，12 个并发升温请求仅下发一次。连续 3 个超限样本只触发一条告警，达到恢复阈值后保留人工确认信息。
+- [x] 6.5 [受控写入与命令审计](README.md#65-受控写入与命令审计)。[命令接口](docs/week06-openapi.yaml)校验操作者凭据、写权限、模拟器白名单、点位可写性和目标温度。按全局唯一的 `request_id` 登记和回查结果，记录发起人、目标值、响应及完成时间。[本机模拟器测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/DeviceCommandSimulatorIT.java)验证 12 个并发请求与后续重试只下发一次 FC06。
+- [x] 6.6 [告警与写入联调验收](docs/week06-report.md)。[真实 HTTP 测试](backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week06AcceptanceIT.java)验证越权、不可写、越界等 9 个命令在调用写入入口前被拒绝，12 个并发升温请求仅下发一次。连续 3 个超限样本只触发一条告警，达到恢复阈值后保留人工确认信息。
 
 **可交付：**告警列表、事件状态转换测试、模拟写入审计。
 
@@ -525,7 +528,7 @@ WS     /ws/telemetry
 
 ## 07｜Codex 协作规约与任务模板
 
-仓库已有[编码规范](AGENTS.md)。以下模板用于说明学习任务，结合当前周次、相关文件和验收条件使用。
+仓库已有[项目规范](AGENTS.md)和[后端编码规范](backend/AGENTS.md)。以下模板用于说明学习任务，结合当前周次、相关文件和验收条件使用。
 
 ```markdown
 # IoT-Lab Codex 协作规约
@@ -620,7 +623,7 @@ WS     /ws/telemetry
 
 开始一项任务时，先说明目标、修改范围和验收条件。已有代码和文档可以直接用仓库相对路径引用。
 
-1. [编码规范](AGENTS.md)、[项目运行说明](README.md)和本周任务进度。
+1. [项目规范](AGENTS.md)、[后端编码规范](backend/AGENTS.md)、[项目运行说明](README.md)和本周任务进度。
 2. 已记录的接口、地址规范和异常策略，例如 `docs/decisions.md`。
 3. 相关源码、测试或技术笔记的路径。
 4. 复现命令、实际现象和异常日志。日志在仓库外时，提供与问题相关的片段。
@@ -649,10 +652,13 @@ WS     /ws/telemetry
 ### 8.1 每次提交前的最小门禁
 
 ```bash
-mvn -q test
+mvn -f backend/pom.xml -q test
 # 若当前模块依赖容器测试，再执行集成测试 profile：
-# mvn verify -Pintegration-test
-# 前端：npm run build / npm run test（按实际脚本）
+# mvn -f backend/pom.xml verify -Pintegration-test
+# 在前端目录使用 package.json 指定的 pnpm 版本
+cd frontend
+corepack pnpm test
+corepack pnpm build
 ```
 
 每次提交必须至少满足：可编译、单测通过、没有密钥进入 Git、README 的启动步骤不失效。每个阶段合并到主分支前增加一项端到端验证。
@@ -708,7 +714,7 @@ mvn -q test
 - [ ] 安装 JDK 25、Maven、Git、Docker、IDEA/VS Code。
 - [ ] 本地准备 Node.js LTS（仅前端阶段）、MySQL 8、Redis 7（可通过 Compose）。
 - [ ] 新建空仓库并启用 `.gitignore`；确认数据库密码与本地配置不提交。
-- [ ] 创建 `AGENTS.md`、`README.md`、`docs/decisions.md`。
+- [ ] 创建 `AGENTS.md`、`backend/AGENTS.md`、`README.md`、`docs/decisions.md`。
 - [ ] 确认 Modbus 模拟端只绑定 `127.0.0.1:1502` 或隔离开发容器网络。
 - [ ] 记录官方文档地址；在依赖确定后生成 `docs/dependencies.md`。
 - [ ] 创建第一个 issue：`W01-01 读取两个 Holding Registers`。

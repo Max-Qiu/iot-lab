@@ -11,7 +11,7 @@ from pathlib import Path
 from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "iot-server" / "target"
+TARGET = ROOT / "backend" / "iot-server" / "target"
 
 
 def utc(ms):

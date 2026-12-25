@@ -11,9 +11,9 @@
 | 4.3 | [Redis 最新值](../README.md#redis-最新值与新鲜度) | 迟到样本未覆盖新值，失败保留最后有效读数 |
 | 4.4 | [分钟统计](../README.md#点位分钟统计) | 已知电压的有效条数、最小值、最大值和平均值与 SQL 一致 |
 | 4.5 | [最新值与历史查询契约](week04-openapi.yaml) | 验证了无数据、成功、失败、过期、恢复和参数错误等响应 |
-| 4.6 | [端到端验收用例](../iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week04AcceptanceIT.java) | 逐页核对 MySQL 与 HTTP 响应，并用同一点位验证自动采集和断线恢复 |
+| 4.6 | [端到端验收用例](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week04AcceptanceIT.java) | 逐页核对 MySQL 与 HTTP 响应，并用同一点位验证自动采集和断线恢复 |
 
-按 [README 中的命令](../README.md#第-4-周数据流验收)运行，8 个集成测试类共 19 项通过，另有全仓库 `mvn verify` 的 176 项常规测试通过，均无失败、错误或跳过。[验收日志摘录](week04/acceptance.log)保留了这次集成测试中的分页结果、采集请求和状态变化。
+按 [README 中的命令](../README.md#第-4-周数据流验收)运行，8 个集成测试类共 19 项通过，另有后端全模块 `mvn -f backend/pom.xml verify` 的 176 项常规测试通过，均无失败、错误或跳过。[验收日志摘录](week04/acceptance.log)保留了这次集成测试中的分页结果、采集请求和状态变化。
 
 本次使用 MySQL 8.4.2 和独立的本机 Redis 7.0.15。HTTP 服务与 FC03 模拟电表均监听本机随机端口，只调度测试新建的任务。测试结束后已核对临时设备、任务、点位、历史行和 Redis 字段全部清理，临时 Redis 已关闭。
 
@@ -35,7 +35,7 @@
 
 **最新值**　对同一点位分别用 SQL 查最后成功和最近尝试，再与 `GET /api/devices/{id}/latest` 对照。最后成功为零点的 230 V，最近尝试为 1 ms 后的超时，`lastQuality=BAD`。最新值查询不受历史窗口右界限制，重复和迟到投递前后的响应完全一致。
 
-**分钟统计**　23:59 这一分钟的有效电压为 220、222、218、224、226 V。超时样本保留在明细中，零点的 230 V 归入下一分钟。存储层统计和独立 SQL 均得到 5 条、最低 218 V、最高 226 V、平均 222 V。本组读数均可用 `DECIMAL` 表示，另由 [MinuteStatisticsIT](../iot-server/src/test/java/com/maxqiu/iotlab/server/service/MinuteStatisticsIT.java) 验证 `numeric_text` 中的极端值参与统计。
+**分钟统计**　23:59 这一分钟的有效电压为 220、222、218、224、226 V。超时样本保留在明细中，零点的 230 V 归入下一分钟。存储层统计和独立 SQL 均得到 5 条、最低 218 V、最高 226 V、平均 222 V。本组读数均可用 `DECIMAL` 表示，另由 [MinuteStatisticsIT](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/MinuteStatisticsIT.java) 验证 `numeric_text` 中的极端值参与统计。
 
 ## 模拟电表断线与恢复
 

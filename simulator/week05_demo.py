@@ -66,7 +66,8 @@ async def main(offline_file):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--offline-file", type=Path, default=Path("iot-server/target/meter3.offline"),
+    offline_file = Path(__file__).resolve().parents[1] / "backend" / "iot-server" / "target" / "meter3.offline"
+    parser.add_argument("--offline-file", type=Path, default=offline_file,
                         help="该文件存在时停止 3 号电表，移除后恢复")
     args = parser.parse_args()
     try:

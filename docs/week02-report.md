@@ -11,7 +11,7 @@
 | 提交 | 交付内容 |
 | --- | --- |
 | `7b23ca0` | 整理 [Modbus 四类数据区](Modbus四类数据区.md)、[寄存器数据类型](Modbus寄存器数据类型.md)和[字顺序、比例与偏移](Modbus寄存器字顺序、比例与偏移.md)笔记。 |
-| `0b3aba9`、`add5fbc` | 在 `iot-protocol` 接入 `modbus-tcp`，实现[单点解码器](../iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/RegisterDecoder.java)，支持 UINT16、INT16、UINT32、FLOAT32 和 BOOL。 |
+| `0b3aba9`、`add5fbc` | 在 `iot-protocol` 接入 `modbus-tcp`，实现[单点解码器](../backend/iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/RegisterDecoder.java)，支持 UINT16、INT16、UINT32、FLOAT32 和 BOOL。 |
 | `426354f` | 在 `iot-server` 接入 Spring Boot 和 MyBatis-Plus。按[设备、点位与采集任务](设备、点位与采集任务.md)的关系建表，在 MySQL 开发库手动执行[示例脚本](../sql/week02.sql)。 |
 | `cf5f82c` | 完成设备和点位增删改查、连接测试、单点试读及任务查询、创建、删除和手动执行，提供 [OpenAPI 文件](week02-openapi.yaml)和 [Apifox 联调步骤](../README.md#使用-apifox-手动采集)。 |
 
@@ -19,7 +19,7 @@
 
 ### 同一个点位改读另一个地址
 
-[IotApiIT](../iot-server/src/test/java/com/maxqiu/iotlab/server/IotApiIT.java) 的 `changesRegisterWithoutChangingJava` 用例创建临时设备、任务和点位 `TEST`，前后两次都调用 `POST /api/collect-tasks/{id}/execute`。两次读取均使用 FC03、UINT16、ABCD，偏移量为 0。
+[IotApiIT](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/IotApiIT.java) 的 `changesRegisterWithoutChangingJava` 用例创建临时设备、任务和点位 `TEST`，前后两次都调用 `POST /api/collect-tasks/{id}/execute`。两次读取均使用 FC03、UINT16、ABCD，偏移量为 0。
 
 | 执行时机 | 零基地址 | 返回字节 | 原始值 × 比例 | 工程值 |
 | --- | ---: | --- | --- | --- |
@@ -30,13 +30,13 @@
 
 ### 示例电表与接口联调
 
-[IotDatabaseIT](../iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 的 3 个只读用例核对了设备、任务和点位。示例设备 `METER_01` 连接 `127.0.0.1:1502`，Unit ID 为 1。手动执行任务 10 时，电压点位 101 和电流点位 102 在同一轮分别返回表中的两组读数。
+[IotDatabaseIT](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/IotDatabaseIT.java) 的 3 个只读用例核对了设备、任务和点位。示例设备 `METER_01` 连接 `127.0.0.1:1502`，Unit ID 为 1。手动执行任务 10 时，电压点位 101 和电流点位 102 在同一轮分别返回表中的两组读数。
 
 第 2 周末（`cf5f82c`）的接口文档（`info.version: 1.0.0`）共列出 **16 个操作**，设备 6 个、点位 6 个、采集任务 4 个，均已通过 HTTP 联调。第 3 周在同一文件中增加了任务更新接口。
 
 ### 解码与异常复现
 
-[RegisterDecoderTest](../iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/RegisterDecoderTest.java) 的 50 个用例覆盖符号位、数值边界、四种字节排列、比例与偏移、布尔位、非有限浮点数和长度错误。[ModbusTcpMeterIT](../iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java) 的 2 个用例分别验证正常读取和越界响应。
+[RegisterDecoderTest](../backend/iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/RegisterDecoderTest.java) 的 50 个用例覆盖符号位、数值边界、四种字节排列、比例与偏移、布尔位、非有限浮点数和长度错误。[ModbusTcpMeterIT](../backend/iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java) 的 2 个用例分别验证正常读取和越界响应。
 
 | 场景 | 复现方式 | 预期结果 |
 | --- | --- | --- |
@@ -50,7 +50,7 @@
 按 [README](../README.md#读取模拟电表) 启动模拟器，在另一个终端的仓库根目录执行解码和模拟电表测试。这一步无需数据库。
 
 ```powershell
-mvn -B -ntp -pl iot-protocol "-Dtest=RegisterDecoderTest,ModbusTcpMeterIT" test
+mvn -f backend/pom.xml -B -ntp -pl iot-protocol "-Dtest=RegisterDecoderTest,ModbusTcpMeterIT" test
 ```
 
 2026-12-21 补录时复跑结果如下。
@@ -63,7 +63,7 @@ BUILD SUCCESS
 再确认数据源指向已导入示例数据的 MySQL 开发库，执行数据库和接口测试。无需另启 Web 服务。接口测试会回滚临时数据，MySQL 自增序号仍可能前移。
 
 ```powershell
-mvn -B -ntp -pl iot-server -am "-Dtest=IotDatabaseIT,IotApiIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -f backend/pom.xml -B -ntp -pl iot-server -am "-Dtest=IotDatabaseIT,IotApiIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
 ```
 
 ## 本周复盘的三个概念

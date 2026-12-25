@@ -2,11 +2,11 @@
 
 2026-12-24 验收通过。**9 个被拒绝的命令均未进入写入入口，12 个并发升温请求只下发一次 FC06。** 实测温度连续 3 次超过 80 ℃，只产生 1 条告警。人工确认后，实测温度降到 78 ℃ 时告警仍在，达到 75 ℃ 时恢复。触发与恢复的读数、时间均与 MySQL 历史样本相符。
 
-[联调日志](week06/acceptance.log) · [模拟器日志](week06/simulator.log) · [MySQL 查询结果](week06/mysql.tsv) · [对账 SQL](../sql/week06-acceptance.sql) · [自动验收测试](../iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week06AcceptanceIT.java)
+[联调日志](week06/acceptance.log) · [模拟器日志](week06/simulator.log) · [MySQL 查询结果](week06/mysql.tsv) · [对账 SQL](../sql/week06-acceptance.sql) · [自动验收测试](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week06AcceptanceIT.java)
 
 ## 1. 怎么证明拒绝发生在写入之前
 
-测试通过 `127.0.0.1:52417` 上的 Spring Boot 服务向 `POST /api/devices/{id}/commands` 发送真实 HTTP 请求。测试启动时关闭自动采集，先跑完所有拒绝用例。用 Mockito Spy 记录 [TemperatureSetpointWriter](../iot-server/src/main/java/com/maxqiu/iotlab/server/service/TemperatureSetpointWriter.java) 的调用次数，保留真实写入实现。拒绝阶段结束时调用次数为 0。随后仅为设备 66001 调度每秒一次的采集任务。
+测试通过 `127.0.0.1:52417` 上的 Spring Boot 服务向 `POST /api/devices/{id}/commands` 发送真实 HTTP 请求。测试启动时关闭自动采集，先跑完所有拒绝用例。用 Mockito Spy 记录 [TemperatureSetpointWriter](../backend/iot-server/src/main/java/com/maxqiu/iotlab/server/service/TemperatureSetpointWriter.java) 的调用次数，保留真实写入实现。拒绝阶段结束时调用次数为 0。随后仅为设备 66001 调度每秒一次的采集任务。
 
 | 场景 | 请求或配置 | HTTP | 新增拒绝审计 |
 | --- | --- | --- | ---: |
@@ -56,13 +56,13 @@
 另从仓库根目录运行以下回归。第 2 条使用上述演示库环境变量。
 
 ```powershell
-mvn -B -ntp verify
-mvn -B -ntp -pl iot-server -am "-Dtest=AlarmCommandModelIT,AlarmEvaluationIT,AlarmRestartIT,AlarmApiIT,DeviceCommandApiIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
-& .\iot-simulator\.venv\Scripts\python.exe iot-simulator/test_week06_temperature.py -v
-Set-Location iot-web
+mvn -f backend/pom.xml -B -ntp verify
+mvn -f backend/pom.xml -B -ntp -pl iot-server -am "-Dtest=AlarmCommandModelIT,AlarmEvaluationIT,AlarmRestartIT,AlarmApiIT,DeviceCommandApiIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+& .\simulator\.venv\Scripts\python.exe simulator/test_week06_temperature.py -v
+Set-Location frontend
 corepack pnpm test
 ```
 
 - 常规构建 270 项、MySQL 专项回归 25 项、模拟器 2 项、前端 20 项均通过。专项回归包含连续 100 次超限去重、重启后恢复、并发确认和命令失败后不重发。
-- 首次在复制的演示库运行时，3 项模型测试因 `CREATE TABLE LIKE` 重命名了 `CHECK` 约束而失败。数据库已拒绝违规写入。[模型测试](../iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmCommandModelIT.java)改为核对底层 MySQL 错误码 3819。修正后在演示库和原开发库分别验证 6 项均通过，未修改业务约束。
+- 首次在复制的演示库运行时，3 项模型测试因 `CREATE TABLE LIKE` 重命名了 `CHECK` 约束而失败。数据库已拒绝违规写入。[模型测试](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/AlarmCommandModelIT.java)改为核对底层 MySQL 错误码 3819。修正后在演示库和原开发库分别验证 6 项均通过，未修改业务约束。
 - 本次覆盖本机单实例、单操作者和固定白名单模拟器。告警查询与确认通过 HTTP 验证，页面使用前端自动化测试。写权限默认关闭，未向实际设备发包。

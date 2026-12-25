@@ -81,34 +81,34 @@ CREATE TABLE iot_lab_week05.iot_alarm_rule LIKE iot_lab.iot_alarm_rule;
 CREATE TABLE iot_lab_week05.iot_alarm_event LIKE iot_lab.iot_alarm_event;
 ```
 
-2. 终端一启动[五台电表模拟器](../iot-simulator/week05_demo.py)，仅监听本机 15501 至 15505，Unit ID 均为 1。
+2. 终端一启动[五台电表模拟器](../simulator/week05_demo.py)，仅监听本机 15501 至 15505，Unit ID 均为 1。
 
 ```powershell
-& .\iot-simulator\.venv\Scripts\python.exe iot-simulator/week05_demo.py
+& .\simulator\.venv\Scripts\python.exe simulator/week05_demo.py
 ```
 
 3. 终端二启动服务。下例使用项目默认的 MySQL 主机和端口，独立实例需替换连接地址并提供相应账号。确认 Redis 15 号库可用于演示。
 
 ```powershell
-mvn.cmd -q verify
+mvn.cmd -f backend/pom.xml -q verify
 $env:SPRING_DATASOURCE_URL = 'jdbc:mysql://mysql:3306/iot_lab_week05?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8'
 $env:SPRING_DATA_REDIS_DATABASE = '15'
-java.exe -jar iot-server/target/iot-server-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1 --server.port=38085
+java.exe -jar backend/iot-server/target/iot-server-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1 --server.port=38085
 ```
 
 4. 终端三构建并预览管理端，打开[设备总览](http://127.0.0.1:35176/devices)，进入[3 号电表详情](http://127.0.0.1:35176/devices/55003)。
 
 ```powershell
-Set-Location iot-web
+Set-Location frontend
 $env:VITE_API_TARGET = 'http://127.0.0.1:38085'
 corepack pnpm build
 corepack pnpm preview --port 35176 --strictPort
 ```
 
-5. 终端四用 Node.js 24 运行[验收脚本](../iot-simulator/week05_acceptance.mjs)。脚本在收到五台电表的变化读数后创建 `iot-server/target/meter3.offline`，观察故障后移除标记，等待退避结束并核对历史接口。正常结束输出“五台电表验收通过”。如强制中断时标记仍在，移除该标记可恢复 3 号监听。
+5. 终端四用 Node.js 24 运行[验收脚本](../simulator/week05_acceptance.mjs)。脚本在收到五台电表的变化读数后创建 `backend/iot-server/target/meter3.offline`，观察故障后移除标记，等待退避结束并核对历史接口。正常结束输出“五台电表验收通过”。如强制中断时标记仍在，移除该标记可恢复 3 号监听。
 
 ```powershell
-node.exe iot-simulator/week05_acceptance.mjs http://127.0.0.1:35176
+node.exe simulator/week05_acceptance.mjs http://127.0.0.1:35176
 ```
 
 6. 在历史页按本次实际 UTC 时间选择区间。保持详情页打开，停止并重新启动终端二的服务，确认断线提醒和自动恢复。完成后停止模拟器、前端和后端。若复用 Redis，清理前先确认演示数据归属，仅处理设备 55001 至 55005 的演示字段。

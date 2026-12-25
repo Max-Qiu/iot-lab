@@ -113,7 +113,7 @@ FC03 一次可读取 1–125 个连续寄存器。本帧的 `Length = 6`，即 `
 2. 再读满 `Length` 指定的后续字节，核对事务 ID、协议 ID 和 Unit ID，确认响应属于本次请求。
 3. 根据功能码处理。收到 `03` 时，核对 Byte Count 是否同时等于请求数量的两倍和实际剩余字节数，再解码寄存器。收到 `83` 时，读取后面的异常码并报告设备异常。
 
-[Java Socket 实现](../week01-modbus-demo/src/main/java/com/maxqiu/iotlab/demo/ModbusTcpDemo.java) · [TCP 实现指南 §3.1.3](messagingimplementationguide.pdf)
+[Java Socket 实现](../backend/week01-modbus-demo/src/main/java/com/maxqiu/iotlab/demo/ModbusTcpDemo.java) · [TCP 实现指南 §3.1.3](messagingimplementationguide.pdf)
 
 ## 常用功能码速查
 

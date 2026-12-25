@@ -83,7 +83,7 @@ FC 是功能码的缩写，用于指定设备要执行的操作，下一节详�
 
 **FC 是 Function Code 的缩写，中文叫功能码。它告诉 Modbus 设备客户端这次要执行什么操作。** `FCxx` 是文档里的记法，`xx` 代表具体编号。例如 FC03 表示读取保持寄存器。
 
-在[模拟电表联调测试](../iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)中，下面两行代码就发出了第 1 周手写的 FC03 请求。这里假设客户端已经连接，`UNIT_ID` 为 `1`。
+在[模拟电表联调测试](../backend/iot-protocol/src/test/java/com/maxqiu/iotlab/protocol/ModbusTcpMeterIT.java)中，下面两行代码就发出了第 1 周手写的 FC03 请求。这里假设客户端已经连接，`UNIT_ID` 为 `1`。
 
 ```java
 ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(0, 2);
@@ -411,7 +411,7 @@ boolean value = ((data[i / 8] & 0xFF) & (1 << (i % 8))) != 0;
 
 ### 6.1 当前配置
 
-现有 [模拟器](../iot-simulator/server.py) 使用 `127.0.0.1:1502`、Unit ID `1`，配置原始寄存器值 `[2205, 523]`，且 `readonly=True`。
+现有 [模拟器](../simulator/server.py) 使用 `127.0.0.1:1502`、Unit ID `1`，配置原始寄存器值 `[2205, 523]`，且 `readonly=True`。
 
 按第 1 周的模拟电表约定，这两个 FC03 点位可整理成下表。
 

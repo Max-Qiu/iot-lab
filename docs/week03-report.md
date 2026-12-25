@@ -71,14 +71,14 @@
 
 ### 同设备串行核验
 
-把 [DeviceSessionManager](../iot-server/src/main/java/com/maxqiu/iotlab/server/service/DeviceSessionManager.java) 在设备锁内记录的起止纳秒读数按设备排序，逐对检查区间。含预热和两次手动请求，共检查 3,170 次会话占用。自动请求超时退出后约 0.503 ms，手动请求进入同一设备会话。第 450.001 秒再次手动读取，6 ms 后拿到 `08 9D` 和 `02 0B`。
+把 [DeviceSessionManager](../backend/iot-server/src/main/java/com/maxqiu/iotlab/server/service/DeviceSessionManager.java) 在设备锁内记录的起止纳秒读数按设备排序，逐对检查区间。含预热和两次手动请求，共检查 3,170 次会话占用。自动请求超时退出后约 0.503 ms，手动请求进入同一设备会话。第 450.001 秒再次手动读取，6 ms 后拿到 `08 9D` 和 `02 0B`。
 
 ## 怎么复现
 
-在仓库根目录执行 [README 的两条命令](../README.md#第-3-周五台电表验收)。[Week03RunIT](../iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week03RunIT.java) 使用真实 Spring 调度器、MySQL、Modbus TCP 客户端和 5 个独立的本机 [FC03 响应端](../iot-server/src/test/java/com/maxqiu/iotlab/server/service/TestMeter.java)。只对调度查询的返回结果按本次任务 ID 过滤，防止轮询开发库里的其他设备。改频和点位变更经过业务 Service 和事务提交事件。手动采集调用与 HTTP 接口相同的 `MeterReadService.execute`，耗时不含 HTTP 传输。
+在仓库根目录执行 [README 的两条命令](../README.md#第-3-周五台电表验收)。[Week03RunIT](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week03RunIT.java) 使用真实 Spring 调度器、MySQL、Modbus TCP 客户端和 5 个独立的本机 [FC03 响应端](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/TestMeter.java)。只对调度查询的返回结果按本次任务 ID 过滤，防止轮询开发库里的其他设备。改频和点位变更经过业务 Service 和事务提交事件。手动采集调用与 HTTP 接口相同的 `MeterReadService.execute`，耗时不含 HTTP 传输。
 
 采集工作池为 5 个线程，等待队列容量为 64 台设备，初始退避 500 ms，上限 30 s。各设备使用 Unit ID 1、单次超时 2 s、额外重试 1 次。FC03 地址 0、1 分别返回 `08 9D`、`02 0B`，按比例转换为 220.5 V 和 5.23 A。
 
-[统计脚本](../iot-simulator/week03_report.py)从日志中提取各阶段，重新核对调度、请求、样本、会话和故障恢复。复现时设备和任务 ID 由 MySQL 分配，具体延迟与本机负载、网络和日志开销有关。测试覆盖单实例本机 TCP 通信，不代表现场设备性能。
+[统计脚本](../simulator/week03_report.py)从日志中提取各阶段，重新核对调度、请求、样本、会话和故障恢复。复现时设备和任务 ID 由 MySQL 分配，具体延迟与本机负载、网络和日志开销有关。测试覆盖单实例本机 TCP 通信，不代表现场设备性能。
 
 本次测试结束后复查开发库，设备 51–55、任务 39–44 和点位 136–145 均已删除。原任务 10 的 1 秒周期、2 秒超时、额外重试 1 次及点位 101、102 的归属未变。

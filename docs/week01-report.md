@@ -8,17 +8,17 @@
 
 ## 已交付
 
-- 初始化 Git 仓库和 Java 25 Maven 聚合项目。[根 POM](../pom.xml)
-- 建立本地 PyModbus 模拟器。Unit ID 为 `1`，监听 `127.0.0.1:1502`，提供地址 `0 = 2205`、`1 = 523` 两个只读寄存器。[模拟器](../iot-simulator/server.py)
-- 实现 Java Socket Demo，手写 FC03 请求组帧、收发日志、响应校验、寄存器解码和中文异常提示。[Java Demo](../week01-modbus-demo/src/main/java/com/maxqiu/iotlab/demo/ModbusTcpDemo.java)
-- 编写 4 项负面测试，覆盖响应 Unit ID 不匹配、读超时、非法寄存器和异常功能码不匹配。[测试代码](../week01-modbus-demo/src/test/java/com/maxqiu/iotlab/demo/ModbusTcpDemoTest.java)
+- 初始化 Git 仓库和 Java 25 Maven 聚合项目。[后端父 POM](../backend/pom.xml)
+- 建立本地 PyModbus 模拟器。Unit ID 为 `1`，监听 `127.0.0.1:1502`，提供地址 `0 = 2205`、`1 = 523` 两个只读寄存器。[模拟器](../simulator/server.py)
+- 实现 Java Socket Demo，手写 FC03 请求组帧、收发日志、响应校验、寄存器解码和中文异常提示。[Java Demo](../backend/week01-modbus-demo/src/main/java/com/maxqiu/iotlab/demo/ModbusTcpDemo.java)
+- 编写 4 项负面测试，覆盖响应 Unit ID 不匹配、读超时、非法寄存器和异常功能码不匹配。[测试代码](../backend/week01-modbus-demo/src/test/java/com/maxqiu/iotlab/demo/ModbusTcpDemoTest.java)
 - 完成报文拆解笔记，记录请求、成功响应、异常响应、地址计算和读数换算。[报文笔记](ModbusTCP报文拆解.md)
 
 ## 验收证据
 
 ### 自动化测试
 
-在仓库根目录执行 `mvn -B test`，使用临时回环端口运行负面测试。实测结果如下。
+在仓库根目录执行 `mvn -f backend/pom.xml -B test`，使用临时回环端口运行负面测试。实测结果如下。
 
 ```text
 Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
@@ -30,13 +30,13 @@ BUILD SUCCESS
 在仓库根目录启动 PyModbus。首次使用时先完成[环境准备](../README.md#环境准备)。
 
 ```powershell
-& .\iot-simulator\.venv\Scripts\python.exe .\iot-simulator\server.py
+& .\simulator\.venv\Scripts\python.exe .\simulator\server.py
 ```
 
 保持模拟器运行，在另一个终端的仓库根目录执行 Java Demo。
 
 ```powershell
-mvn -B -pl week01-modbus-demo compile exec:java
+mvn -f backend/pom.xml -B -pl week01-modbus-demo compile exec:java
 ```
 
 实测收发报文与换算结果如下。
@@ -55,7 +55,7 @@ RX 00 01 00 00 00 07 01 03 04 08 9D 02 0B
 在仓库根目录执行以下命令，可以单独复现客户端处理该异常的过程。
 
 ```powershell
-mvn -B -pl week01-modbus-demo '-Dtest=ModbusTcpDemoTest#reportsIllegalRegisterAddress' test
+mvn -f backend/pom.xml -B -pl week01-modbus-demo '-Dtest=ModbusTcpDemoTest#reportsIllegalRegisterAddress' test
 ```
 
 ```text

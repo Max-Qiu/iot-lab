@@ -5,7 +5,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 
 const base = new URL(process.argv[2] ?? 'http://127.0.0.1:35172')
 const ids = [55001, 55002, 55003, 55004, 55005]
-const offline = 'iot-server/target/meter3.offline'
+const offline = new URL('../backend/iot-server/target/meter3.offline', import.meta.url)
 const sessions = []
 const history = new Map(ids.map((id) => [id, []]))
 const start = new Date().toISOString()

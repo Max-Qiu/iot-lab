@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /**
  * 使用 digitalpetri 的 Modbus TCP 客户端读取第 1 周的模拟电表，验证 FC03 正常响应和异常响应。
  *
- * <p>先启动 {@code iot-simulator/server.py}，再单独运行本类。两个用例都通过本机 TCP 连接
+ * <p>先启动仓库中的 {@code simulator/server.py}，再单独运行本类。两个用例都通过本机 TCP 连接
  * 访问模拟器，无需启动 Spring Boot 或 MySQL。
  *
  * <p>对照第 1 周手写 Socket 的实现，客户端库负责组装 MBAP 报头、收发报文和解析响应。
