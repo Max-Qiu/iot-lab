@@ -26,7 +26,7 @@ const active = {
   unit: '℃',
   status: 'ACTIVE',
   triggerValue: 81.5,
-  triggeredAt: '2026-12-23T00:00:00.123Z',
+  triggeredAt: '2026-12-23 00:00:00.123',
   acknowledgedBy: null,
   acknowledgedAt: null,
   recoveredAt: null,
@@ -66,7 +66,7 @@ it('按设备加载，活动状态与确认独立，只有提交时才发起一�
       return reply(config, undefined, 204)
     }
     expect(config.params.deviceId).toBe(6)
-    const event = confirmed ? { ...active, acknowledgedBy: '小陈', acknowledgedAt: '2026-12-23T01:00:00.789Z' } : active
+    const event = confirmed ? { ...active, acknowledgedBy: '小陈', acknowledgedAt: '2026-12-23 01:00:00.789' } : active
     return reply(config, page([event]))
   }
   await mount()
@@ -116,7 +116,7 @@ it('切换筛选取消旧查询，恢复值为零时仍显示，刷新失败可�
             ...active,
             ruleName: null,
             status: 'RECOVERED',
-            recoveredAt: '2026-12-23T00:01:00.100Z',
+            recoveredAt: '2026-12-23 00:01:00.100',
             recoveredValue: 0,
           },
         ])

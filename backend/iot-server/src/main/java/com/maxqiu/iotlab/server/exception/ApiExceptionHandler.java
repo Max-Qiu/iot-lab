@@ -39,7 +39,7 @@ public class ApiExceptionHandler {
     private String fieldMessage(FieldError field) {
         if (field.isBindingFailure()) {
             return switch (field.getField()) {
-                case "from", "to" -> field.getField() + " 请使用带 Z 或偏移量的 ISO 8601 时间";
+                case "from", "to" -> field.getField() + " 请使用北京时间，格式为 yyyy-MM-dd HH:mm:ss.SSS";
                 case "page", "size" -> field.getField() + " 必须为整数";
                 default -> field.getField() + " 格式错误";
             };

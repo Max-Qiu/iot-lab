@@ -8,7 +8,7 @@ import request from '@/utils/request'
 
 vi.mock('@/components/history-chart.vue', () => ({ __esModule: true, default: { render: () => null } }))
 
-it('历史页仅查询当前设备点位，切换时取消旧请求，支持自定义 UTC 范围', async () => {
+it('历史页仅查询当前设备点位，切换时取消旧请求，支持自定义时间范围', async () => {
   const original = request.defaults.adapter
   let firstSignal: AbortSignal | undefined
   let finishFirst: () => void = () => {}
@@ -23,7 +23,6 @@ it('历史页仅查询当前设备点位，切换时取消旧请求，支持自�
         { id: 101, pointName: '电压' },
         { id: 102, pointName: '电流' },
       ])
-    if (url === '/collect-tasks') return reply([])
     if (url === '/points/101/history') {
       firstSignal = config.signal as AbortSignal
       await new Promise<void>((resolve) => {
@@ -61,8 +60,11 @@ it('历史页仅查询当前设备点位，切换时取消旧请求，支持自�
     await router.replace('/devices/1/history?point=102')
     await vi.waitFor(() => expect(root.textContent).toContain('读取超时'))
     expect(firstSignal?.aborted).toBe(true)
+    expect(calls.some((url) => url.includes('/collect-tasks'))).toBe(false)
     finishFirst()
     const [start, end] = Array.from(root.querySelectorAll<HTMLInputElement>('input[type=datetime-local]'))
+    expect(start.getAttribute('aria-label')).toBe('开始时间')
+    expect(end.getAttribute('aria-label')).toBe('结束时间')
     start.value = '2026-12-01T10:00'
     end.value = '2026-12-01T11:00'
     for (const input of [start, end]) input.dispatchEvent(new Event('input', { bubbles: true }))
@@ -72,9 +74,10 @@ it('历史页仅查询当前设备点位，切换时取消旧请求，支持自�
       .click()
     await vi.waitFor(() => expect(root.textContent).toContain('2026-12-01 10:00:00.000'))
     const params = new URL(calls[calls.length - 1], 'http://localhost').searchParams
-    expect(params.get('from')).toBe('2026-12-01T10:00:00.000Z')
-    expect(params.get('to')).toBe('2026-12-01T11:00:00.000Z')
+    expect(params.get('from')).toBe('2026-12-01 10:00:00.000')
+    expect(params.get('to')).toBe('2026-12-01 11:00:00.000')
     expect(root.textContent).not.toContain('暂无历史样本')
+    expect(root.textContent).not.toContain('北京时间')
   } finally {
     finishFirst()
     app.unmount()

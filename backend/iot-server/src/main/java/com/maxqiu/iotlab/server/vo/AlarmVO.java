@@ -19,20 +19,20 @@ import com.maxqiu.iotlab.server.service.AlarmService.AlarmInfo;
  * @param unit 当前点位工程单位，未配置或已删除时为空
  * @param severity 触发时的告警级别
  * @param status 告警状态，人工确认不改变活动或恢复状态
- * @param triggeredAt 触发样本采集时间，UTC，精确到毫秒
+ * @param triggeredAt 触发样本采集时间，北京时间，精确到毫秒
  * @param triggerValue 触发样本工程值
- * @param recoveredAt 恢复样本采集时间，UTC，精确到毫秒，活动时为空
+ * @param recoveredAt 恢复样本采集时间，北京时间，精确到毫秒，活动时为空
  * @param recoveredValue 恢复样本工程值，活动时为空
- * @param acknowledgedAt 人工确认时间，UTC，精确到毫秒，未确认时为空
+ * @param acknowledgedAt 人工确认时间，北京时间，精确到毫秒，未确认时为空
  * @param acknowledgedBy 确认人，未确认时为空
  */
 public record AlarmVO(long id, long ruleId, String ruleName, long deviceId, String deviceName, long pointId,
                       String pointName, String unit, String severity, IotAlarmEvent.Status status,
-                      @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") LocalDateTime triggeredAt,
+                      @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime triggeredAt,
                       BigDecimal triggerValue,
-                      @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") LocalDateTime recoveredAt,
+                      @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime recoveredAt,
                       BigDecimal recoveredValue,
-                      @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") LocalDateTime acknowledgedAt,
+                      @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime acknowledgedAt,
                       String acknowledgedBy) {
     public static AlarmVO from(AlarmInfo info) {
         IotAlarmEvent event = info.event();

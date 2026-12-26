@@ -140,7 +140,7 @@ class DeviceCommandApiIT {
             first.get(5, TimeUnit.SECONDS).andExpect(status().isOk())
                     .andExpect(jsonPath("$.status").value("SUCCESS"))
                     .andExpect(jsonPath("$.requestedBy").value("operator"))
-                    .andExpect(jsonPath("$.completedAt", matchesPattern(".*\\.\\d{3}Z")));
+                    .andExpect(jsonPath("$.completedAt", matchesPattern(".*\\.\\d{3}")));
         }
         IotDeviceCommand command = stored(Status.SUCCESS);
         assertThat(command.getResponse()).contains("FC06", "FC03", "35.5");

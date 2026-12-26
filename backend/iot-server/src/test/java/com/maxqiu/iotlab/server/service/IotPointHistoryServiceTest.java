@@ -1,7 +1,8 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -17,8 +18,8 @@ class IotPointHistoryServiceTest {
 
     @Test
     void validatesBoundsBeforeAccessingDatabase() {
-        Instant from = Instant.EPOCH;
-        Instant to = from.plusMillis(1);
+        LocalDateTime from = LocalDateTime.of(1970, 1, 1, 0, 0);
+        LocalDateTime to = from.plus(1, ChronoUnit.MILLIS);
         history.writeBatch(List.of());
         assertThrows(IllegalArgumentException.class, () -> history.findByPoint(0, from, to, 0, 1));
         assertThrows(IllegalArgumentException.class, () -> history.findByPoint(1, from, to, -1, 1));
@@ -47,6 +48,6 @@ class IotPointHistoryServiceTest {
     }
 
     private static IotPointHistory historyRow(String value) {
-        return IotPointHistory.from(PointSample.good(1, 101, new BigDecimal(value), null, Instant.EPOCH));
+        return IotPointHistory.from(PointSample.good(1, 101, new BigDecimal(value), null, LocalDateTime.of(1970, 1, 1, 0, 0)));
     }
 }

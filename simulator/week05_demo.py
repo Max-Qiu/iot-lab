@@ -5,7 +5,7 @@ import asyncio
 import math
 import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from pymodbus.server import ModbusTcpServer
@@ -13,7 +13,7 @@ from pymodbus.simulator import DataType, SimData, SimDevice
 
 
 def log(message):
-    now = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    now = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="milliseconds")
     print(f"{now} {message}", flush=True)
 
 

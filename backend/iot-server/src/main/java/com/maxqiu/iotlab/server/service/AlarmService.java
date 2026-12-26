@@ -1,8 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -66,7 +64,7 @@ public class AlarmService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void acknowledge(long id, String name) {
         String actor = name.strip();
-        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+        LocalDateTime now = LocalDateTime.now();
         LambdaUpdateWrapper<IotAlarmEvent> changes = new LambdaUpdateWrapper<>();
         changes.eq(IotAlarmEvent::getId, id);
         changes.isNull(IotAlarmEvent::getAcknowledgedAt);

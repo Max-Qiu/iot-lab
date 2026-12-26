@@ -1,6 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
@@ -37,7 +37,7 @@ final class ModbusSampleBatch {
                 // 过滤错误配置后，规划器的下标与原点位列表可能不一致。
                 positions.add(index);
             } catch (IllegalArgumentException exception) {
-                samples[index] = PointSample.bad(deviceId, point.getId(), null, Instant.now(),
+                samples[index] = PointSample.bad(deviceId, point.getId(), null, LocalDateTime.now(),
                         FailureType.CONFIGURATION, exception.getMessage());
             }
         }
@@ -52,7 +52,7 @@ final class ModbusSampleBatch {
             return sessions.execute(deviceId, timeoutMs, DeviceSessionManager.Mode.TASK, this::read);
         } catch (ProtocolException exception) {
             // 会话管理器已完成连接清理。建连失败影响全部有效点位，读到一半中断则保留已读结果。
-            Instant failedAt = Instant.now();
+            LocalDateTime failedAt = LocalDateTime.now();
             // 规划器按功能码重排过请求，首个原始点位不一定属于已尝试的块。
             boolean interrupted = positions.stream().anyMatch((Integer index) -> samples[index] != null);
             for (int index : positions) {
@@ -70,7 +70,7 @@ final class ModbusSampleBatch {
         for (ReadBlock block : blocks) {
             try {
                 byte[] data = client.read(block);
-                Instant receivedAt = Instant.now();
+                LocalDateTime receivedAt = LocalDateTime.now();
                 for (Point point : block.points()) {
                     int index = positions.get(point.index());
                     byte[] bytes = block.extract(point, data);
@@ -81,7 +81,7 @@ final class ModbusSampleBatch {
                     }
                 }
             } catch (ProtocolException exception) {
-                Instant failedAt = Instant.now();
+                LocalDateTime failedAt = LocalDateTime.now();
                 for (Point point : block.points()) {
                     int index = positions.get(point.index());
                     samples[index] = PointSample.bad(deviceId, selected.get(index).getId(), null, failedAt,
@@ -97,7 +97,7 @@ final class ModbusSampleBatch {
         return new CollectionAttempt(List.of(samples), null);
     }
 
-    private PointSample decode(long pointId, ModbusReadSpec spec, byte[] bytes, Instant receivedAt) {
+    private PointSample decode(long pointId, ModbusReadSpec spec, byte[] bytes, LocalDateTime receivedAt) {
         String raw = HEX.formatHex(bytes);
         try {
             return PointSample.good(deviceId, pointId, spec.decode(bytes), raw, receivedAt);

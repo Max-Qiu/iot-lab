@@ -83,12 +83,12 @@ public class IotDevice extends Model<IotDevice> {
     private String status;
 
     /**
-     * 最近收到有效响应的时间，UTC，精确到毫秒，尚未收到响应时为空
+     * 最近收到有效响应的时间，北京时间，精确到毫秒，尚未收到响应时为空
      */
     @TableField("last_seen_at")
     private LocalDateTime lastSeenAt;
 
-    /** 最近成功采集到有效点位值的时间，UTC，精确到毫秒，尚未成功时为空 */
+    /** 最近成功采集到有效点位值的时间，北京时间，精确到毫秒，尚未成功时为空 */
     @TableField("last_success_at")
     private LocalDateTime lastSuccessAt;
 

@@ -8,8 +8,6 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -166,7 +164,7 @@ class MeterReadServiceTest {
         assertEquals("00", samples.getLast().raw());
         DeviceReadState state = recordedState();
         assertNull(state.getLastError());
-        assertEquals(samples.get(1).collectedAt(), state.getLastSuccessAt().toInstant(ZoneOffset.UTC));
+        assertEquals(samples.get(1).collectedAt(), state.getLastSuccessAt());
         verify(client, never()).close();
     }
 
@@ -194,7 +192,7 @@ class MeterReadServiceTest {
         assertEquals(FailureType.DEVICE_RESPONSE, attempt.samples().getFirst().failureType());
         assertEquals(FailureType.DECODE, attempt.samples().getLast().failureType());
         DeviceReadState state = recordedState();
-        assertEquals(attempt.samples().getLast().collectedAt(), state.getLastSeenAt().toInstant(ZoneOffset.UTC));
+        assertEquals(attempt.samples().getLast().collectedAt(), state.getLastSeenAt());
         assertNull(state.getLastSuccessAt());
         assertNull(state.getLastError());
     }
@@ -299,7 +297,7 @@ class MeterReadServiceTest {
         assertEquals(new BigDecimal("5.23"), attempt.samples().getLast().value());
         DeviceReadState state = recordedState();
         assertTrue(state.getLastError().startsWith("TIMEOUT"));
-        assertEquals(attempt.samples().getFirst().collectedAt(), state.getLastSuccessAt().toInstant(ZoneOffset.UTC));
+        assertEquals(attempt.samples().getFirst().collectedAt(), state.getLastSuccessAt());
         assertEquals(state.getLastSeenAt(), state.getLastSuccessAt());
         verify(client).close();
     }
@@ -329,7 +327,7 @@ class MeterReadServiceTest {
                 scheduler.reconcile(List.of(task));
                 // 只提前触发一次正常周期，重试由真实定时器和工作池执行。
                 ArgumentCaptor<Runnable> tick = ArgumentCaptor.forClass(Runnable.class);
-                verify(timer).scheduleAtFixedRate(tick.capture(), any(Instant.class), any(Duration.class));
+                verify(timer).scheduleAtFixedRate(tick.capture(), any(), any(Duration.class));
                 tick.getValue().run();
                 try (Socket broken = server.accept()) {
                     broken.setSoTimeout(3000);

@@ -12,7 +12,7 @@
 | --- | --- |
 | `7b23ca0` | 整理 [Modbus 四类数据区](Modbus四类数据区.md)、[寄存器数据类型](Modbus寄存器数据类型.md)和[字顺序、比例与偏移](Modbus寄存器字顺序、比例与偏移.md)笔记。 |
 | `0b3aba9`、`add5fbc` | 在 `iot-protocol` 接入 `modbus-tcp`，实现[单点解码器](../backend/iot-protocol/src/main/java/com/maxqiu/iotlab/protocol/RegisterDecoder.java)，支持 UINT16、INT16、UINT32、FLOAT32 和 BOOL。 |
-| `426354f` | 在 `iot-server` 接入 Spring Boot 和 MyBatis-Plus。按[设备、点位与采集任务](设备、点位与采集任务.md)的关系建表，在 MySQL 开发库手动执行[示例脚本](../sql/week02.sql)。 |
+| `426354f` | 在 `iot-server` 接入 Spring Boot 和 MyBatis-Plus。按[设备、点位与采集任务](设备、点位与采集任务.md)的关系建表，在 MySQL 开发库手动执行[示例脚本](../sql/archive/week02.sql)。 |
 | `cf5f82c` | 完成设备和点位增删改查、连接测试、单点试读及任务查询、创建、删除和手动执行，提供 [OpenAPI 文件](week02-openapi.yaml)和 [Apifox 联调步骤](../README.md#使用-apifox-手动采集)。 |
 
 ## 验收证据

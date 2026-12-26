@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 通过实际的 Service 和 Mapper 读取 MySQL，核对 sql/week02.sql 中的模拟电表配置。
+ * 通过实际的 Service 和 Mapper 读取 MySQL，核对 sql/data.sql 中的模拟电表配置。
  *
  * <p>先手动导入示例数据，再在 IDEA 中运行本类。测试使用只读连接，无需启动 Web 服务或模拟器。
  */
@@ -47,7 +47,7 @@ class IotDatabaseIT {
         assertThat(meter.getDeviceName()).isEqualTo("1 号电表");
         assertThat(meter.getDeviceType()).isEqualTo("METER");
         assertThat(meter.getHost()).isEqualTo("127.0.0.1");
-        assertThat(meter.getPort()).isEqualTo(1502);
+        assertThat(meter.getPort()).isEqualTo(15501);
         assertThat(meter.getUnitId()).isEqualTo(1);
         assertThat(meter.getEnabled()).isEqualTo((byte) 1);
     }
@@ -62,8 +62,8 @@ class IotDatabaseIT {
         assertThat(task.getDeviceId()).isEqualTo(meter.getId());
         assertThat(task.getTaskName()).isEqualTo("电表快速采集");
         assertThat(task.getIntervalMs()).isEqualTo(1000);
-        assertThat(task.getTimeoutMs()).isEqualTo(2000);
-        assertThat(task.getRetryCount()).isEqualTo(1);
+        assertThat(task.getTimeoutMs()).isEqualTo(500);
+        assertThat(task.getRetryCount()).isEqualTo(0);
         assertThat(task.getEnabled()).isEqualTo((byte) 1);
     }
 
@@ -86,7 +86,7 @@ class IotDatabaseIT {
     private IotDevice findMeter() {
         // device_code 只有普通索引，显式检查重复编码，避免误取第一条记录。
         List<IotDevice> meters = deviceService.listByCode(DEVICE_CODE);
-        assertThat(meters).as("请核对 sql/week02.sql 中的设备 %s", DEVICE_CODE).hasSize(1);
+        assertThat(meters).as("请核对 sql/data.sql 中的设备 %s", DEVICE_CODE).hasSize(1);
         return meters.getFirst();
     }
 

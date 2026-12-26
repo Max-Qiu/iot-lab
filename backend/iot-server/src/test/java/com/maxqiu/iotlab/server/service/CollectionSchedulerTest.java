@@ -3,6 +3,7 @@ package com.maxqiu.iotlab.server.service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -54,7 +55,7 @@ class CollectionSchedulerTest {
     private final PointSampleSink sink = mock(PointSampleSink.class);
     private final CollectionScheduler scheduler = new CollectionScheduler(properties, tasks, reader, timer, workers, sink);
     private final CollectionAttempt success = new CollectionAttempt(List.of(
-            PointSample.good(1L, 101L, true, "01", Instant.EPOCH)), null);
+            PointSample.good(1L, 101L, true, "01", LocalDateTime.of(1970, 1, 1, 0, 0))), null);
     private final List<Runnable> ticks = new ArrayList<>();
     private final List<ScheduledFuture<?>> handles = new ArrayList<>();
     private final List<Runnable> retries = new ArrayList<>();
@@ -86,7 +87,7 @@ class CollectionSchedulerTest {
     }
 
     private static CollectionAttempt failed(ProtocolException.Kind kind) {
-        PointSample sample = PointSample.bad(1L, 101L, null, Instant.EPOCH,
+        PointSample sample = PointSample.bad(1L, 101L, null, LocalDateTime.of(1970, 1, 1, 0, 0),
                 PointSample.FailureType.valueOf(kind.name()), "模拟读取失败");
         return new CollectionAttempt(List.of(sample), new ProtocolException(kind, "模拟读取失败", null));
     }

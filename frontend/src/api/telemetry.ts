@@ -27,7 +27,7 @@ export interface PointHistoryVO extends Reading {
 }
 
 export interface PointHistoryQueryRequest {
-  /** 带时区的 ISO 时间，查询区间为 [from, to)。 */
+  /** 无时区后缀的本地时间，查询区间为 [from, to)。 */
   from: string
   to: string
   page?: number

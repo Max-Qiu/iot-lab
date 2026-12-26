@@ -44,8 +44,8 @@ describe('只读查询契约', () => {
     expect(await getDeviceLatest(12)).toEqual(result)
   })
 
-  it('历史查询保留毫秒、时区偏移和分页对象', async () => {
-    const params = { from: '2026-01-01T08:00:00.001+08:00', to: '2026-01-01T08:01:00.001+08:00', page: 2, size: 50 }
+  it('历史查询保留时间原文和分页对象', async () => {
+    const params = { from: '2026-01-01 08:00:00.001', to: '2026-01-01 08:01:00.001', page: 2, size: 50 }
     const result = { page: 2, size: 50, records: [], total: 12 }
     request.defaults.adapter = async (config) => {
       const url = new URL(request.getUri(config), 'http://localhost')

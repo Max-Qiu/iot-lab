@@ -34,8 +34,8 @@ const data: Record<string, unknown> = {
       lastQuality: 'BAD',
       failureType: 'TIMEOUT',
       failureReason: '电表无响应',
-      collectedAt: '2026-12-22T09:00:00.010Z',
-      lastAttemptAt: '2026-12-22T09:00:01.003Z',
+      collectedAt: '2026-12-22 09:00:00.010',
+      lastAttemptAt: '2026-12-22 09:00:01.003',
     },
     { pointId: 4, value: null, quality: 'BAD', lastQuality: 'BAD' },
     { pointId: 5, value: null, quality: null },
@@ -98,8 +98,8 @@ it('按 ID 合并乱序点位，区分两个时间、过期保留值、失败和
     '上次有效值',
     '过期 STALE',
     '电表无响应',
-    '09:00:00.010',
-    '09:00:01.003',
+    '2026-12-22 09:00:00.010',
+    '2026-12-22 09:00:01.003',
     'FC03 / 0',
   ]) {
     expect(voltage.textContent).toContain(text)

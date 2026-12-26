@@ -1,7 +1,9 @@
 package com.maxqiu.iotlab.server.telemetry;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -28,7 +30,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @RequiredArgsConstructor
 class RedisLatestValueIT {
-    private static final Instant START = Instant.parse("2026-12-22T23:59:59.123Z");
+    private static final LocalDateTime START = LocalDateTime.parse("2026-12-22T23:59:59.123");
+    private static final long START_MS = START.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
     private static final long POINT_ID = 9007199254740993L;
     private final long deviceId = ThreadLocalRandom.current().nextLong(1_000_000_000L, Long.MAX_VALUE);
     private final RedisLatestValueStore store;
@@ -55,8 +58,8 @@ class RedisLatestValueIT {
         store.update(List.of(voltage(1, BigDecimal.ONE), late, voltage(0, BigDecimal.ZERO), failure));
         LatestPointValue state = read();
         assertThat(state.lastGoodValue()).isEqualTo(precise);
-        assertThat(state.lastGoodAtMs()).isEqualTo(late.collectedAt().toEpochMilli());
-        assertThat(state.lastAttemptAtMs()).isEqualTo(failure.collectedAt().toEpochMilli());
+        assertThat(state.lastGoodAtMs()).isEqualTo(START_MS + 2);
+        assertThat(state.lastAttemptAtMs()).isEqualTo(START_MS + 3);
         assertThat(state.lastQuality()).isEqualTo(Quality.BAD);
         assertThat(state.failureType()).isEqualTo(FailureType.TIMEOUT);
         assertThat(state.failureReason()).isEqualTo("等待响应超时");
@@ -68,7 +71,7 @@ class RedisLatestValueIT {
         assertThat(recovered.lastQuality()).isEqualTo(Quality.GOOD);
         assertThat(recovered.failureType()).isNull();
         assertThat(recovered.failureReason()).isNull();
-        assertThat(recovered.lastAttemptAtMs()).isEqualTo(recovery.collectedAt().toEpochMilli());
+        assertThat(recovered.lastAttemptAtMs()).isEqualTo(START_MS + 4);
     }
 
     @Test
@@ -98,8 +101,8 @@ class RedisLatestValueIT {
         }
         LatestPointValue state = read();
         assertThat(state.lastGoodValue()).isEqualTo(BigDecimal.valueOf(19));
-        assertThat(state.lastGoodAtMs()).isEqualTo(START.toEpochMilli() + 19);
-        assertThat(state.lastAttemptAtMs()).isEqualTo(START.toEpochMilli() + 20);
+        assertThat(state.lastGoodAtMs()).isEqualTo(START_MS + 19);
+        assertThat(state.lastAttemptAtMs()).isEqualTo(START_MS + 20);
         assertThat(state.lastQuality()).isEqualTo(Quality.BAD);
     }
 
@@ -108,10 +111,10 @@ class RedisLatestValueIT {
     }
 
     private PointSample voltage(long elapsedMs, BigDecimal value) {
-        return PointSample.good(deviceId, POINT_ID, value, null, START.plusMillis(elapsedMs));
+        return PointSample.good(deviceId, POINT_ID, value, null, START.plus(elapsedMs, ChronoUnit.MILLIS));
     }
 
     private PointSample timeout(long elapsedMs) {
-        return PointSample.bad(deviceId, POINT_ID, null, START.plusMillis(elapsedMs), FailureType.TIMEOUT, "等待响应超时");
+        return PointSample.bad(deviceId, POINT_ID, null, START.plus(elapsedMs, ChronoUnit.MILLIS), FailureType.TIMEOUT, "等待响应超时");
     }
 }

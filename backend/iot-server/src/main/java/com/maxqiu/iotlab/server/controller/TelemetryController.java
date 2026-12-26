@@ -48,7 +48,7 @@ public class TelemetryController {
      *
      * @folder 数据管理/历史数据
      * @param id 点位 ID
-     * @param request 带时区的查询时间范围、页码和每页条数
+     * @param request 北京时间查询范围、页码和每页条数
      * @return 包含成功和失败样本的历史分页结果
      */
     @GetMapping("/points/{id}/history")

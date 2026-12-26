@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** 在已执行 week06.sql 的 MySQL 库验证映射和约束。各测试独立回滚，不启动采集。 */
+/** 在已执行 schema.sql 的 MySQL 库验证映射和约束。各测试独立回滚，不启动采集。 */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = "iot.collection.enabled=false")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @RequiredArgsConstructor

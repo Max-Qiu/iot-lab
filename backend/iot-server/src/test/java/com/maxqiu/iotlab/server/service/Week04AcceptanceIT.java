@@ -1,9 +1,9 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -52,8 +52,9 @@ import static org.awaitility.Awaitility.await;
 @RequiredArgsConstructor
 @Slf4j
 class Week04AcceptanceIT {
-    private static final Instant FROM = Instant.parse("2025-12-31T23:59:00Z");
-    private static final Instant TO = FROM.plusMillis(60001);
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
+    private static final LocalDateTime FROM = LocalDateTime.parse("2025-12-31T23:59:00");
+    private static final LocalDateTime TO = FROM.plus(60001, ChronoUnit.MILLIS);
     private static final int PAGE_SIZE = 2;
     private final IotDeviceService devices;
     private final IotCollectTaskService tasks;
@@ -101,8 +102,8 @@ class Week04AcceptanceIT {
         awaitRows(8);
         JsonNode before = latest();
         assertThat(before.required("value").asInt()).isEqualTo(230);
-        assertThat(before.required("collectedAt").asString()).isEqualTo("2026-01-01T00:00:00.000Z");
-        assertThat(before.required("lastAttemptAt").asString()).isEqualTo(TO.toString());
+        assertThat(before.required("collectedAt").asString()).isEqualTo("2026-01-01 00:00:00.000");
+        assertThat(before.required("lastAttemptAt").asString()).isEqualTo(TIME.format(TO));
         assertThat(before.required("lastQuality").asString()).isEqualTo("BAD");
         assertThat(page(1).required("total").asLong()).isEqualTo(6);
         sink.accept(List.of(first, late));
@@ -115,12 +116,12 @@ class Week04AcceptanceIT {
         // 独立 SQL 一次读完，避免与被测接口共用分页、转换或时区处理逻辑。
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT sample_id, device_id, point_id, numeric_value, raw_value, quality,
-                       DATE_FORMAT(collected_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS collected_utc,
+                       collected_at,
                        failure_type, failure_reason
                 FROM iot_point_history
                 WHERE point_id = ? AND collected_at >= ? AND collected_at < ?
                 ORDER BY collected_at DESC, id DESC
-                """, point.getId(), utc(FROM), utc(TO));
+                """, point.getId(), FROM, TO);
         List<String> expected = List.of(midnight, sameB, sameA, late, failed, second, first).stream()
                 .map(PointSample::sampleId).map(UUID::toString).toList();
         assertThat(rows).extracting((Map<String, Object> row) -> row.get("sample_id"))
@@ -159,9 +160,9 @@ class Week04AcceptanceIT {
         assertThat(reading.required("lastQuality").asString()).isEqualTo(attempt.get("quality"));
         assertThat(reading.required("failureType").asString()).isEqualTo(attempt.get("failure_type"));
         assertThat(reading.required("failureReason").asString()).isEqualTo(attempt.get("failure_reason"));
-        Instant attemptedAt = Instant.parse(reading.required("lastAttemptAt").asString());
-        assertThat(utc(attemptedAt)).isEqualTo(attempt.get("collected_at"));
-        assertThat(utc(Instant.parse(reading.required("collectedAt").asString()))).isEqualTo(good.get("collected_at"));
+        LocalDateTime attemptedAt = LocalDateTime.parse(reading.required("lastAttemptAt").asString(), TIME);
+        assertThat(attemptedAt).isEqualTo(attempt.get("collected_at"));
+        assertThat(LocalDateTime.parse(reading.required("collectedAt").asString(), TIME)).isEqualTo(good.get("collected_at"));
         assertThat(reading.required("value").asDecimal()).isEqualByComparingTo((BigDecimal) good.get("numeric_value"));
     }
 
@@ -172,8 +173,8 @@ class Week04AcceptanceIT {
         assertThat(record.required("rawHex").stringValue()).isEqualTo(row.get("raw_value"));
         assertThat(record.required("failureType").stringValue()).isEqualTo(row.get("failure_type"));
         assertThat(record.required("failureReason").stringValue()).isEqualTo(row.get("failure_reason"));
-        assertThat(Instant.parse(record.required("collectedAt").asString()))
-                .isEqualTo(Instant.parse((String) row.get("collected_utc")));
+        assertThat(LocalDateTime.parse(record.required("collectedAt").asString(), TIME))
+                .isEqualTo(row.get("collected_at"));
         JsonNode value = record.required("value");
         if (row.get("numeric_value") == null) {
             assertThat(value.isNull()).isTrue();
@@ -183,14 +184,14 @@ class Week04AcceptanceIT {
     }
 
     private void checkMinute() {
-        Instant end = FROM.plusSeconds(60);
+        LocalDateTime end = FROM.plusSeconds(60);
         Map<String, Object> sql = jdbc.queryForMap("""
                 SELECT MIN(numeric_value) AS low_value, MAX(numeric_value) AS high_value,
                        AVG(numeric_value) AS mean_value, COUNT(*) AS valid_count
                 FROM iot_point_history
                 WHERE point_id = ? AND collected_at >= ? AND collected_at < ?
                   AND quality = 'GOOD' AND numeric_value IS NOT NULL
-                """, point.getId(), utc(FROM), utc(end));
+                """, point.getId(), FROM, end);
         List<PointMinuteStats> result = history.summarizeByMinute(point.getId(), FROM, end);
         assertThat(result).hasSize(1);
         PointMinuteStats minute = result.getFirst();
@@ -224,16 +225,16 @@ class Week04AcceptanceIT {
         JsonNode recovered = awaitQuality("GOOD");
         assertThat(recovered.required("failureType").isNull()).isTrue();
         assertThat(recovered.required("value").asDecimal()).isEqualByComparingTo("220.5");
-        Instant recoveredAt = Instant.parse(recovered.required("collectedAt").asString());
-        Instant failedAt = Instant.parse(bad.required("lastAttemptAt").asString());
-        Instant lastGoodAt = Instant.parse(bad.required("collectedAt").asString());
+        LocalDateTime recoveredAt = LocalDateTime.parse(recovered.required("collectedAt").asString(), TIME);
+        LocalDateTime failedAt = LocalDateTime.parse(bad.required("lastAttemptAt").asString(), TIME);
+        LocalDateTime lastGoodAt = LocalDateTime.parse(bad.required("collectedAt").asString(), TIME);
         assertThat(recoveredAt).isAfter(failedAt);
         assertThat(failedAt).isAfter(lastGoodAt);
         await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
             List<String> qualities = jdbc.queryForList("""
                     SELECT quality FROM iot_point_history
                     WHERE point_id = ? AND collected_at BETWEEN ? AND ? ORDER BY collected_at, id
-                    """, String.class, point.getId(), utc(lastGoodAt), utc(recoveredAt));
+                    """, String.class, point.getId(), lastGoodAt, recoveredAt);
             assertThat(qualities).containsExactly("GOOD", "BAD", "GOOD");
         });
     }
@@ -242,7 +243,7 @@ class Week04AcceptanceIT {
         JsonNode result = await().atMost(8, TimeUnit.SECONDS).until(this::latest,
                 (JsonNode reading) -> quality.equals(reading.required("quality").stringValue()));
         log.info("第四周验收，查询时间 {}，展示质量 {}，有效值 {}，采集时间 {}，尝试时间 {}",
-                Instant.now(), quality, result.get("value"), result.get("collectedAt"), result.get("lastAttemptAt"));
+                TIME.format(LocalDateTime.now()), quality, result.get("value"), result.get("collectedAt"), result.get("lastAttemptAt"));
         return result;
     }
 
@@ -254,7 +255,8 @@ class Week04AcceptanceIT {
 
     private JsonNode page(int number) {
         return http.get().uri("/api/points/{id}/history?from={from}&to={to}&page={page}&size={size}",
-                point.getId(), FROM, TO, number, PAGE_SIZE).retrieve().body(JsonNode.class);
+                point.getId(), TIME.format(FROM), TIME.format(TO), number, PAGE_SIZE)
+                .retrieve().body(JsonNode.class);
     }
 
     private void awaitRows(long count) {
@@ -265,17 +267,13 @@ class Week04AcceptanceIT {
         return jdbc.queryForObject("SELECT COUNT(*) FROM iot_point_history WHERE point_id = ?", Long.class, point.getId());
     }
 
-    private static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
-    }
-
     private PointSample voltage(long offsetMs, int volts) {
         String raw = "%02X %02X".formatted(volts * 10 >> 8, volts * 10 & 0xff);
-        return PointSample.good(device.getId(), point.getId(), BigDecimal.valueOf(volts), raw, FROM.plusMillis(offsetMs));
+        return PointSample.good(device.getId(), point.getId(), BigDecimal.valueOf(volts), raw, FROM.plus(offsetMs, ChronoUnit.MILLIS));
     }
 
     private PointSample timeout(long offsetMs) {
-        return PointSample.bad(device.getId(), point.getId(), null, FROM.plusMillis(offsetMs),
+        return PointSample.bad(device.getId(), point.getId(), null, FROM.plus(offsetMs, ChronoUnit.MILLIS),
                 PointSample.FailureType.TIMEOUT, "响应超时");
     }
 

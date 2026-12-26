@@ -1,7 +1,8 @@
 package com.maxqiu.iotlab.server;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
@@ -44,10 +45,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @RequiredArgsConstructor
 @Transactional
 class TelemetryApiIT {
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
     private static final String LATEST = "/api/devices/{id}/latest";
     private static final String HISTORY = "/api/points/{id}/history";
-    private static final String FROM = "2026-12-22T23:59:59.123Z";
-    private static final String TO = "2026-12-23T00:00:01Z";
+    private static final String FROM = "2026-12-22 23:59:59.123";
+    private static final String TO = "2026-12-23 00:00:01.000";
 
     private final WebApplicationContext context;
     private final IotDeviceService devices;
@@ -79,8 +81,8 @@ class TelemetryApiIT {
     void latestDistinguishesMissingStaleFailedAndRecoveredValues() throws Exception {
         IotPoint flag = points.createPoint(deviceId, new PointRequest("FLAG", "开关", taskId, 1, 0, "BOOL",
                 null, null, null, null, (byte) 1, (byte) 0));
-        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(1).plusMillis(123);
-        Instant previous = now.minusSeconds(60);
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(1).plus(123, ChronoUnit.MILLIS);
+        LocalDateTime previous = now.minusSeconds(60);
         try {
             mvc.perform(get(LATEST, deviceId)).andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(2))
@@ -98,9 +100,9 @@ class TelemetryApiIT {
                     .andExpect(jsonPath("$[0].pointCode").value("VOLTAGE"))
                     .andExpect(jsonPath("$[0].unit").value("V"))
                     .andExpect(jsonPath("$[0].value").value(220.5))
-                    .andExpect(jsonPath("$[0].collectedAt").value(previous.toString()))
+                    .andExpect(jsonPath("$[0].collectedAt").value(TIME.format(previous)))
                     .andExpect(jsonPath("$[0].quality").value("STALE"))
-                    .andExpect(jsonPath("$[0].lastAttemptAt").value(now.toString()))
+                    .andExpect(jsonPath("$[0].lastAttemptAt").value(TIME.format(now)))
                     .andExpect(jsonPath("$[0].lastQuality").value("BAD"))
                     .andExpect(jsonPath("$[0].failureType").value("TIMEOUT"))
                     .andExpect(jsonPath("$[1].quality").value("GOOD"))
@@ -110,7 +112,7 @@ class TelemetryApiIT {
             mvc.perform(get(LATEST, deviceId)).andExpect(status().isOk())
                     .andExpect(jsonPath("$[0].quality").value("BAD"))
                     .andExpect(jsonPath("$[0].failureReason").value("响应超时"));
-            latest.update(List.of(voltage(now.plusMillis(1))));
+            latest.update(List.of(voltage(now.plus(1, ChronoUnit.MILLIS))));
             mvc.perform(get(LATEST, deviceId)).andExpect(status().isOk())
                     .andExpect(jsonPath("$[0].quality").value("GOOD"))
                     .andExpect(jsonPath("$[0].failureType").value(nullValue()));
@@ -120,23 +122,25 @@ class TelemetryApiIT {
     }
 
     @Test
-    void returnsStablePagesWithinUtcRangeIncludingFailures() throws Exception {
-        Instant start = Instant.parse(FROM);
-        Instant midnight = Instant.parse("2026-12-23T00:00:00Z");
+    void returnsStablePagesWithinBeijingRangeIncludingFailures() throws Exception {
+        LocalDateTime start = LocalDateTime.parse(FROM, TIME);
+        LocalDateTime midnight = LocalDateTime.parse("2026-12-23T00:00:00");
         PointSample good = voltage(midnight);
         PointSample failed = timeout(midnight);
-        history.writeBatch(List.of(good, failed, voltage(Instant.parse(TO)), voltage(start.minusMillis(1))));
+        history.writeBatch(List.of(good, failed, voltage(LocalDateTime.parse(TO, TIME)), voltage(start.minus(1, ChronoUnit.MILLIS))));
         history.writeBatch(List.of(voltage(start), good));
         mvc.perform(get(HISTORY, pointId).param("from", FROM).param("to", TO)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.page").value(1)).andExpect(jsonPath("$.size").value(100))
                 .andExpect(jsonPath("$.total").value(3)).andExpect(jsonPath("$.records.length()").value(3))
+                .andExpect(jsonPath("$.durationMs").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.records[0].elapsedMs").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.records[0].sampleId").value(failed.sampleId().toString()))
                 .andExpect(jsonPath("$.records[0].quality").value("BAD"))
                 .andExpect(jsonPath("$.records[0].value").value(nullValue()))
                 .andExpect(jsonPath("$.records[0].failureType").value("TIMEOUT"))
-                .andExpect(jsonPath("$.records[0].collectedAt").value("2026-12-23T00:00:00.000Z"))
+                .andExpect(jsonPath("$.records[0].collectedAt").value("2026-12-23 00:00:00.000"))
                 .andExpect(jsonPath("$.records[2].collectedAt").value(FROM));
-        mvc.perform(get(HISTORY, pointId).param("from", "2026-12-23T07:59:59.123+08:00").param("to", TO)
+        mvc.perform(get(HISTORY, pointId).param("from", FROM).param("to", TO)
                         .param("page", "2").param("size", "1")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(3)).andExpect(jsonPath("$.records.length()").value(1))
                 .andExpect(jsonPath("$.records[0].sampleId").value(good.sampleId().toString()))
@@ -151,14 +155,15 @@ class TelemetryApiIT {
     void keepsBooleanHistoryTyped() throws Exception {
         IotPoint flag = points.createPoint(deviceId, new PointRequest("FLAG", "开关", taskId, 1, 0, "BOOL",
                 null, null, null, null, (byte) 1, (byte) 0));
-        history.writeBatch(List.of(PointSample.good(deviceId, flag.getId(), false, "00", Instant.parse(FROM))));
+        history.writeBatch(List.of(PointSample.good(deviceId, flag.getId(), false, "00", LocalDateTime.parse(FROM, TIME))));
         mvc.perform(get(HISTORY, flag.getId()).param("from", FROM).param("to", TO))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.records[0].value").value(false));
     }
 
     @Test
     void rejectsInvalidRangesAndMissingResources() throws Exception {
-        for (String from : List.of(TO, "2026-12-23T00:00:02Z", "2026-12-22T23:59:59.1234Z")) {
+        for (String from : List.of(TO, "2026-12-23 00:00:02.000", "2026-12-22 23:59:59.1234",
+                "2026-12-22T23:59:59.123Z", "2026-12-23T07:59:59.123+08:00")) {
             mvc.perform(get(HISTORY, pointId).param("from", from).param("to", TO))
                     .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
         }
@@ -168,11 +173,11 @@ class TelemetryApiIT {
                 .andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.records").isEmpty());
     }
 
-    private PointSample voltage(Instant at) {
+    private PointSample voltage(LocalDateTime at) {
         return PointSample.good(deviceId, pointId, new BigDecimal("220.5"), "08 9D", at);
     }
 
-    private PointSample timeout(Instant at) {
+    private PointSample timeout(LocalDateTime at) {
         return PointSample.bad(deviceId, pointId, null, at, PointSample.FailureType.TIMEOUT, "响应超时");
     }
 }

@@ -4,8 +4,6 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -37,7 +35,7 @@ public class DeviceCommandService {
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public IotDeviceCommand submit(long deviceId, String authorization, DeviceCommandRequest request) {
         IotDeviceCommand command = new IotDeviceCommand();
-        command.setRequestedAt(LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS));
+        command.setRequestedAt(LocalDateTime.now());
         command.setRequestId(request.requestId());
         command.setDeviceId(deviceId);
         command.setPointId(request.pointId());

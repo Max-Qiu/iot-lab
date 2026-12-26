@@ -2,7 +2,6 @@ package com.maxqiu.iotlab.server.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -59,7 +58,7 @@ public class IotPointHistory {
     @TableField("quality")
     private Quality quality;
 
-    /** 采集时间，UTC，精确到毫秒。 */
+    /** 采集时间，北京时间，精确到毫秒。 */
     @TableField("collected_at")
     private LocalDateTime collectedAt;
 
@@ -91,7 +90,7 @@ public class IotPointHistory {
         }
         row.setRawValue(sample.raw());
         row.setQuality(sample.quality());
-        row.setCollectedAt(LocalDateTime.ofInstant(sample.collectedAt(), ZoneOffset.UTC));
+        row.setCollectedAt(sample.collectedAt());
         row.setFailureType(sample.failureType());
         row.setFailureReason(sample.failureReason());
         return row;
@@ -109,6 +108,6 @@ public class IotPointHistory {
         BigDecimal number = engineeringNumber();
         Object value = number == null ? booleanValue : number;
         return new PointSample(UUID.fromString(sampleId), deviceId, pointId, value, rawValue, quality,
-                collectedAt.toInstant(ZoneOffset.UTC), failureType, failureReason);
+                collectedAt, failureType, failureReason);
     }
 }

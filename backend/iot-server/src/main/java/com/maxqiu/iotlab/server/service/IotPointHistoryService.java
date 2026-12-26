@@ -1,8 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -34,7 +32,7 @@ public class IotPointHistoryService extends ServiceImpl<IotPointHistoryMapper, I
     }
 
     @Override
-    public List<PointSample> findByPoint(long pointId, Instant from, Instant to, long offset, int limit) {
+    public List<PointSample> findByPoint(long pointId, LocalDateTime from, LocalDateTime to, long offset, int limit) {
         if (offset < 0 || limit <= 0) {
             throw new IllegalArgumentException("查询条数必须为正数，偏移量不能为负数");
         }
@@ -46,13 +44,13 @@ public class IotPointHistoryService extends ServiceImpl<IotPointHistoryMapper, I
     }
 
     @Override
-    public long countByPoint(long pointId, Instant from, Instant to) {
+    public long countByPoint(long pointId, LocalDateTime from, LocalDateTime to) {
         LambdaQueryWrapper<IotPointHistory> query = pointRange(pointId, from, to);
         return count(query);
     }
 
     @Override
-    public List<PointMinuteStats> summarizeByMinute(long pointId, Instant from, Instant to) {
+    public List<PointMinuteStats> summarizeByMinute(long pointId, LocalDateTime from, LocalDateTime to) {
         LambdaQueryWrapper<IotPointHistory> query = pointRange(pointId, from, to);
         query.eq(IotPointHistory::getQuality, PointSample.Quality.GOOD);
         query.and((LambdaQueryWrapper<IotPointHistory> numeric) -> {
@@ -64,12 +62,12 @@ public class IotPointHistoryService extends ServiceImpl<IotPointHistoryMapper, I
         MinuteAccumulator accumulator = new MinuteAccumulator();
         baseMapper.scanNumbers(query, (ResultContext<? extends IotPointHistory> context) -> {
             IotPointHistory row = context.getResultObject();
-            accumulator.add(row.getCollectedAt().toInstant(ZoneOffset.UTC), row.engineeringNumber());
+            accumulator.add(row.getCollectedAt(), row.engineeringNumber());
         });
         return accumulator.finish();
     }
 
-    private LambdaQueryWrapper<IotPointHistory> pointRange(long pointId, Instant from, Instant to) {
+    private LambdaQueryWrapper<IotPointHistory> pointRange(long pointId, LocalDateTime from, LocalDateTime to) {
         if (pointId <= 0) {
             throw new IllegalArgumentException("点位 ID 必须为正数");
         }
@@ -79,13 +77,13 @@ public class IotPointHistoryService extends ServiceImpl<IotPointHistoryMapper, I
         if (from.getNano() % 1_000_000 != 0 || to.getNano() % 1_000_000 != 0) {
             throw new IllegalArgumentException("历史查询时间精度不能超过毫秒");
         }
-        if (from.atOffset(ZoneOffset.UTC).getYear() < 1000 || to.atOffset(ZoneOffset.UTC).getYear() > 9999) {
-            throw new IllegalArgumentException("历史查询的 UTC 年份必须在 1000 至 9999 之间");
+        if (from.getYear() < 1000 || to.getYear() > 9999) {
+            throw new IllegalArgumentException("历史查询的北京时间年份必须在 1000 至 9999 之间");
         }
         LambdaQueryWrapper<IotPointHistory> query = new LambdaQueryWrapper<>();
         query.eq(IotPointHistory::getPointId, pointId);
-        query.ge(IotPointHistory::getCollectedAt, LocalDateTime.ofInstant(from, ZoneOffset.UTC));
-        query.lt(IotPointHistory::getCollectedAt, LocalDateTime.ofInstant(to, ZoneOffset.UTC));
+        query.ge(IotPointHistory::getCollectedAt, from);
+        query.lt(IotPointHistory::getCollectedAt, to);
         return query;
     }
 }

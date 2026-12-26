@@ -2,7 +2,7 @@ package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,14 +12,14 @@ import com.maxqiu.iotlab.server.telemetry.PointMinuteStats;
 /** 每次查询独立创建，按采集时间升序接收读数，只保留当前分钟的累加状态和已完成的统计结果。 */
 final class MinuteAccumulator {
     private final List<PointMinuteStats> results = new ArrayList<>();
-    private Instant minuteStart;
+    private LocalDateTime minuteStart;
     private BigDecimal min;
     private BigDecimal max;
     private BigDecimal sum;
     private long count;
 
-    void add(Instant collectedAt, BigDecimal value) {
-        Instant minute = collectedAt.truncatedTo(ChronoUnit.MINUTES);
+    void add(LocalDateTime collectedAt, BigDecimal value) {
+        LocalDateTime minute = collectedAt.truncatedTo(ChronoUnit.MINUTES);
         if (!minute.equals(minuteStart)) {
             flush();
             minuteStart = minute;

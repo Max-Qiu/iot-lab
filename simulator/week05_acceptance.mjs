@@ -8,8 +8,12 @@ const ids = [55001, 55002, 55003, 55004, 55005]
 const offline = new URL('../backend/iot-server/target/meter3.offline', import.meta.url)
 const sessions = []
 const history = new Map(ids.map((id) => [id, []]))
-const start = new Date().toISOString()
-const log = (...args) => console.log(new Date().toISOString(), ...args)
+const beijingNow = () => new Date().toLocaleString('sv-SE', {
+  timeZone: 'Asia/Shanghai', fractionalSecondDigits: 3, year: 'numeric', month: '2-digit',
+  day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+}).replace(',', '.')
+const start = beijingNow()
+const log = (...args) => console.log(beijingNow(), ...args)
 let overview = []
 let failure
 
@@ -147,7 +151,7 @@ try {
     45000
   )
   reportThird()
-  const end = new Date().toISOString()
+  const end = beijingNow()
   // 等待异步批次提交后，在固定的同一窗口核对历史和推送。
   for (const point of third().latest) {
     const url = new URL('/api/points/' + point.pointId + '/history', base)

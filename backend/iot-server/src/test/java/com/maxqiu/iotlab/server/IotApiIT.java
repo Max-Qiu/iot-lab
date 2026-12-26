@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * 通过 Spring MVC、MyBatis-Plus 和 MySQL 验证增删改查。使用独立测试数据，每个用例结束后回滚。
- * MySQL 的自增序号仍可能前移。执行前请确认是开发库，运行模拟器并导入 sql/week02.sql。
+ * MySQL 的自增序号仍可能前移。执行前请确认是开发库，运行模拟器并导入 sql/data.sql。
  */
 @SpringBootTest(properties = "iot.collection.enabled=false")
 // 示例设备会保留长连接，避免其他测试上下文关闭共享驱动后继续复用旧客户端。
@@ -54,6 +54,8 @@ class IotApiIT {
 
     @BeforeEach
     void configureMvc() {
+        // 固定读数来自单表模拟器，开发库可能配置了动态变化的多表模拟器。测试结束后回滚。
+        jdbc.update("UPDATE iot_device SET port = 1502 WHERE id = 1");
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
 
@@ -113,7 +115,7 @@ class IotApiIT {
         String body = deviceBody();
         IotDeviceVO device = create(DEVICES, body, IotDeviceVO.class);
         // 模拟采集流程已经记录有效响应，修改设备名称时必须保留通信状态和毫秒精度。
-        String lastSeenAt = "2026-01-02T03:04:05.123";
+        String lastSeenAt = "2026-01-02 03:04:05.123";
         jdbc.update("UPDATE iot_device SET status = 'ONLINE', last_seen_at = ? WHERE id = ?",
                 lastSeenAt, device.id());
         String path = DEVICES + "/" + device.id();

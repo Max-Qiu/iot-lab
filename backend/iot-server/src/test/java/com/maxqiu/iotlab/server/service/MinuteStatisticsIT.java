@@ -2,9 +2,8 @@ package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -30,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @RequiredArgsConstructor
 @Transactional
 class MinuteStatisticsIT {
-    private static final Instant START = Instant.parse("2026-12-22T08:00:00Z");
+    private static final LocalDateTime START = LocalDateTime.parse("2026-12-22T08:00:00");
     private final long pointId = ThreadLocalRandom.current().nextLong(1_000_000_000L, Long.MAX_VALUE);
     private final PointHistoryStore history;
     private final JdbcTemplate jdbc;
@@ -42,7 +41,7 @@ class MinuteStatisticsIT {
         history.writeBatch(List.of(first, number(START.plusSeconds(10), "222"), bad,
                 number(START.plusSeconds(40), "224"), number(START.plusSeconds(50), "226"),
                 number(START.plusSeconds(60), "230")));
-        Instant end = START.plusSeconds(120);
+        LocalDateTime end = START.plusSeconds(120);
         List<PointMinuteStats> before = history.summarizeByMinute(pointId, START, end);
         assertStats(before.getFirst(), START, "220", "226", "223", 4);
 
@@ -55,14 +54,14 @@ class MinuteStatisticsIT {
 
         // 本组读数均能精确存入 DECIMAL，直接用 MySQL 的聚合函数复算。
         List<PointMinuteStats> sql = jdbc.query("""
-                SELECT DATE_FORMAT(collected_at, '%Y-%m-%dT%H:%i:00Z') AS minute_start,
+                SELECT DATE_FORMAT(collected_at, '%Y-%m-%dT%H:%i:00') AS minute_start,
                        MIN(numeric_value), MAX(numeric_value), AVG(numeric_value), COUNT(numeric_value)
                 FROM iot_point_history
                 WHERE point_id = ? AND collected_at >= ? AND collected_at < ? AND quality = 'GOOD'
                 GROUP BY minute_start ORDER BY minute_start
-                """, (ResultSet rows, int rowNumber) -> new PointMinuteStats(Instant.parse(rows.getString(1)),
+                """, (ResultSet rows, int rowNumber) -> new PointMinuteStats(LocalDateTime.parse(rows.getString(1)),
                 rows.getBigDecimal(2), rows.getBigDecimal(3), rows.getBigDecimal(4), rows.getLong(5)),
-                pointId, LocalDateTime.ofInstant(START, ZoneOffset.UTC), LocalDateTime.ofInstant(end, ZoneOffset.UTC));
+                pointId, START, end);
         assertThat(sql).usingRecursiveComparison().withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
                 .isEqualTo(result);
         List<PointSample> raw = history.findByPoint(pointId, START, end, 0, 20);
@@ -71,15 +70,15 @@ class MinuteStatisticsIT {
 
     @Test
     void respectsPartialMinutesAcrossMidnightAndSkipsEmptyBuckets() {
-        Instant midnight = Instant.parse("2026-12-23T00:00:00Z");
-        Instant from = midnight.minusMillis(1);
-        Instant to = midnight.plusSeconds(120).plusMillis(1);
-        history.writeBatch(List.of(number(from.minusMillis(1), "-999"), number(from, "-2"),
+        LocalDateTime midnight = LocalDateTime.parse("2026-12-23T00:00:00");
+        LocalDateTime from = midnight.minus(1, ChronoUnit.MILLIS);
+        LocalDateTime to = midnight.plusSeconds(120).plus(1, ChronoUnit.MILLIS);
+        history.writeBatch(List.of(number(from.minus(1, ChronoUnit.MILLIS), "-999"), number(from, "-2"),
                 number(midnight, "0"), number(midnight, "4"),
                 PointSample.bad(1, pointId, null, midnight.plusSeconds(60), FailureType.TIMEOUT, "响应超时"),
                 PointSample.good(1, pointId, false, "00", midnight.plusSeconds(61)),
                 PointSample.good(1, pointId + 1, BigDecimal.TEN, null, midnight.plusSeconds(62)),
-                number(to.minusMillis(1), "7.5"), number(to, "999")));
+                number(to.minus(1, ChronoUnit.MILLIS), "7.5"), number(to, "999")));
         List<PointMinuteStats> result = history.summarizeByMinute(pointId, from, to);
         assertThat(result).hasSize(3);
         assertStats(result.get(0), midnight.minusSeconds(60), "-2", "-2", "-2", 1);
@@ -98,11 +97,11 @@ class MinuteStatisticsIT {
                 "0.50000000000000000000000000000000000000000000035", 4);
     }
 
-    private PointSample number(Instant at, String value) {
+    private PointSample number(LocalDateTime at, String value) {
         return PointSample.good(1, pointId, new BigDecimal(value), null, at);
     }
 
-    private static void assertStats(PointMinuteStats stats, Instant minute, String min, String max, String average,
+    private static void assertStats(PointMinuteStats stats, LocalDateTime minute, String min, String max, String average,
                                     long count) {
         assertThat(stats.minuteStart()).isEqualTo(minute);
         assertThat(stats.minValue()).isEqualByComparingTo(min);

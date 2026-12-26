@@ -1,7 +1,6 @@
 package com.maxqiu.iotlab.server;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -47,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AlarmApiIT {
     private static final String ACK = "/api/alarms/{id}/acknowledge";
     private static final String ACTOR = "{\"acknowledgedBy\":\"  小陈  \"}";
-    private static final Instant START = Instant.parse("2025-12-31T23:59:59.123Z");
+    private static final LocalDateTime START = LocalDateTime.parse("2025-12-31T23:59:59.123");
 
     private final WebApplicationContext context;
     private final IotAlarmRuleService rules;
@@ -101,9 +100,9 @@ class AlarmApiIT {
                 .andExpect(jsonPath("$.records[0].id").value(eventId))
                 .andExpect(jsonPath("$.records[0].ruleName").value(nullValue()))
                 .andExpect(jsonPath("$.records[0].pointName").value(nullValue()))
-                .andExpect(jsonPath("$.records[0].triggeredAt").value("2025-12-31T23:59:59.123Z"))
+                .andExpect(jsonPath("$.records[0].triggeredAt").value("2025-12-31 23:59:59.123"))
                 .andExpect(jsonPath("$.records[0].triggerValue").value(81.5))
-                .andExpect(jsonPath("$.records[0].recoveredAt").value("2026-01-01T00:00:00.123Z"))
+                .andExpect(jsonPath("$.records[0].recoveredAt").value("2026-01-01 00:00:00.123"))
                 .andExpect(jsonPath("$.records[0].recoveredValue").value(75));
         mvc.perform(get("/api/alarms?pointId={id}&status=RECOVERED&acknowledged=false&page=2", pointId))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))

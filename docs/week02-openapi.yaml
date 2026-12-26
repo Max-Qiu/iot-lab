@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: IoT-Lab 设备、点位与采集任务
   version: 1.2.0
-  description: 本机模拟电表联调。示例设备 1、任务 10、点位 101 和 102 来自 sql/week02.sql。修改或删除前请替换为实际新建的 ID。
+  description: 本机模拟电表联调。示例设备 1、任务 10、点位 101 和 102 来自 sql/data.sql。修改或删除前请替换为实际新建的 ID。
 servers:
 - url: http://127.0.0.1:8080
 tags:
@@ -747,13 +747,13 @@ components:
           lastSeenAt:
             type: string
             nullable: true
-            description: 最近收到有效响应的时间，含合法异常帧，UTC 毫秒，无时区后缀，尚未收到时为空。
-            example: '2026-01-02T03:04:05.223'
+            description: 最近收到有效响应的时间，含合法异常帧，北京时间（毫秒），无时区后缀，尚未收到时为空。
+            example: '2026-01-02 03:04:05.223'
           lastSuccessAt:
             type: string
             nullable: true
-            description: 最近成功采集到有效点位值的时间，UTC 毫秒，无时区后缀，尚未成功时为空。
-            example: '2026-01-02T03:04:05.123'
+            description: 最近成功采集到有效点位值的时间，北京时间（毫秒），无时区后缀，尚未成功时为空。
+            example: '2026-01-02 03:04:05.123'
           consecutiveFailureCount:
             type: integer
             format: int64

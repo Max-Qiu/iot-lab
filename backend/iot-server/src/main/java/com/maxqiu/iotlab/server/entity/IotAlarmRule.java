@@ -48,7 +48,7 @@ public class IotAlarmRule {
     @TableField("enabled")
     private Byte enabled;
 
-    /** 最近判定的有效样本采集时间，UTC，精确到毫秒，尚未判定时为空。 */
+    /** 最近判定的有效样本采集时间，北京时间，精确到毫秒，尚未判定时为空。 */
     @TableField("last_evaluated_at")
     private LocalDateTime lastEvaluatedAt;
 

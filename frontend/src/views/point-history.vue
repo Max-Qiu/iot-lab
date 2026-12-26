@@ -29,11 +29,11 @@
           </el-select>
         </div>
         <div class="field">
-          <span>时间范围 (UTC)</span>
+          <span>时间范围</span>
           <div class="dates">
-            <input v-model="range[0]" aria-label="开始时间 UTC" type="datetime-local" step="1" @input="editRange" />
+            <input v-model="range[0]" aria-label="开始时间" type="datetime-local" step="1" @input="editRange" />
             <span>至</span>
-            <input v-model="range[1]" aria-label="结束时间 UTC" type="datetime-local" step="1" @input="editRange" />
+            <input v-model="range[1]" aria-label="结束时间" type="datetime-local" step="1" @input="editRange" />
           </div>
         </div>
         <el-button type="primary" :disabled="!point" :loading="loading" :icon="Search" @click="query()">查询</el-button>
@@ -63,20 +63,13 @@
           <div class="legend">
             <span class="good">有效 {{ result.records.length - series.failures.length }}</span>
             <span class="bad">采集失败 {{ series.failures.length }}</span>
-            <span v-if="intervalMs" class="gap">疑似缺口 {{ series.gaps.length }} 段</span>
             <span>
-              UTC · {{ formatUtc(result.records[0].collectedAt) }} 至
-              {{ formatUtc(result.records[result.records.length - 1].collectedAt) }}
+              {{ result.records[0].collectedAt }} 至
+              {{ result.records[result.records.length - 1].collectedAt }}
             </span>
           </div>
-          <history-chart :key="chartKey" :point="point" :series="series" :periodic="!!intervalMs" />
-          <p v-if="intervalMs" class="hint">
-            按当前任务周期 {{ intervalMs }} ms 估算，超过 {{ intervalMs * 1.5 }} ms
-            的空档以浅黄色标出。拖动下方滑块可缩放。
-          </p>
-          <p v-else class="hint">
-            {{ point.collectTaskId == null ? '仅手动试读' : '未获取到采集周期' }}，只显示样本，不推断缺口。
-          </p>
+          <history-chart :key="chartKey" :point="point" :series="series" />
+          <p class="hint">拖动下方滑块可缩放。采集失败时显示红色菱形，可在下方查看失败原因。</p>
           <div v-if="result.total > segmentSize" class="pager">
             <span>共 {{ result.total }} 条，每段最多 {{ segmentSize }} 条，首段为最新数据</span>
             <el-pagination
@@ -92,7 +85,7 @@
             <summary>查看失败记录（{{ series.failures.length }}）</summary>
             <div class="failures">
               <p v-for="row in series.failures" :key="row.sampleId">
-                <time>{{ formatUtc(row.collectedAt) }} UTC</time>
+                <time>{{ row.collectedAt }}</time>
                 {{ row.failureType }} {{ row.failureReason }}
               </p>
             </div>
@@ -109,10 +102,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Refresh, Search } from '@element-plus/icons-vue'
 import { getDevice, type IotDeviceVO } from '@/api/device'
 import { getDevicePoints, type IotPointVO } from '@/api/point'
-import { getCollectTasks, type IotCollectTaskVO } from '@/api/collect-task'
 import { errorMessage } from '@/utils/request'
-import { formatUtc } from '@/utils/time'
-import { buildSeries, loadSegment, recentRange, segmentSize, utcRange, type HistorySegment } from '@/utils/history'
+import { buildSeries, loadSegment, recentRange, segmentSize, historyRange, type HistorySegment } from '@/utils/history'
 import { isAxiosError } from 'axios'
 
 const HistoryChart = defineAsyncComponent(() => import('@/components/history-chart.vue'))
@@ -121,12 +112,8 @@ const router = useRouter()
 const id = Number(route.params.id)
 const device = shallowRef<IotDeviceVO>()
 const points = shallowRef<IotPointVO[]>([])
-const tasks = shallowRef<IotCollectTaskVO[]>([])
 const point = computed(() =>
   route.query.point == null ? points.value[0] : points.value.find((p) => String(p.id) === route.query.point)
-)
-const intervalMs = computed(
-  () => tasks.value.find((t) => t.deviceId === id && t.id === point.value?.collectTaskId)?.intervalMs
 )
 const presets = [
   { minutes: 15, label: '15 分钟' },
@@ -141,7 +128,7 @@ const loading = ref(false)
 const failure = ref('')
 const result = shallowRef<HistorySegment>()
 const chartKey = ref(0)
-const series = computed(() => result.value && buildSeries(result.value, intervalMs.value))
+const series = computed(() => result.value && buildSeries(result.value))
 let active: AbortController | undefined
 let disposed = false
 
@@ -152,14 +139,9 @@ async function loadConfig() {
     return
   }
   try {
-    const [info, config, periods] = await Promise.all([
-      getDevice(id),
-      getDevicePoints(id),
-      getCollectTasks().catch(() => []),
-    ])
+    const [info, config] = await Promise.all([getDevice(id), getDevicePoints(id)])
     if (info.id !== id || !Array.isArray(config)) throw new Error()
     device.value = info
-    tasks.value = Array.isArray(periods) ? periods : []
     points.value = config
   } catch (cause) {
     configError.value = '无法加载点位配置，' + errorMessage(cause)
@@ -196,7 +178,7 @@ async function query(segment = 1, previous?: HistorySegment) {
   loading.value = true
   try {
     if (!previous && preset.value) range.value = recentRange(preset.value)
-    const bounds = previous?.range ?? utcRange(...range.value)
+    const bounds = previous?.range ?? historyRange(...range.value)
     const data = await loadSegment(point.value.id, bounds, segment, request.signal, previous?.total)
     if (!request.signal.aborted) {
       chartKey.value++
@@ -316,8 +298,7 @@ input {
   margin-left: auto;
 }
 .good::before,
-.bad::before,
-.gap::before {
+.bad::before {
   content: '';
   display: inline-block;
   margin-right: 7px;
@@ -330,10 +311,6 @@ input {
   background: #d73a40;
   border-radius: 1px;
   transform: rotate(45deg);
-}
-.gap::before {
-  background: #ffd47d;
-  border-radius: 1px;
 }
 .pager,
 details {

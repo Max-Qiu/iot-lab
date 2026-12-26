@@ -5,7 +5,7 @@ import csv
 import math
 import re
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from statistics import mean
@@ -14,8 +14,16 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "backend" / "iot-server" / "target"
 
 
-def utc(ms):
-    return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+def sample_epoch_ms(value):
+    # 新样本使用无后缀的北京时间，兼容旧日志中带 Z 或偏移量的采集时间。
+    moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone(timedelta(hours=8)))
+    return round(moment.timestamp() * 1000)
+
+
+def beijing(ms):
+    return datetime.fromtimestamp(ms / 1000, timezone(timedelta(hours=8))).isoformat(timespec="milliseconds")
 
 
 def percentile(values):
@@ -73,13 +81,13 @@ def timeline(run, start, end):
 
 def export_trace(out, rows, events):
     write_csv(out / "trace.csv",
-              ["device_id", "task_id", "interval_ms", "planned_utc", "retry_no", "triggered_utc",
-               "queue_depth", "started_utc", "start_delay_ms", "elapsed_ms", "result"],
-              ([r["device"], r["task"], r["interval"], utc(r["plan"]), r["retry"], utc(r["arrived"]),
-                r["depth"], utc(r["actual"]) if r["actual"] else "",
+              ["device_id", "task_id", "interval_ms", "planned_beijing", "retry_no", "triggered_beijing",
+               "queue_depth", "started_beijing", "start_delay_ms", "elapsed_ms", "result"],
+              ([r["device"], r["task"], r["interval"], beijing(r["plan"]), r["retry"], beijing(r["arrived"]),
+                r["depth"], beijing(r["actual"]) if r["actual"] else "",
                 r["actual"] - r["plan"] if r["actual"] else "", r["duration"], r["result"]] for r in rows))
-    write_csv(out / "events.csv", ["event", "time_utc", "offset_ms"],
-              ([name, utc(ms), ms - events["START"]] for name, ms in events.items()))
+    write_csv(out / "events.csv", ["event", "time_beijing", "offset_ms"],
+              ([name, beijing(ms), ms - events["START"]] for name, ms in events.items()))
 
 
 def task_stats(rows):
@@ -116,7 +124,7 @@ def samples(run, start, end):
                     expected = {"08 9D": Decimal("220.5"), "02 0B": Decimal("5.23")}
                     if Decimal(value) != expected[raw] or failure != "null":
                         raise ValueError(f"无效读数 {line}")
-                    good[int(device)].append(round(datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() * 1000))
+                    good[int(device)].append(sample_epoch_ms(at))
                 elif quality != "BAD" or value != "null" or failure == "null":
                     raise ValueError(f"无效质量 {line}")
     print("样本校验", len(ids), dict(values))

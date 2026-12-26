@@ -11,9 +11,9 @@ export interface IotDeviceVO {
   unitId: number
   enabled: Enabled
   status: 'UNKNOWN' | 'ONLINE' | 'OFFLINE'
-  /** 最近有效响应时间。后端按 UTC 输出，不带时区后缀。 */
+  /** 最近有效响应时间。保留接口原文。 */
   lastSeenAt: string | null
-  /** 最近成功采集时间，与 lastSeenAt 同为不带时区后缀的 UTC 毫秒时间。 */
+  /** 最近成功采集时间，精确到毫秒。 */
   lastSuccessAt: string | null
   consecutiveFailureCount: number
   lastError: string | null

@@ -1,7 +1,8 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,7 +36,7 @@ import static org.mockito.Mockito.when;
 /** 关闭第一个 Spring 上下文后重新启动。只替换读表、历史和 Redis，保留真实调度、交付和 MySQL 事务。 */
 class AlarmRestartIT {
     private final long pointId = ThreadLocalRandom.current().nextLong(1_000_000_000L, Long.MAX_VALUE);
-    private final Instant start = Instant.parse("2026-12-24T00:00:00.123Z");
+    private final LocalDateTime start = LocalDateTime.parse("2026-12-24T00:00:00.123");
 
     @Test
     void resumesOneActiveEventAndSerializesConcurrentRecovery() throws Exception {
@@ -113,7 +114,7 @@ class AlarmRestartIT {
     }
 
     private PointSample sample(int offsetMs, String value) {
-        return PointSample.good(6, pointId, new BigDecimal(value), null, start.plusMillis(offsetMs));
+        return PointSample.good(6, pointId, new BigDecimal(value), null, start.plus(offsetMs, ChronoUnit.MILLIS));
     }
 
     @TestConfiguration(proxyBeanMethods = false)

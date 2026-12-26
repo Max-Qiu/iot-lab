@@ -1,6 +1,6 @@
 package com.maxqiu.iotlab.server.telemetry;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
@@ -39,7 +39,7 @@ class HistoryBatchWriterTest {
     private final PointSample fourth = sample(4);
 
     private static PointSample sample(long pointId) {
-        return PointSample.good(1, pointId, true, "01", Instant.EPOCH);
+        return PointSample.good(1, pointId, true, "01", LocalDateTime.of(1970, 1, 1, 0, 0));
     }
 
     @BeforeEach

@@ -1,7 +1,7 @@
 package com.maxqiu.iotlab.server.telemetry;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -52,8 +52,9 @@ class LatestPointValueTest {
         RedisLatestValueStore latest = mock(RedisLatestValueStore.class);
         AlarmEvaluationService alarms = mock(AlarmEvaluationService.class);
         TelemetryService service = new TelemetryService(writer, latest, alarms);
-        List<PointSample> first = List.of(PointSample.good(1, 101, BigDecimal.ONE, "00 01", Instant.EPOCH));
-        List<PointSample> second = List.of(PointSample.good(1, 101, BigDecimal.ZERO, "00 00", Instant.EPOCH.plusSeconds(1)));
+        LocalDateTime collectedAt = LocalDateTime.of(2026, 1, 1, 0, 0);
+        List<PointSample> first = List.of(PointSample.good(1, 101, BigDecimal.ONE, "00 01", collectedAt));
+        List<PointSample> second = List.of(PointSample.good(1, 101, BigDecimal.ZERO, "00 00", collectedAt.plusSeconds(1)));
         doThrow(new IllegalStateException("模拟 Redis 更新失败")).when(latest).update(first);
         doThrow(new IllegalStateException("模拟告警判定失败")).when(alarms).evaluate(first);
         service.accept(first);

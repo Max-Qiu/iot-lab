@@ -7,8 +7,8 @@ import java.math.BigDecimal;
  *
  * @param numericValue 最后有效数值，布尔点或从未成功时为空
  * @param booleanValue 最后有效布尔值，数值点或从未成功时为空
- * @param lastGoodAtMs 最后有效采集时间，UTC 时间戳毫秒，从未成功时为空
- * @param lastAttemptAtMs 最近一次采集尝试的 UTC 时间戳毫秒
+ * @param lastGoodAtMs 最后有效采集时间，Unix 时间戳毫秒，从未成功时为空
+ * @param lastAttemptAtMs 最近一次采集尝试的 Unix 时间戳毫秒
  * @param lastQuality 最近一次尝试的质量，GOOD 或 BAD
  * @param failureType 最近一次尝试的失败类别，成功时为空
  * @param failureReason 最近一次尝试的失败原因，成功时为空

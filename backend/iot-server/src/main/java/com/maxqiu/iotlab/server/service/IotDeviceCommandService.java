@@ -1,8 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,7 +30,7 @@ public class IotDeviceCommandService extends ServiceImpl<IotDeviceCommandMapper,
     /** 只允许从待处理状态结束一次，避免旧结果覆盖已记录的回执。 */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void complete(IotDeviceCommand command, Status status, String response) {
-        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+        LocalDateTime now = LocalDateTime.now();
         LocalDateTime completedAt = now.isBefore(command.getRequestedAt()) ? command.getRequestedAt() : now;
         LambdaUpdateWrapper<IotDeviceCommand> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(IotDeviceCommand::getId, command.getId());

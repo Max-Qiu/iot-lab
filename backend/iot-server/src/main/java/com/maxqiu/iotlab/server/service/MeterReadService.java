@@ -1,6 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.HexFormat;
 import java.util.List;
 
@@ -46,7 +46,7 @@ public class MeterReadService {
         return sessions.execute(point.getDeviceId(), DEFAULT_TIMEOUT_MS, Mode.POINT,
                 (ProtocolClient client, DeviceReadState state) -> {
                     byte[] bytes = client.read(spec);
-                    Instant receivedAt = Instant.now();
+                    LocalDateTime receivedAt = LocalDateTime.now();
                     if (bytes.length != Math.ceilDiv(spec.type().getBitCount(), Byte.SIZE)) {
                         ProtocolException failure = new ProtocolException(ProtocolException.Kind.INVALID_RESPONSE,
                                 "点位 " + point.getPointCode() + " 响应数据长度错误", null);
@@ -106,7 +106,7 @@ public class MeterReadService {
         ReadingVO[] readings = new ReadingVO[selected.size()];
         for (ReadBlock block : blocks) {
             byte[] data = client.read(block);
-            Instant receivedAt = Instant.now();
+            LocalDateTime receivedAt = LocalDateTime.now();
             for (Point point : block.points()) {
                 int index = point.index();
                 byte[] bytes = block.extract(point, data);

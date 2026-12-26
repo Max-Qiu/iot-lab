@@ -1,6 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -83,8 +83,8 @@ public class TelemetryQueryService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public HistoryPage historyForPoint(long pointId, PointHistoryQueryRequest request) {
         points.requirePoint(pointId);
-        Instant from = request.from().toInstant();
-        Instant to = request.to().toInstant();
+        LocalDateTime from = request.from();
+        LocalDateTime to = request.to();
         long offset = (request.page() - 1L) * request.size();
         long total = history.countByPoint(pointId, from, to);
         List<PointSample> records = offset >= total ? List.of()

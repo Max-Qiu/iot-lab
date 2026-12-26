@@ -1,7 +1,8 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -68,8 +69,8 @@ class CollectionHistoryIT {
             scheduler.reconcile(List.of(task));
             // 等待上限短于凑批超时，必须由两轮采集达到条数阈值后异步提交。
             List<PointSample> samples = await().atMost(8, TimeUnit.SECONDS).until(
-                    () -> history.findByPoint(point.getId(), Instant.EPOCH,
-                            Instant.ofEpochMilli(System.currentTimeMillis() + 1), 0, 2),
+                    () -> history.findByPoint(point.getId(), LocalDateTime.of(1970, 1, 1, 0, 0),
+                            LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS).plus(1, ChronoUnit.MILLIS), 0, 2),
                     (List<PointSample> result) -> result.size() == 2);
             assertThat(samples).extracting(PointSample::sampleId).doesNotHaveDuplicates();
             for (PointSample sample : samples) {

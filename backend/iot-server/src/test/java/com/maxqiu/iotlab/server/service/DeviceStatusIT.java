@@ -1,10 +1,9 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @RequiredArgsConstructor
 class DeviceStatusIT {
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
     private final WebApplicationContext context;
     private final IotDeviceService devices;
     private final IotCollectTaskService tasks;
@@ -66,7 +65,7 @@ class DeviceStatusIT {
             assertThat(devices.requireDevice(id).getStatus()).isEqualTo("UNKNOWN");
             CollectionAttempt good = reader.collect(task.getId());
             assertThat(good.failure()).isNull();
-            LocalDateTime sampled = LocalDateTime.ofInstant(good.samples().getFirst().collectedAt(), ZoneOffset.UTC);
+            LocalDateTime sampled = good.samples().getFirst().collectedAt();
             mvc.perform(get(path))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.status").value("ONLINE"))
@@ -107,11 +106,11 @@ class DeviceStatusIT {
         DeviceRequest original = new DeviceRequest(code, "电表", "METER", "127.0.0.1", 1502, 1, (byte) 1);
         IotDevice device = devices.saveDevice(null, original);
         long id = device.getId();
-        Instant first = Instant.parse("2026-01-02T03:04:05.123Z");
+        LocalDateTime first = LocalDateTime.parse("2026-01-02T11:04:05.123");
         DeviceReadState partial = new DeviceReadState();
         partial.received(first);
         partial.decoded();
-        partial.failed(new ProtocolException(ProtocolException.Kind.TIMEOUT, "超时", null), first.plusMillis(50));
+        partial.failed(new ProtocolException(ProtocolException.Kind.TIMEOUT, "超时", null), first.plus(50, ChronoUnit.MILLIS));
         devices.recordRead(device, partial);
         IotDevice offline = devices.requireDevice(id);
         assertThat(offline.getStatus()).isEqualTo("OFFLINE");
@@ -119,13 +118,13 @@ class DeviceStatusIT {
 
         DeviceReadState exceptionFrame = new DeviceReadState();
         exceptionFrame.failed(new ProtocolException(ProtocolException.Kind.DEVICE_RESPONSE, "非法地址", null),
-                first.plusMillis(100));
+                first.plus(100, ChronoUnit.MILLIS));
         devices.recordRead(device, exceptionFrame);
         IotDevice renamed = devices.saveDevice(id,
                 new DeviceRequest(code, "改名", "METER", "127.0.0.1", 1502, 1, (byte) 1));
         assertThat(renamed.getStatus()).isEqualTo("ONLINE");
-        assertThat(renamed.getLastSeenAt()).isEqualTo("2026-01-02T03:04:05.223");
-        assertThat(renamed.getLastSuccessAt()).isEqualTo("2026-01-02T03:04:05.123");
+        assertThat(renamed.getLastSeenAt()).isEqualTo("2026-01-02T11:04:05.223");
+        assertThat(renamed.getLastSuccessAt()).isEqualTo("2026-01-02T11:04:05.123");
         assertThat(renamed.getLastError()).isNull();
         assertThat(renamed.getConsecutiveFailureCount()).isZero();
 

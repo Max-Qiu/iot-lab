@@ -1,5 +1,7 @@
 # 第 5 周验收｜五台电表实时监控
 
+> 本文保留当时的 UTC 验收记录。当前开发环境使用[北京时间](../README.md#北京时间约定)。
+
 2026-12-23 验收通过。五台本机 Modbus TCP 模拟电表共十个点位，均在浏览器和 WebSocket 验收客户端中接入同一套服务。单独断开 3 号电表后，其余四台在 100 秒对账窗口内各采到 100 组有效读数。管理端能区分电表离线、读数过期和浏览器断线。
 
 本次使用生产构建的管理端、Spring Boot、独立 MySQL 8.4.2 演示库 `iot_lab_week05` 和开发 Redis 的空闲 15 号库。每台电表每秒一次 FC03 批量读取，超时 500 ms，额外重试 0 次。下文时间均为 UTC，截图中的“上次刷新”和 [Tomcat 访问日志](week05/http.log)使用本地时间 UTC+8。
@@ -38,7 +40,7 @@
 
 ## 3. 历史曲线与 MySQL 对账
 
-在点位 550031 查询 `[2026-12-23T14:04:40Z, 2026-12-23T14:06:20Z)`。页面显示 64 条有效、6 条失败、5 段疑似缺口。红色菱形表示失败，浅黄色表示相邻样本间隔大于 1.5 秒。退避期间没有尝试的时刻不补零，故障前后曲线断开。
+在点位 550031 查询 `[2026-12-23T14:04:40Z, 2026-12-23T14:06:20Z)`。本次验收记录了 64 条有效样本和 6 条失败样本。图中的红色菱形表示采集失败。下方截图保留旧版页面的黄色标记，当前版本只标记实际失败记录，不再按采集周期推算漏采。
 
 ![3 号电表电压历史，包含故障空档和恢复后的曲线](week05/history.jpg)
 
@@ -67,7 +69,7 @@ ORDER BY device_id, point_id;
 
 以下步骤从仓库根目录执行。需已按 [README](../README.md) 安装模拟器和管理端依赖，并具备已升级至第 5 周的 MySQL 表结构。演示使用固定编号，选独立的空库和空闲的 Redis 逻辑库，避免与日常采集共用数据。
 
-1. 在 MySQL 新建演示库。可从已升级的 `iot_lab` 只复制表结构，再执行一次 [week05-demo.sql](../sql/week05-demo.sql)。
+1. 在 MySQL 新建演示库。可从已升级的 `iot_lab` 只复制表结构，再执行一次 [week05-demo.sql](../sql/demo/week05-demo.sql)。
 
 ```sql
 CREATE DATABASE iot_lab_week05 CHARACTER SET utf8mb4;
@@ -91,7 +93,7 @@ CREATE TABLE iot_lab_week05.iot_alarm_event LIKE iot_lab.iot_alarm_event;
 
 ```powershell
 mvn.cmd -f backend/pom.xml -q verify
-$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://mysql:3306/iot_lab_week05?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8'
+$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://mysql:3306/iot_lab_week05?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true'
 $env:SPRING_DATA_REDIS_DATABASE = '15'
 java.exe -jar backend/iot-server/target/iot-server-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1 --server.port=38085
 ```
@@ -111,6 +113,6 @@ corepack pnpm preview --port 35176 --strictPort
 node.exe simulator/week05_acceptance.mjs http://127.0.0.1:35176
 ```
 
-6. 在历史页按本次实际 UTC 时间选择区间。保持详情页打开，停止并重新启动终端二的服务，确认断线提醒和自动恢复。完成后停止模拟器、前端和后端。若复用 Redis，清理前先确认演示数据归属，仅处理设备 55001 至 55005 的演示字段。
+6. 在历史页按接口返回的采集时间选择区间。保持详情页打开，停止并重新启动终端二的服务，确认断线提醒和自动恢复。完成后停止模拟器、前端和后端。若复用 Redis，清理前先确认演示数据归属，仅处理设备 55001 至 55005 的演示字段。
 
 本次回归通过 184 个后端测试和 18 个前端测试，前端类型检查、格式检查、ESLint 和生产构建均通过。验收结束后已停止临时进程，仅清理本次写入的 10 个 Redis 字段，15 号库恢复为空。

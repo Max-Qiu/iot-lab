@@ -1,7 +1,7 @@
 package com.maxqiu.iotlab.server.telemetry;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.UUID;
@@ -15,12 +15,12 @@ import java.util.UUID;
  * @param value 换算后的 BigDecimal 或 Boolean，失败时为 null
  * @param raw 点位原始数据的十六进制表示，未取得可信字节时为 null
  * @param quality 本次采集质量，过期状态由最新值查询按时间判断
- * @param collectedAt 收到读取块或确认失败的 UTC 时刻，精确到毫秒
+ * @param collectedAt 收到读取块或确认失败的北京时间，精确到毫秒
  * @param failureType 失败类别，成功时为 null
  * @param failureReason 失败原因，成功时为 null
  */
 public record PointSample(UUID sampleId, long deviceId, long pointId, Object value, String raw,
-                          Quality quality, Instant collectedAt, FailureType failureType, String failureReason) {
+                          Quality quality, LocalDateTime collectedAt, FailureType failureType, String failureReason) {
     public enum Quality {
         GOOD, BAD
     }
@@ -42,11 +42,11 @@ public record PointSample(UUID sampleId, long deviceId, long pointId, Object val
         }
     }
 
-    public static PointSample good(long deviceId, long pointId, Object value, String raw, Instant collectedAt) {
+    public static PointSample good(long deviceId, long pointId, Object value, String raw, LocalDateTime collectedAt) {
         return new PointSample(UUID.randomUUID(), deviceId, pointId, value, raw, Quality.GOOD, collectedAt, null, null);
     }
 
-    public static PointSample bad(long deviceId, long pointId, String raw, Instant collectedAt,
+    public static PointSample bad(long deviceId, long pointId, String raw, LocalDateTime collectedAt,
                                   FailureType type, String reason) {
         return new PointSample(UUID.randomUUID(), deviceId, pointId, null, raw, Quality.BAD, collectedAt, type, reason);
     }

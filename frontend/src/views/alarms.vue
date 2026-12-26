@@ -3,7 +3,7 @@
     <div class="heading">
       <div>
         <h1>告警事件</h1>
-        <p>按触发时间倒序排列 · 时间均为 UTC</p>
+        <p>按触发时间倒序排列</p>
       </div>
       <el-button type="primary" :icon="Refresh" :loading="loading" @click="load(page)">刷新</el-button>
     </div>
@@ -61,19 +61,19 @@
               </td>
               <td data-label="触发">
                 {{ row.triggerValue }} {{ row.unit }}
-                <small>{{ formatUtc(row.triggeredAt) }}</small>
+                <small>{{ row.triggeredAt }}</small>
               </td>
               <td data-label="恢复">
                 <template v-if="row.recoveredAt">
                   {{ row.recoveredValue }} {{ row.unit }}
-                  <small>{{ formatUtc(row.recoveredAt) }}</small>
+                  <small>{{ row.recoveredAt }}</small>
                 </template>
                 <span v-else class="muted">—</span>
               </td>
               <td data-label="人工确认">
                 <template v-if="row.acknowledgedAt">
                   已确认 · {{ row.acknowledgedBy }}
-                  <small>{{ formatUtc(row.acknowledgedAt) }}</small>
+                  <small>{{ row.acknowledgedAt }}</small>
                 </template>
                 <div v-else class="pending">
                   未确认
@@ -115,7 +115,7 @@
     >
       <form v-if="selected" @submit.prevent="submit">
         <strong>{{ ruleName(selected) }} · #{{ selected.id }}</strong>
-        <p>{{ selected.deviceName || '设备 #' + selected.deviceId }} · {{ formatUtc(selected.triggeredAt) }} UTC</p>
+        <p>{{ selected.deviceName || '设备 #' + selected.deviceId }} · {{ selected.triggeredAt }}</p>
         <p>确认只记录已知悉，不改变告警状态。提交后无法修改确认人。</p>
         <label for="actor">确认人</label>
         <el-input id="actor" v-model="actor" maxlength="100" :disabled="saving" placeholder="手工填写值班员姓名" />
@@ -138,7 +138,6 @@ import { Close, Refresh } from '@element-plus/icons-vue'
 import { isAxiosError } from 'axios'
 import { acknowledgeAlarm, getAlarms, type AlarmStatus, type AlarmVO } from '@/api/alarm'
 import { errorMessage } from '@/utils/request'
-import { formatUtc } from '@/utils/time'
 
 const route = useRoute()
 const size = 20

@@ -1,8 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
 import com.maxqiu.iotlab.protocol.ProtocolException;
@@ -18,15 +16,15 @@ final class DeviceReadState {
     private LocalDateTime lastSuccessAt;
     private String lastError;
 
-    void received(Instant receivedAt) {
-        lastSeenAt = LocalDateTime.ofInstant(receivedAt.truncatedTo(ChronoUnit.MILLIS), ZoneOffset.UTC);
+    void received(LocalDateTime receivedAt) {
+        lastSeenAt = receivedAt.truncatedTo(ChronoUnit.MILLIS);
     }
 
     void decoded() {
         lastSuccessAt = lastSeenAt;
     }
 
-    void failed(ProtocolException exception, Instant failedAt) {
+    void failed(ProtocolException exception, LocalDateTime failedAt) {
         if (exception.getKind() == ProtocolException.Kind.DEVICE_RESPONSE) {
             // 合法异常帧也能证明设备有响应，异常码由点位质量或试读接口报告。
             received(failedAt);

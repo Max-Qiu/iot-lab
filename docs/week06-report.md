@@ -1,8 +1,10 @@
 # 第 6 周验收｜告警与受控写入
 
+> 本文保留当时的 UTC 验收记录。当前开发环境使用[北京时间](../README.md#北京时间约定)。
+
 2026-12-24 验收通过。**9 个被拒绝的命令均未进入写入入口，12 个并发升温请求只下发一次 FC06。** 实测温度连续 3 次超过 80 ℃，只产生 1 条告警。人工确认后，实测温度降到 78 ℃ 时告警仍在，达到 75 ℃ 时恢复。触发与恢复的读数、时间均与 MySQL 历史样本相符。
 
-[联调日志](week06/acceptance.log) · [模拟器日志](week06/simulator.log) · [MySQL 查询结果](week06/mysql.tsv) · [对账 SQL](../sql/week06-acceptance.sql) · [自动验收测试](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week06AcceptanceIT.java)
+[联调日志](week06/acceptance.log) · [模拟器日志](week06/simulator.log) · [MySQL 查询结果](week06/mysql.tsv) · [对账 SQL](../sql/acceptance/week06-acceptance.sql) · [自动验收测试](../backend/iot-server/src/test/java/com/maxqiu/iotlab/server/service/Week06AcceptanceIT.java)
 
 ## 1. 怎么证明拒绝发生在写入之前
 
@@ -51,7 +53,7 @@
 
 ## 4. 复现与回归
 
-环境为 JDK 25、Spring Boot 4.1.3、MySQL 8.4.2 独立演示库 `iot_lab_week06`、Redis 空闲的 15 号库及 `127.0.0.1:15601` 上的 PyModbus 温控器。按 [README 6.6](../README.md#66-告警与写入联调验收) 启动独立模拟器并运行 `Week06AcceptanceIT`，本次 1 项通过，未跳过。测试会生成临时令牌，仅在本机测试实例内启用写权限。完成后运行 [对账 SQL](../sql/week06-acceptance.sql)，将查询结果与模拟器日志逐项比较。
+环境为 JDK 25、Spring Boot 4.1.3、MySQL 8.4.2 独立演示库 `iot_lab_week06`、Redis 空闲的 15 号库及 `127.0.0.1:15601` 上的 PyModbus 温控器。按 [README 6.6](../README.md#66-告警与写入联调验收) 启动独立模拟器并运行 `Week06AcceptanceIT`，本次 1 项通过，未跳过。测试会生成临时令牌，仅在本机测试实例内启用写权限。完成后运行 [对账 SQL](../sql/acceptance/week06-acceptance.sql)，将查询结果与模拟器日志逐项比较。
 
 另从仓库根目录运行以下回归。第 2 条使用上述演示库环境变量。
 

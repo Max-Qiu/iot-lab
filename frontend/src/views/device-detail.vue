@@ -33,12 +33,12 @@
           </p>
         </div>
         <div>
-          <span>最近成功采集 (UTC)</span>
-          <p>{{ formatUtc(device.lastSuccessAt) }}</p>
+          <span>最近成功采集</span>
+          <p>{{ device.lastSuccessAt ?? '—' }}</p>
         </div>
         <div>
-          <span>最近有效响应 (UTC)</span>
-          <p>{{ formatUtc(device.lastSeenAt) }}</p>
+          <span>最近有效响应</span>
+          <p>{{ device.lastSeenAt ?? '—' }}</p>
         </div>
       </div>
       <el-alert
@@ -146,10 +146,10 @@
               </template>
             </template>
           </el-table-column>
-          <el-table-column label="有效值更新 / 最近尝试 (UTC)" width="246">
+          <el-table-column label="有效值更新 / 最近尝试" width="246">
             <template #default="{ row }">
-              <div>{{ formatUtc(row.reading?.collectedAt) }}</div>
-              <span class="secondary">{{ formatUtc(row.reading?.lastAttemptAt) }}</span>
+              <div>{{ row.reading?.collectedAt ?? '—' }}</div>
+              <span class="secondary">{{ row.reading?.lastAttemptAt ?? '—' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="功能码 / 地址" min-width="140">
@@ -183,7 +183,6 @@ import { getDevice, type IotDeviceVO } from '@/api/device'
 import { getDevicePoints, type IotPointVO } from '@/api/point'
 import { getDeviceLatest, type PointLatestVO } from '@/api/telemetry'
 import { errorMessage } from '@/utils/request'
-import { formatUtc } from '@/utils/time'
 
 const qualities = {
   GOOD: { label: '正常 GOOD', type: 'success' },

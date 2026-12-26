@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: IoT-Lab 实时与历史数据
   version: 1.0.0
-  description: 只读查询，不触发设备通信。时间统一输出为 UTC，保留三位毫秒。
+  description: 只读查询，不触发设备通信。时间统一输出为北京时间，保留三位毫秒。
 servers:
   - url: http://127.0.0.1:8080
 tags:
@@ -38,9 +38,9 @@ paths:
                   pointName: 电压
                   unit: V
                   value: 220.5
-                  collectedAt: '2026-12-22T08:00:00.123Z'
+                  collectedAt: '2026-12-22 08:00:00.123'
                   quality: STALE
-                  lastAttemptAt: '2026-12-22T08:00:02.019Z'
+                  lastAttemptAt: '2026-12-22 08:00:02.019'
                   lastQuality: BAD
                   failureType: TIMEOUT
                   failureReason: 响应超时
@@ -61,7 +61,7 @@ paths:
       summary: 分页查询点位历史
       description: |
         按采集时间倒序，同一毫秒按历史主键倒序。时间范围为 [from, to)，from 必须早于 to。
-        时间须含 Z 或时区偏移量，精度不超过毫秒，换算后的 UTC 年份为 1000 至 9999。
+        时间使用 yyyy-MM-dd HH:mm:ss.SSS，不带时区后缀，北京时间年份为 1000 至 9999。
         单次响应中的总数与明细使用同一快照。翻页期间写入新样本可能改变后续页的位置。
       parameters:
         - name: id
@@ -75,14 +75,14 @@ paths:
           in: query
           required: true
           description: 开始时间，包含该时刻
-          schema: {type: string, format: date-time}
-          example: '2026-12-22T08:00:00Z'
+          schema: {type: string, pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$'}
+          example: '2026-12-22 08:00:00.000'
         - name: to
           in: query
           required: true
           description: 结束时间，不含该时刻
-          schema: {type: string, format: date-time}
-          example: '2026-12-22T08:01:00Z'
+          schema: {type: string, pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$'}
+          example: '2026-12-22 08:01:00.000'
         - name: page
           in: query
           description: 页码，从 1 开始
@@ -109,7 +109,7 @@ paths:
                     value: null
                     rawHex: null
                     quality: BAD
-                    collectedAt: '2026-12-22T08:00:02.019Z'
+                    collectedAt: '2026-12-22 08:00:02.019'
                     failureType: TIMEOUT
                     failureReason: 响应超时
                   - sampleId: 7684df7e-a5ae-4851-ae6b-dad028ecfab0
@@ -118,7 +118,7 @@ paths:
                     value: 220.5
                     rawHex: '08 9D'
                     quality: GOOD
-                    collectedAt: '2026-12-22T08:00:00.123Z'
+                    collectedAt: '2026-12-22 08:00:00.123'
                     failureType: null
                     failureReason: null
         '400':
@@ -160,9 +160,9 @@ components:
           $ref: '#/components/schemas/Value'
         collectedAt:
           type: string
-          format: date-time
+          pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$'
           nullable: true
-          description: 最后有效采集时间，UTC 毫秒，从未成功时为空
+          description: 最后有效采集时间，北京时间（毫秒），从未成功时为空
         quality:
           type: string
           nullable: true
@@ -170,9 +170,9 @@ components:
           description: 查询时的展示质量。超过五个采集周期或无有效采集任务时显示 STALE，尚无样本时为空。
         lastAttemptAt:
           type: string
-          format: date-time
+          pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$'
           nullable: true
-          description: 最近一次尝试时间，UTC 毫秒
+          description: 最近一次尝试时间，北京时间（毫秒）
         lastQuality:
           type: string
           nullable: true
@@ -205,7 +205,7 @@ components:
           $ref: '#/components/schemas/Value'
         rawHex: {type: string, nullable: true, description: 原始字节的十六进制表示}
         quality: {type: string, enum: [GOOD, BAD], description: 采集时的质量}
-        collectedAt: {type: string, format: date-time, description: 采集时间，UTC 毫秒}
+        collectedAt: {type: string, pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$', description: 采集时间，北京时间（毫秒）}
         failureType:
           $ref: '#/components/schemas/FailureType'
         failureReason: {type: string, nullable: true, description: 本次采集失败原因}

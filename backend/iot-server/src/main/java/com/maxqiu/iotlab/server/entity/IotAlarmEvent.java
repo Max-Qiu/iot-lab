@@ -46,7 +46,7 @@ public class IotAlarmEvent {
     @TableField("`status`")
     private Status status;
 
-    /** 触发样本采集时间，UTC，精确到毫秒。 */
+    /** 触发样本采集时间，北京时间，精确到毫秒。 */
     @TableField("triggered_at")
     private LocalDateTime triggeredAt;
 
@@ -54,7 +54,7 @@ public class IotAlarmEvent {
     @TableField("trigger_value")
     private BigDecimal triggerValue;
 
-    /** 恢复样本采集时间，UTC，精确到毫秒，活动时为空。 */
+    /** 恢复样本采集时间，北京时间，精确到毫秒，活动时为空。 */
     @TableField("recovered_at")
     private LocalDateTime recoveredAt;
 
@@ -62,7 +62,7 @@ public class IotAlarmEvent {
     @TableField("recovered_value")
     private BigDecimal recoveredValue;
 
-    /** 人工确认时间，UTC，精确到毫秒，未确认时为空。 */
+    /** 人工确认时间，北京时间，精确到毫秒，未确认时为空。 */
     @TableField("acknowledged_at")
     private LocalDateTime acknowledgedAt;
 

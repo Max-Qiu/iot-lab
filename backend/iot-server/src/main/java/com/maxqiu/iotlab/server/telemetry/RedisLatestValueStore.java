@@ -1,5 +1,6 @@
 package com.maxqiu.iotlab.server.telemetry;
 
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,10 +33,12 @@ public class RedisLatestValueStore {
     }
 
     private void updateDevice(long deviceId, List<PointSample> samples) {
+        ZoneId zone = ZoneId.systemDefault();
         List<String> args = new ArrayList<>();
         for (PointSample sample : samples) {
             args.add(Long.toString(sample.pointId()));
-            args.add(Long.toString(sample.collectedAt().toEpochMilli()));
+            long collectedAtMs = sample.collectedAt().atZone(zone).toInstant().toEpochMilli();
+            args.add(Long.toString(collectedAtMs));
             args.add(sample.quality().name());
             args.add(sample.value() == null ? "" : sample.value().toString());
             args.add(sample.failureType() == null ? "" : sample.failureType().name());

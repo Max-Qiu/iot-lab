@@ -1,9 +1,8 @@
 package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -29,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @RequiredArgsConstructor
 @Transactional
 class AlarmEvaluationIT {
-    private static final Instant START = Instant.parse("2026-12-23T23:59:59.987Z");
+    private static final LocalDateTime START = LocalDateTime.parse("2026-12-23T23:59:59.987");
     private final long pointId = ThreadLocalRandom.current().nextLong(1_000_000_000L, Long.MAX_VALUE);
     private final AlarmEvaluationService alarms;
     private final IotAlarmRuleService rules;
@@ -102,8 +101,8 @@ class AlarmEvaluationIT {
         assertThat(count(id)).isZero();
         alarms.evaluate(List.of(value(11, "81"), value(13, "79")));
         alarms.evaluate(List.of(value(12, "70"), value(13, "74"),
-                PointSample.bad(6, pointId, null, START.plusMillis(14), PointSample.FailureType.TIMEOUT, "超时"),
-                PointSample.good(6, pointId, false, "00", START.plusMillis(15)),
+                PointSample.bad(6, pointId, null, time(14), PointSample.FailureType.TIMEOUT, "超时"),
+                PointSample.good(6, pointId, false, "00", time(15)),
                 value(16, "1.4E-45"), value(17, "-3.4E+38")));
         assertThat(events.getActiveByRuleId(id).getTriggeredAt()).isEqualTo(time(11));
         assertThat(rules.getById(id).getLastEvaluatedAt()).isEqualTo(time(13));
@@ -127,10 +126,10 @@ class AlarmEvaluationIT {
     }
 
     private PointSample value(int offsetMs, String number) {
-        return PointSample.good(6, pointId, new BigDecimal(number), null, START.plusMillis(offsetMs));
+        return PointSample.good(6, pointId, new BigDecimal(number), null, time(offsetMs));
     }
 
     private LocalDateTime time(int offsetMs) {
-        return LocalDateTime.ofInstant(START.plusMillis(offsetMs), ZoneOffset.UTC);
+        return START.plus(offsetMs, ChronoUnit.MILLIS);
     }
 }

@@ -1,6 +1,6 @@
 package com.maxqiu.iotlab.server.service;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -129,7 +129,7 @@ public class DeviceSessionManager implements AutoCloseable {
             }
             return operation.run(session.client, state);
         } catch (ProtocolException exception) {
-            state.failed(exception, Instant.now());
+            state.failed(exception, LocalDateTime.now());
             // 设备明确返回异常码仍是一帧有效响应。超时后则要隔离可能迟到的旧响应。
             if (exception.getKind() != ProtocolException.Kind.DEVICE_RESPONSE) {
                 session.discard(exception);

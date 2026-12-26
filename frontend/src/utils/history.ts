@@ -6,20 +6,21 @@ export type TimeRange = { from: string; to: string }
 
 export function recentRange(minutes: number): [string, string] {
   const end = Date.now()
-  return [new Date(end - minutes * 60000).toISOString().slice(0, 19), new Date(end).toISOString().slice(0, 19)]
+  const input = (ms: number) => new Date(ms).toLocaleString('sv-SE').replace(' ', 'T')
+  return [input(end - minutes * 60000), input(end)]
 }
 
-// 输入框按 UTC 展示，补上时区后解析，避免浏览器按本地时间转换。
-export function utcRange(start: string, end: string): TimeRange {
-  const parse = (value: string) => {
-    const time = Date.parse(value + 'Z')
-    if (!Number.isFinite(time) || time < Date.UTC(1000, 0) || time >= Date.UTC(10000, 0)) {
-      throw new Error('请选择有效的起止时间')
-    }
-    return new Date(time).toISOString()
+// datetime-local 允许省略秒，查询参数按接口约定补齐三位毫秒。
+export function historyRange(start: string, end: string): TimeRange {
+  const normalize = (value: string) => {
+    if (!value) throw new Error('请选择有效的起止时间')
+    const local = value.replace('T', ' ')
+    if (local.length === 16) return local + ':00.000'
+    if (local.length === 19) return local + '.000'
+    return local.padEnd(23, '0')
   }
-  const from = parse(start)
-  const to = parse(end)
+  const from = normalize(start)
+  const to = normalize(end)
   if (from >= to) throw new Error('开始时间必须早于结束时间')
   return { from, to }
 }
@@ -68,33 +69,19 @@ export async function loadSegment(
 
 export type HistorySegment = Awaited<ReturnType<typeof loadSegment>>
 
-export function buildSeries(result: HistorySegment, intervalMs?: number) {
-  const { records, range, total, segment } = result
-  // 分段边界外还有其他样本，不能把尚未加载的时间误报为缺失。
-  const start = segment * segmentSize < total ? Date.parse(records[0].collectedAt) : Date.parse(range.from)
-  const end = segment > 1 ? Date.parse(records[records.length - 1].collectedAt) : Date.parse(range.to)
-  const values: [number, number | null][] = []
-  const gaps: [number, number][] = []
+export function buildSeries({ records, range, total, segment }: HistorySegment) {
+  // 分段内侧以本段样本为界，最外侧保留用户选择的查询范围。
+  const start = segment * segmentSize < total ? records[0].collectedAt : range.from
+  const end = segment > 1 ? records[records.length - 1].collectedAt : range.to
+  const values: [string, number | null][] = []
   const failures: PointHistoryVO[] = []
-  let previous = start
-  function markGap(time: number) {
-    // 允许调度抖动。依据当前任务周期推测空档，不能断言历史上一定漏采。
-    if (intervalMs && intervalMs > 0 && time - previous > intervalMs * 1.5) {
-      gaps.push([previous, time])
-      values.push([previous + (time - previous) / 2, null])
-    }
-    previous = time
-  }
   for (const row of records) {
-    const time = Date.parse(row.collectedAt)
-    markGap(time)
     if (row.quality === 'BAD' || row.value == null) {
-      values.push([time, null])
+      values.push([row.collectedAt, null])
       failures.push(row)
     } else {
-      values.push([time, Number(row.value)])
+      values.push([row.collectedAt, Number(row.value)])
     }
   }
-  if (records.length) markGap(end)
-  return { start, end, values, gaps, failures }
+  return { start, end, values, failures }
 }

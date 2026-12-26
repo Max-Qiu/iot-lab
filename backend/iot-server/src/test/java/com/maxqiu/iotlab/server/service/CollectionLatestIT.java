@@ -2,6 +2,8 @@ package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -85,9 +87,10 @@ class CollectionLatestIT {
             assertThat(recovered.lastGoodAtMs()).isGreaterThan(bad.lastAttemptAtMs());
             assertThat(recovered.failureType()).isNull();
             // 历史线程独立提交，等到恢复样本落库后核对。STALE 仅在查询时计算。
-            Instant end = Instant.ofEpochMilli(recovered.lastAttemptAtMs() + 1);
+            LocalDateTime end = LocalDateTime.ofInstant(Instant.ofEpochMilli(recovered.lastAttemptAtMs() + 1),
+                    ZoneId.systemDefault());
             await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
-                List<PointSample> samples = history.findByPoint(point.getId(), Instant.EPOCH, end, 0, 20);
+                List<PointSample> samples = history.findByPoint(point.getId(), LocalDateTime.of(1970, 1, 1, 0, 0), end, 0, 20);
                 assertThat(samples).extracting(PointSample::quality)
                         .containsSubsequence(PointSample.Quality.GOOD, PointSample.Quality.BAD, PointSample.Quality.GOOD);
             });

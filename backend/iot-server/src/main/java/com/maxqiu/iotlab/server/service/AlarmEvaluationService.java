@@ -2,7 +2,6 @@ package com.maxqiu.iotlab.server.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -64,7 +63,7 @@ public class AlarmEvaluationService {
             last = active.getTriggeredAt();
         }
         for (PointSample sample : samples) {
-            LocalDateTime at = LocalDateTime.ofInstant(sample.collectedAt(), ZoneOffset.UTC);
+            LocalDateTime at = sample.collectedAt();
             // 与最新值一致，同一毫秒保留先到的有效读数。即使状态未变化，也要防止旧值回放。
             if (last != null && !at.isAfter(last)) {
                 continue;

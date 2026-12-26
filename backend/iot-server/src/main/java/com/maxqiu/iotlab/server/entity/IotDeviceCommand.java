@@ -44,7 +44,7 @@ public class IotDeviceCommand {
     @TableField("requested_by")
     private String requestedBy;
 
-    /** 收到请求的时间，UTC，精确到毫秒。 */
+    /** 收到请求的时间，北京时间，精确到毫秒。 */
     @TableField("requested_at")
     private LocalDateTime requestedAt;
 
@@ -56,7 +56,7 @@ public class IotDeviceCommand {
     @TableField("response")
     private String response;
 
-    /** 本次处理完成时间，UTC，精确到毫秒，待处理时为空。 */
+    /** 本次处理完成时间，北京时间，精确到毫秒，待处理时为空。 */
     @TableField("completed_at")
     private LocalDateTime completedAt;
 

@@ -24,10 +24,10 @@
         <device-status :status="row.status" />
       </template>
     </el-table-column>
-    <el-table-column label="最近成功采集 / 响应 (UTC)" width="240">
+    <el-table-column label="最近成功采集 / 响应" width="240">
       <template #default="{ row }">
-        <div>{{ formatUtc(row.lastSuccessAt) }}</div>
-        <span class="secondary">{{ formatUtc(row.lastSeenAt) }}</span>
+        <div>{{ row.lastSuccessAt ?? '—' }}</div>
+        <span class="secondary">{{ row.lastSeenAt ?? '—' }}</span>
       </template>
     </el-table-column>
     <el-table-column label="连续失败" min-width="140" show-overflow-tooltip>
@@ -53,7 +53,6 @@ import TelemetryStatus from '@/components/telemetry-status.vue'
 import { useTelemetry } from '@/composables/use-telemetry'
 import { getDevices } from '@/api/device'
 import type { IotDeviceVO } from '@/api/device'
-import { formatUtc } from '@/utils/time'
 
 const { snapshot, problem } = useTelemetry()
 

@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: IoT-Lab 告警事件与模拟写入
   version: 1.1.0
-  description: 本地模拟环境的告警查询、人工确认和受控写入。只有命令接口访问模拟器。时间均为 UTC，保留三位毫秒。
+  description: 本地模拟环境的告警查询、人工确认和受控写入。只有命令接口访问模拟器。时间均为北京时间，保留三位毫秒。
 servers:
   - url: http://127.0.0.1:8080
 tags:
@@ -197,10 +197,10 @@ components:
         pointId: {$ref: '#/components/schemas/Id'}
         targetValue: {type: number, description: 请求写入的工程值}
         requestedBy: {type: string, description: 服务端认证的发起人}
-        requestedAt: {type: string, format: date-time}
+        requestedAt: {type: string, pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$'}
         status: {type: string, enum: [PENDING, SUCCESS, REJECTED, FAILED, UNKNOWN]}
         response: {type: string, nullable: true, description: 设备响应或处理结果说明，待处理时可为空}
-        completedAt: {type: string, format: date-time, nullable: true, description: 待处理时为空}
+        completedAt: {type: string, pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$', nullable: true, description: 待处理时为空}
     Id:
       type: integer
       format: int64
@@ -234,11 +234,11 @@ components:
         unit: {type: string, nullable: true, example: ℃}
         severity: {type: string, example: WARNING}
         status: {$ref: '#/components/schemas/Status'}
-        triggeredAt: {type: string, format: date-time, example: '2026-12-23T15:06:24.345Z'}
+        triggeredAt: {type: string, pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$', example: '2026-12-23 15:06:24.345'}
         triggerValue: {type: number, example: 85.4}
-        recoveredAt: {type: string, format: date-time, nullable: true, description: 活动时为空}
+        recoveredAt: {type: string, pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$', nullable: true, description: 活动时为空}
         recoveredValue: {type: number, nullable: true, description: 活动时为空}
-        acknowledgedAt: {type: string, format: date-time, nullable: true, description: 未确认时为空}
+        acknowledgedAt: {type: string, pattern: '^[1-9]\d{3}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$', nullable: true, description: 未确认时为空}
         acknowledgedBy: {type: string, nullable: true, description: 未确认时为空}
     Error:
       type: object
