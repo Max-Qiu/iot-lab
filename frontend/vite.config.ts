@@ -1,26 +1,19 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
-import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)))
   const target = env.VITE_API_TARGET || 'http://127.0.0.1:8080'
-  // main.ts 已统一加载主题，组件解析器无需再逐项引入 CSS。
-  const resolvers = [ElementPlusResolver({ importStyle: false })]
 
   return {
     plugins: [
       vue(),
-      AutoImport({
-        resolvers,
-        imports: ['vue', 'vue-router', 'pinia'],
-        dts: 'src/auto-imports.d.ts',
-      }),
       Components({
-        resolvers,
+        // main.ts 已统一加载主题，组件解析器无需再逐项引入 CSS。
+        resolvers: [ElementPlusResolver({ importStyle: false })],
         dts: 'src/components.d.ts',
       }),
     ],

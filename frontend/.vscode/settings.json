@@ -1,0 +1,33 @@
+{
+  // 保存时自动格式化
+  "editor.formatOnSave": true,
+
+  // 使用 Prettier 作为默认格式化工具
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // 针对各语言单独指定 Prettier 格式化（防止被其他插件覆盖）
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "editor.rulers": [120],
+
+  // 保存时执行 ESLint 自动修复（含 vue/html-self-closing 自闭合）
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+
+  // ESLint 校验 Vue 文件
+  "eslint.validate": ["javascript", "typescript", "vue"]
+}

@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import type { TooltipComponentFormatterCallbackParams } from 'echarts'
 import { init, use, type ECharts } from 'echarts/core'
 import { LineChart, ScatterChart } from 'echarts/charts'
 import { DataZoomComponent, GridComponent, TooltipComponent } from 'echarts/components'
@@ -36,7 +37,7 @@ onMounted(() => {
       trigger: 'axis',
       confine: true,
       renderMode: 'richText',
-      formatter: (params) => {
+      formatter: (params: TooltipComponentFormatterCallbackParams) => {
         const lines: string[] = []
         for (const item of Array.isArray(params) ? params : [params]) {
           if (!Array.isArray(item.value)) continue
