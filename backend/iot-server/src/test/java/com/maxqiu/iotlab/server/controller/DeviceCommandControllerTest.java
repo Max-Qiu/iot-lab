@@ -25,8 +25,7 @@ class DeviceCommandControllerTest {
             "{\"requestId\":\"a\",\"pointId\":0,\"targetValue\":30}",
             "{\"requestId\":\"a\",\"pointId\":660012.5,\"targetValue\":30}",
             "{\"requestId\":\"a\",\"pointId\":1,\"targetValue\":1e36}",
-            "{\"requestId\":\"a\",\"pointId\":1,\"targetValue\":1e-31}",
-            "{\"requestId\":\"a\",\"pointId\":1}"})
+            "{\"requestId\":\"a\",\"pointId\":1,\"targetValue\":1e-31}", "{\"requestId\":\"a\",\"pointId\":1}"})
     void rejectsMalformedCommandsBeforeRegistration(String body) throws Exception {
         mvc.perform(post("/api/devices/66001/commands").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
@@ -37,8 +36,7 @@ class DeviceCommandControllerTest {
     @ValueSource(strings = {"0", "-1", "bad"})
     void requiresPositiveDeviceId(String deviceId) throws Exception {
         mvc.perform(post("/api/devices/{id}/commands", deviceId).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"requestId\":\"a\",\"pointId\":1,\"targetValue\":25}"))
-                .andExpect(status().isBadRequest());
+                .content("{\"requestId\":\"a\",\"pointId\":1,\"targetValue\":25}")).andExpect(status().isBadRequest());
         verifyNoInteractions(commands);
     }
 }

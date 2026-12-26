@@ -48,6 +48,7 @@ class IotPointHistoryServiceTest {
     }
 
     private static IotPointHistory historyRow(String value) {
-        return IotPointHistory.from(PointSample.good(1, 101, new BigDecimal(value), null, LocalDateTime.of(1970, 1, 1, 0, 0)));
+        return IotPointHistory
+                .from(PointSample.good(1, 101, new BigDecimal(value), null, LocalDateTime.of(1970, 1, 1, 0, 0)));
     }
 }

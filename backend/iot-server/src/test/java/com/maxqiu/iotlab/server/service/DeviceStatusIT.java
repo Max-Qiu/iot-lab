@@ -51,24 +51,22 @@ class DeviceStatusIT {
     void reportsTimeoutOncePerAttemptAndRecoversOnTheSameMeter() throws Exception {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
         try (TestMeter meter = new TestMeter()) {
-            DeviceRequest request = new DeviceRequest("W5_" + UUID.randomUUID(), "状态电表",
-                    "METER", "127.0.0.1", meter.start(), 1, (byte) 1);
+            DeviceRequest request = new DeviceRequest("W5_" + UUID.randomUUID(), "状态电表", "METER", "127.0.0.1",
+                    meter.start(), 1, (byte) 1);
             IotDevice device = devices.saveDevice(null, request);
             long id = device.getId();
             String path = "/api/devices/" + id;
             IotCollectTask task = tasks.createTask(new CollectTaskRequest(id, "电表采集", 1000, 300, 0, (byte) 1));
-            IotPoint voltage = points.createPoint(id, new PointRequest("VOLTAGE", "电压", task.getId(),
-                    3, 0, "UINT16", "ABCD", new BigDecimal("0.1"), BigDecimal.ZERO, "V", (byte) 1, (byte) 0));
-            points.createPoint(id, new PointRequest("CURRENT", "电流", task.getId(),
-                    3, 1, "UINT16", "ABCD", new BigDecimal("0.01"), BigDecimal.ZERO, "A", (byte) 1, (byte) 0));
+            IotPoint voltage = points.createPoint(id, new PointRequest("VOLTAGE", "电压", task.getId(), 3, 0, "UINT16",
+                    "ABCD", new BigDecimal("0.1"), BigDecimal.ZERO, "V", (byte) 1, (byte) 0));
+            points.createPoint(id, new PointRequest("CURRENT", "电流", task.getId(), 3, 1, "UINT16", "ABCD",
+                    new BigDecimal("0.01"), BigDecimal.ZERO, "A", (byte) 1, (byte) 0));
             reader.testConnection(id);
             assertThat(devices.requireDevice(id).getStatus()).isEqualTo("UNKNOWN");
             CollectionAttempt good = reader.collect(task.getId());
             assertThat(good.failure()).isNull();
             LocalDateTime sampled = good.samples().getFirst().collectedAt();
-            mvc.perform(get(path))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.status").value("ONLINE"))
+            mvc.perform(get(path)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ONLINE"))
                     .andExpect(jsonPath("$.lastSeenAt").value(TIME.format(sampled)))
                     .andExpect(jsonPath("$.lastSuccessAt").value(TIME.format(sampled)))
                     .andExpect(jsonPath("$.consecutiveFailureCount").value(0))
@@ -78,8 +76,7 @@ class DeviceStatusIT {
             CollectionAttempt timeout = reader.collect(task.getId());
             assertThat(timeout.failure().getKind()).isEqualTo(ProtocolException.Kind.TIMEOUT);
             assertThat(timeout.samples()).hasSize(2);
-            mvc.perform(get(path))
-                    .andExpect(jsonPath("$.status").value("OFFLINE"))
+            mvc.perform(get(path)).andExpect(jsonPath("$.status").value("OFFLINE"))
                     .andExpect(jsonPath("$.lastSeenAt").value(TIME.format(sampled)))
                     .andExpect(jsonPath("$.lastSuccessAt").value(TIME.format(sampled)))
                     .andExpect(jsonPath("$.consecutiveFailureCount").value(1))
@@ -110,7 +107,8 @@ class DeviceStatusIT {
         DeviceReadState partial = new DeviceReadState();
         partial.received(first);
         partial.decoded();
-        partial.failed(new ProtocolException(ProtocolException.Kind.TIMEOUT, "超时", null), first.plus(50, ChronoUnit.MILLIS));
+        partial.failed(new ProtocolException(ProtocolException.Kind.TIMEOUT, "超时", null),
+                first.plus(50, ChronoUnit.MILLIS));
         devices.recordRead(device, partial);
         IotDevice offline = devices.requireDevice(id);
         assertThat(offline.getStatus()).isEqualTo("OFFLINE");

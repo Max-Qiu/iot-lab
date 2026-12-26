@@ -66,8 +66,7 @@ public final class ModbusTcpDemo {
         }
         // 限制整个读取区间。先扣除数量再比较，避免直接相加导致整数溢出。
         if (address < 0 || address > 0x10000 - quantity) {
-            throw new IllegalArgumentException(
-                    "寄存器地址范围必须在 0～65535 之间，起始地址为 %d，数量为 %d".formatted(address, quantity));
+            throw new IllegalArgumentException("寄存器地址范围必须在 0～65535 之间，起始地址为 %d，数量为 %d".formatted(address, quantity));
         }
 
         // 注释里的十六进制字节以 main() 的参数为例，Unit ID 为 1，起始地址为 0，读取数量为 2。
@@ -120,8 +119,8 @@ public final class ModbusTcpDemo {
         int registerBytes = quantity * Short.BYTES;
         int normalLength = NORMAL_PAYLOAD_PREFIX_BYTES + registerBytes;
         if (length != normalLength && length != EXCEPTION_PAYLOAD_BYTES) {
-            throw new IOException("FC03 响应的 MBAP 长度无效，预期 %d（正常）或 %d（异常）字节，实际 %d 字节"
-                    .formatted(normalLength, EXCEPTION_PAYLOAD_BYTES, length));
+            throw new IOException("FC03 响应的 MBAP 长度无效，预期 %d（正常）或 %d（异常）字节，实际 %d 字节".formatted(normalLength,
+                    EXCEPTION_PAYLOAD_BYTES, length));
         }
         byte[] payload = readFramePart(input, length, "Unit ID 和响应 PDU");
         System.out.println("接收响应（RX） " + HEX.formatHex(prefix) + " " + HEX.formatHex(payload));
@@ -143,8 +142,7 @@ public final class ModbusTcpDemo {
         int functionCode = Byte.toUnsignedInt(response.get());
         if (functionCode == FC03_EXCEPTION_FUNCTION) {
             if (length != EXCEPTION_PAYLOAD_BYTES) {
-                throw new IOException("FC03 异常响应长度无效，预期 %d 字节，实际 %d 字节"
-                        .formatted(EXCEPTION_PAYLOAD_BYTES, length));
+                throw new IOException("FC03 异常响应长度无效，预期 %d 字节，实际 %d 字节".formatted(EXCEPTION_PAYLOAD_BYTES, length));
             }
             int exceptionCode = Byte.toUnsignedInt(response.get());
             String reason = switch (exceptionCode) {
@@ -157,16 +155,16 @@ public final class ModbusTcpDemo {
             throw new IOException("FC03 读取失败，异常码 0x%02X（%s）".formatted(exceptionCode, reason));
         }
         if (functionCode != READ_HOLDING_REGISTERS) {
-            throw new IOException("响应功能码不匹配，预期 0x%02X 或 0x%02X，实际 0x%02X"
-                    .formatted(READ_HOLDING_REGISTERS, FC03_EXCEPTION_FUNCTION, functionCode));
+            throw new IOException("响应功能码不匹配，预期 0x%02X 或 0x%02X，实际 0x%02X".formatted(READ_HOLDING_REGISTERS,
+                    FC03_EXCEPTION_FUNCTION, functionCode));
         }
 
         // Byte Count 既要等于请求数量乘 2，也要与实际剩余字节数一致。
         int byteCount = Byte.toUnsignedInt(response.get());
         int remainingBytes = response.remaining();
         if (byteCount != registerBytes || byteCount != remainingBytes) {
-            throw new IOException("FC03 寄存器数据长度不匹配，预期 %d 字节，报文声明 %d 字节，实际 %d 字节"
-                    .formatted(registerBytes, byteCount, remainingBytes));
+            throw new IOException(
+                    "FC03 寄存器数据长度不匹配，预期 %d 字节，报文声明 %d 字节，实际 %d 字节".formatted(registerBytes, byteCount, remainingBytes));
         }
 
         // Java short 有符号。转换为无符号 int 可以保留 0x8000～0xFFFF 对应的原始值。
@@ -196,7 +194,8 @@ public final class ModbusTcpDemo {
 
     /** 保留超时异常类型供调用方判断，并把原始异常留作排错依据。 */
     private static SocketTimeoutException timeout(String operation, SocketTimeoutException cause) {
-        SocketTimeoutException error = new SocketTimeoutException("%s超时（等待时间上限 %d 毫秒）".formatted(operation, TIMEOUT_MS));
+        SocketTimeoutException error = new SocketTimeoutException(
+                "%s超时（等待时间上限 %d 毫秒）".formatted(operation, TIMEOUT_MS));
         error.initCause(cause);
         return error;
     }

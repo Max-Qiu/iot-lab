@@ -39,8 +39,7 @@ class PointRulesTest {
         assertThat(spec.decode(new byte[]{1})).isEqualTo(true);
 
         point.setScaleFactor(BigDecimal.ONE);
-        assertThatThrownBy(() -> PointRules.readSpec(point))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> PointRules.readSpec(point)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
@@ -63,9 +62,8 @@ class PointRulesTest {
 
     @ParameterizedTest
     @CsvSource({"1, UINT16, ABCD, 0", "2, FLOAT32, ABCD, 0", "3, BOOL, ABCD, 0", "4, BOOL, ABCD, 0",
-            "3, INT16, DCBA, 0", "3, UINT32, ABCD, 65535", "4, FLOAT32, ABCD, -1",
-            "3, UINT16, ABCD, 65536", "3, UINT16, XXXX, 0", "3, INT32, ABCD, 0", "5, UINT16, ABCD, 0",
-            "99, UINT16, ABCD, 0"})
+            "3, INT16, DCBA, 0", "3, UINT32, ABCD, 65535", "4, FLOAT32, ABCD, -1", "3, UINT16, ABCD, 65536",
+            "3, UINT16, XXXX, 0", "3, INT32, ABCD, 0", "5, UINT16, ABCD, 0", "99, UINT16, ABCD, 0"})
     void rejectsIncompatibleSettings(int code, String type, String order, int address) {
         IotPoint point = number();
         point.setFunctionCode(code);
@@ -79,13 +77,11 @@ class PointRulesTest {
     void rejectsMissingScaleAndWritableInput() {
         IotPoint missingScale = number();
         missingScale.setScaleFactor(null);
-        assertThatThrownBy(() -> PointRules.readSpec(missingScale))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> PointRules.readSpec(missingScale)).isInstanceOf(IllegalArgumentException.class);
 
         IotPoint writableInput = number();
         writableInput.setFunctionCode(4);
         writableInput.setWritable((byte) 1);
-        assertThatThrownBy(() -> PointRules.readSpec(writableInput))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> PointRules.readSpec(writableInput)).isInstanceOf(IllegalArgumentException.class);
     }
 }

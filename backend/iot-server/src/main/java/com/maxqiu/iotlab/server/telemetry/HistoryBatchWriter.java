@@ -68,8 +68,7 @@ public class HistoryBatchWriter {
                 try {
                     history.writeBatch(batch);
                 } catch (RuntimeException exception) {
-                    log.error("历史写入失败，丢弃本批 {} 条样本，首条样本 ID {}",
-                            batch.size(), first.sample().sampleId(), exception);
+                    log.error("历史写入失败，丢弃本批 {} 条样本，首条样本 ID {}", batch.size(), first.sample().sampleId(), exception);
                 }
             }
         } catch (InterruptedException exception) {
@@ -86,7 +85,8 @@ public class HistoryBatchWriter {
         while (batch.size() < properties.getBatchSize()) {
             long remainingNanos = maxWaitNanos - (System.nanoTime() - first.enqueuedNanos());
             PendingSample next = accepting && remainingNanos > 0
-                    ? queue.poll(remainingNanos, TimeUnit.NANOSECONDS) : queue.poll();
+                    ? queue.poll(remainingNanos, TimeUnit.NANOSECONDS)
+                    : queue.poll();
             if (next == null || next == STOP) {
                 break;
             }

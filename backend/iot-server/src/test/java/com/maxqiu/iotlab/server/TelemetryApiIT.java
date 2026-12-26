@@ -66,8 +66,8 @@ class TelemetryApiIT {
     @BeforeEach
     void createPoint() {
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
-        DeviceRequest request = new DeviceRequest("W4_" + UUID.randomUUID(), "接口测试电表",
-                "METER", "127.0.0.1", 1502, 1, (byte) 1);
+        DeviceRequest request = new DeviceRequest("W4_" + UUID.randomUUID(), "接口测试电表", "METER", "127.0.0.1", 1502, 1,
+                (byte) 1);
         IotDevice device = devices.saveDevice(null, request);
         deviceId = device.getId();
         IotCollectTask task = tasks.createTask(new CollectTaskRequest(deviceId, "接口测试任务", 10000, 500, 0, (byte) 1));
@@ -79,13 +79,13 @@ class TelemetryApiIT {
 
     @Test
     void latestDistinguishesMissingStaleFailedAndRecoveredValues() throws Exception {
-        IotPoint flag = points.createPoint(deviceId, new PointRequest("FLAG", "开关", taskId, 1, 0, "BOOL",
-                null, null, null, null, (byte) 1, (byte) 0));
-        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(1).plus(123, ChronoUnit.MILLIS);
+        IotPoint flag = points.createPoint(deviceId,
+                new PointRequest("FLAG", "开关", taskId, 1, 0, "BOOL", null, null, null, null, (byte) 1, (byte) 0));
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(1).plus(123,
+                ChronoUnit.MILLIS);
         LocalDateTime previous = now.minusSeconds(60);
         try {
-            mvc.perform(get(LATEST, deviceId)).andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(2))
+            mvc.perform(get(LATEST, deviceId)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
                     .andExpect(jsonPath("$[0].pointId").value(pointId))
                     .andExpect(jsonPath("$[0].quality").value(nullValue()))
                     .andExpect(jsonPath("$[0].value").value(nullValue()));
@@ -97,16 +97,14 @@ class TelemetryApiIT {
             latest.update(List.of(voltage(previous), timeout(now),
                     PointSample.good(deviceId, flag.getId(), false, "00", now)));
             mvc.perform(get(LATEST, deviceId)).andExpect(status().isOk())
-                    .andExpect(jsonPath("$[0].pointCode").value("VOLTAGE"))
-                    .andExpect(jsonPath("$[0].unit").value("V"))
+                    .andExpect(jsonPath("$[0].pointCode").value("VOLTAGE")).andExpect(jsonPath("$[0].unit").value("V"))
                     .andExpect(jsonPath("$[0].value").value(220.5))
                     .andExpect(jsonPath("$[0].collectedAt").value(TIME.format(previous)))
                     .andExpect(jsonPath("$[0].quality").value("STALE"))
                     .andExpect(jsonPath("$[0].lastAttemptAt").value(TIME.format(now)))
                     .andExpect(jsonPath("$[0].lastQuality").value("BAD"))
                     .andExpect(jsonPath("$[0].failureType").value("TIMEOUT"))
-                    .andExpect(jsonPath("$[1].quality").value("GOOD"))
-                    .andExpect(jsonPath("$[1].value").value(false));
+                    .andExpect(jsonPath("$[1].quality").value("GOOD")).andExpect(jsonPath("$[1].value").value(false));
 
             latest.update(List.of(voltage(now.minusSeconds(2))));
             mvc.perform(get(LATEST, deviceId)).andExpect(status().isOk())
@@ -117,7 +115,8 @@ class TelemetryApiIT {
                     .andExpect(jsonPath("$[0].quality").value("GOOD"))
                     .andExpect(jsonPath("$[0].failureType").value(nullValue()));
         } finally {
-            redis.opsForHash().delete(RedisKeys.deviceLatest(deviceId), Long.toString(pointId), flag.getId().toString());
+            redis.opsForHash().delete(RedisKeys.deviceLatest(deviceId), Long.toString(pointId),
+                    flag.getId().toString());
         }
     }
 
@@ -127,7 +126,8 @@ class TelemetryApiIT {
         LocalDateTime midnight = LocalDateTime.parse("2026-12-23T00:00:00");
         PointSample good = voltage(midnight);
         PointSample failed = timeout(midnight);
-        history.writeBatch(List.of(good, failed, voltage(LocalDateTime.parse(TO, TIME)), voltage(start.minus(1, ChronoUnit.MILLIS))));
+        history.writeBatch(List.of(good, failed, voltage(LocalDateTime.parse(TO, TIME)),
+                voltage(start.minus(1, ChronoUnit.MILLIS))));
         history.writeBatch(List.of(voltage(start), good));
         mvc.perform(get(HISTORY, pointId).param("from", FROM).param("to", TO)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.page").value(1)).andExpect(jsonPath("$.size").value(100))
@@ -140,32 +140,33 @@ class TelemetryApiIT {
                 .andExpect(jsonPath("$.records[0].failureType").value("TIMEOUT"))
                 .andExpect(jsonPath("$.records[0].collectedAt").value("2026-12-23 00:00:00.000"))
                 .andExpect(jsonPath("$.records[2].collectedAt").value(FROM));
-        mvc.perform(get(HISTORY, pointId).param("from", FROM).param("to", TO)
-                        .param("page", "2").param("size", "1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(3)).andExpect(jsonPath("$.records.length()").value(1))
+        mvc.perform(get(HISTORY, pointId).param("from", FROM).param("to", TO).param("page", "2").param("size", "1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.records.length()").value(1))
                 .andExpect(jsonPath("$.records[0].sampleId").value(good.sampleId().toString()))
                 .andExpect(jsonPath("$.records[0].rawHex").value("08 9D"))
                 .andExpect(jsonPath("$.records[0].value").value(220.5));
-        mvc.perform(get(HISTORY, pointId).param("from", FROM).param("to", TO)
-                        .param("page", "2147483647").param("size", "1000")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(3)).andExpect(jsonPath("$.records").isEmpty());
+        mvc.perform(get(HISTORY, pointId).param("from", FROM).param("to", TO).param("page", "2147483647").param("size",
+                "1000")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.records").isEmpty());
     }
 
     @Test
     void keepsBooleanHistoryTyped() throws Exception {
-        IotPoint flag = points.createPoint(deviceId, new PointRequest("FLAG", "开关", taskId, 1, 0, "BOOL",
-                null, null, null, null, (byte) 1, (byte) 0));
-        history.writeBatch(List.of(PointSample.good(deviceId, flag.getId(), false, "00", LocalDateTime.parse(FROM, TIME))));
-        mvc.perform(get(HISTORY, flag.getId()).param("from", FROM).param("to", TO))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.records[0].value").value(false));
+        IotPoint flag = points.createPoint(deviceId,
+                new PointRequest("FLAG", "开关", taskId, 1, 0, "BOOL", null, null, null, null, (byte) 1, (byte) 0));
+        history.writeBatch(
+                List.of(PointSample.good(deviceId, flag.getId(), false, "00", LocalDateTime.parse(FROM, TIME))));
+        mvc.perform(get(HISTORY, flag.getId()).param("from", FROM).param("to", TO)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.records[0].value").value(false));
     }
 
     @Test
     void rejectsInvalidRangesAndMissingResources() throws Exception {
         for (String from : List.of(TO, "2026-12-23 00:00:02.000", "2026-12-22 23:59:59.1234",
                 "2026-12-22T23:59:59.123Z", "2026-12-23T07:59:59.123+08:00")) {
-            mvc.perform(get(HISTORY, pointId).param("from", from).param("to", TO))
-                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
+            mvc.perform(get(HISTORY, pointId).param("from", from).param("to", TO)).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400));
         }
         mvc.perform(get(LATEST, Long.MAX_VALUE)).andExpect(status().isNotFound());
         mvc.perform(get(HISTORY, Long.MAX_VALUE).param("from", FROM).param("to", TO)).andExpect(status().isNotFound());

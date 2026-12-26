@@ -43,20 +43,22 @@ class SimulatorWritePolicy {
             throw new IllegalArgumentException("设备未启用或不符合模拟器白名单");
         }
         IotPoint point = points.getById(POINT_ID);
-        if (point == null || !command.getDeviceId().equals(point.getDeviceId()) || !"SETPOINT".equals(point.getPointCode())
-                || !ENABLED.equals(point.getEnabled()) || !ENABLED.equals(point.getWritable())) {
+        if (point == null || !command.getDeviceId().equals(point.getDeviceId())
+                || !"SETPOINT".equals(point.getPointCode()) || !ENABLED.equals(point.getEnabled())
+                || !ENABLED.equals(point.getWritable())) {
             throw new IllegalArgumentException("设定值点位不存在、不属于该设备、已停用或不可写");
         }
         ModbusReadSpec spec = PointRules.readSpec(point);
-        if (spec.function() != FunctionCode.READ_HOLDING_REGISTERS || spec.address() != TemperatureSimulator.SETPOINT_ADDRESS
-                || spec.type() != ModbusDataType.UINT16 || spec.order() != ModbusByteOrder.ABCD
-                || SCALE.compareTo(spec.scaleFactor()) != 0 || spec.valueOffset().signum() != 0 || !"℃".equals(point.getUnit())) {
+        if (spec.function() != FunctionCode.READ_HOLDING_REGISTERS
+                || spec.address() != TemperatureSimulator.SETPOINT_ADDRESS || spec.type() != ModbusDataType.UINT16
+                || spec.order() != ModbusByteOrder.ABCD || SCALE.compareTo(spec.scaleFactor()) != 0
+                || spec.valueOffset().signum() != 0 || !"℃".equals(point.getUnit())) {
             throw new IllegalArgumentException("设定值地址或解码规则与模拟器不符");
         }
         TemperatureSimulator.encodeSetpoint(command.getTargetValue());
         IotCollectTask task = point.getCollectTaskId() == null ? null : tasks.getById(point.getCollectTaskId());
-        if (task == null || !command.getDeviceId().equals(task.getDeviceId())
-                || task.getTimeoutMs() == null || task.getTimeoutMs() <= 0) {
+        if (task == null || !command.getDeviceId().equals(task.getDeviceId()) || task.getTimeoutMs() == null
+                || task.getTimeoutMs() <= 0) {
             throw new IllegalArgumentException("点位所属任务或超时配置无效");
         }
         return task.getTimeoutMs();

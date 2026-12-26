@@ -102,7 +102,7 @@ public class MeterReadService {
     }
 
     private List<ReadingVO> readBlocks(ProtocolClient client, List<IotPoint> selected, List<ReadBlock> blocks,
-                                       DeviceReadState state) throws ProtocolException {
+            DeviceReadState state) throws ProtocolException {
         ReadingVO[] readings = new ReadingVO[selected.size()];
         for (ReadBlock block : blocks) {
             byte[] data = client.read(block);
@@ -120,11 +120,11 @@ public class MeterReadService {
 
     private static ReadingVO decode(IotPoint point, ModbusReadSpec spec, byte[] bytes) {
         try {
-            return new ReadingVO(point.getId(), point.getPointCode(), point.getFunctionCode(),
-                    spec.address(), HEX.formatHex(bytes), spec.decode(bytes), point.getUnit());
+            return new ReadingVO(point.getId(), point.getPointCode(), point.getFunctionCode(), spec.address(),
+                    HEX.formatHex(bytes), spec.decode(bytes), point.getUnit());
         } catch (IllegalArgumentException exception) {
-            throw new ResponseStatusException(BAD_GATEWAY, "点位 " + point.getPointCode()
-                    + " 解码失败，" + exception.getMessage(), exception);
+            throw new ResponseStatusException(BAD_GATEWAY,
+                    "点位 " + point.getPointCode() + " 解码失败，" + exception.getMessage(), exception);
         }
     }
 }

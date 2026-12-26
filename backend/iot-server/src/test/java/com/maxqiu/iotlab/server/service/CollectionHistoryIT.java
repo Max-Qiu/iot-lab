@@ -34,9 +34,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 /** 使用本机临时端口和真实 MySQL，仅调度本次创建的任务。 */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
-        "iot.collection.enabled=false", "iot.history.batch-size=2", "iot.history.max-wait-ms=30000"
-})
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {"iot.collection.enabled=false",
+        "iot.history.batch-size=2", "iot.history.max-wait-ms=30000"})
 @MockitoBean(types = RedisLatestValueStore.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @RequiredArgsConstructor
@@ -58,20 +57,19 @@ class CollectionHistoryIT {
     @Test
     void persistsTwoScheduledReads() throws Exception {
         try (TestMeter meter = new TestMeter()) {
-            DeviceRequest deviceRequest = new DeviceRequest("W4_" + UUID.randomUUID(), "历史测试电表",
-                    "METER", "127.0.0.1", meter.start(), 1, (byte) 1);
+            DeviceRequest deviceRequest = new DeviceRequest("W4_" + UUID.randomUUID(), "历史测试电表", "METER", "127.0.0.1",
+                    meter.start(), 1, (byte) 1);
             device = devices.saveDevice(null, deviceRequest);
-            task = tasks.createTask(new CollectTaskRequest(device.getId(), "历史测试任务",
-                    200, 2000, 0, (byte) 1));
+            task = tasks.createTask(new CollectTaskRequest(device.getId(), "历史测试任务", 200, 2000, 0, (byte) 1));
             PointRequest request = new PointRequest("VOLTAGE", "电压", task.getId(), 3, 0, "UINT16", "ABCD",
                     new BigDecimal("0.1"), BigDecimal.ZERO, "V", (byte) 1, (byte) 0);
             point = points.createPoint(device.getId(), request);
             scheduler.reconcile(List.of(task));
             // 等待上限短于凑批超时，必须由两轮采集达到条数阈值后异步提交。
-            List<PointSample> samples = await().atMost(8, TimeUnit.SECONDS).until(
-                    () -> history.findByPoint(point.getId(), LocalDateTime.of(1970, 1, 1, 0, 0),
+            List<PointSample> samples = await().atMost(8, TimeUnit.SECONDS)
+                    .until(() -> history.findByPoint(point.getId(), LocalDateTime.of(1970, 1, 1, 0, 0),
                             LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS).plus(1, ChronoUnit.MILLIS), 0, 2),
-                    (List<PointSample> result) -> result.size() == 2);
+                            (List<PointSample> result) -> result.size() == 2);
             assertThat(samples).extracting(PointSample::sampleId).doesNotHaveDuplicates();
             for (PointSample sample : samples) {
                 assertThat(sample.quality()).isEqualTo(PointSample.Quality.GOOD);
@@ -88,7 +86,8 @@ class CollectionHistoryIT {
         workers.shutdown();
         writer.stop();
         if (point != null) {
-            jdbc.update("DELETE FROM iot_point_history WHERE device_id = ? AND point_id = ?", device.getId(), point.getId());
+            jdbc.update("DELETE FROM iot_point_history WHERE device_id = ? AND point_id = ?", device.getId(),
+                    point.getId());
             points.deletePoint(point.getId());
         }
         if (task != null) {

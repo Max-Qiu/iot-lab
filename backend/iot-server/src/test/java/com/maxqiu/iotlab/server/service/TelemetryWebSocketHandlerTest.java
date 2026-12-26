@@ -96,11 +96,11 @@ class TelemetryWebSocketHandlerTest {
         prepareDevice();
         // 用受控时间戳覆盖过期边界，无需等待采集周期。
         long nowMs = System.currentTimeMillis();
-        LatestPointValue fresh = new LatestPointValue(BigDecimal.ZERO, null, nowMs, nowMs,
-                PointSample.Quality.GOOD, null, null);
+        LatestPointValue fresh = new LatestPointValue(BigDecimal.ZERO, null, nowMs, nowMs, PointSample.Quality.GOOD,
+                null, null);
         long oldMs = nowMs - 60000;
-        LatestPointValue expired = new LatestPointValue(BigDecimal.ZERO, null, oldMs, oldMs,
-                PointSample.Quality.GOOD, null, null);
+        LatestPointValue expired = new LatestPointValue(BigDecimal.ZERO, null, oldMs, oldMs, PointSample.Quality.GOOD,
+                null, null);
         when(latest.read(1L, List.of(101L))).thenReturn(Map.of(101L, fresh));
         JsonNode first = nextFrame(frames);
         assertThat(first.at("/latest/0/quality").asString()).isEqualTo("GOOD");
@@ -133,7 +133,8 @@ class TelemetryWebSocketHandlerTest {
         WebSocketSession client = subscribe("?deviceId=5", new LinkedBlockingQueue<>());
         handler.handleMessage(client, new TextMessage("采集"));
         verify(client).close(CloseStatus.POLICY_VIOLATION);
-        for (String query : List.of("?deviceId=0", "?deviceId=1&deviceId=2", "?deviceId=9999999999999999999", "?id=7")) {
+        for (String query : List.of("?deviceId=0", "?deviceId=1&deviceId=2", "?deviceId=9999999999999999999",
+                "?id=7")) {
             WebSocketSession invalid = subscribe(query, new LinkedBlockingQueue<>());
             verify(invalid).close(CloseStatus.POLICY_VIOLATION);
         }

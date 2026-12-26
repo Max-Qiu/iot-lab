@@ -66,8 +66,8 @@ final class TestMeter implements AutoCloseable {
             DataOutputStream output = new DataOutputStream(socket.getOutputStream());
             while (!server.isClosed()) {
                 int transaction = input.readUnsignedShort();
-                if (input.readUnsignedShort() != 0 || input.readUnsignedShort() != 6
-                        || input.readUnsignedByte() != 1 || input.readUnsignedByte() != 3) {
+                if (input.readUnsignedShort() != 0 || input.readUnsignedShort() != 6 || input.readUnsignedByte() != 1
+                        || input.readUnsignedByte() != 3) {
                     throw new IllegalArgumentException("预期 Unit ID 1 的 FC03 请求");
                 }
                 int address = input.readUnsignedShort();

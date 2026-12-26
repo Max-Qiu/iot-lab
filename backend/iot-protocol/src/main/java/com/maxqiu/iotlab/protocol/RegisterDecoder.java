@@ -52,7 +52,7 @@ public final class RegisterDecoder {
 
     /** 工程值 = 解码值 × 比例 + 偏移量。保留运算精度，显示时再按点位要求取舍小数位。 */
     public static BigDecimal decodeNumber(byte[] wireBytes, ModbusDataType dataType, ModbusByteOrder byteOrder,
-                                          BigDecimal scaleFactor, BigDecimal valueOffset) {
+            BigDecimal scaleFactor, BigDecimal valueOffset) {
         Objects.requireNonNull(scaleFactor, "比例不能为空");
         Objects.requireNonNull(valueOffset, "偏移量不能为空");
         BigDecimal rawValue = decodeNumber(wireBytes, dataType, byteOrder);

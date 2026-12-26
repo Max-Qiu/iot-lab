@@ -85,10 +85,8 @@ class SimulatorWritePolicyTest {
 
     static Stream<Consumer<IotDevice>> invalidDevices() {
         return Stream.of((IotDevice device) -> device.setEnabled((byte) 0),
-                (IotDevice device) -> device.setHost("localhost"),
-                (IotDevice device) -> device.setPort(502),
-                (IotDevice device) -> device.setUnitId(2),
-                (IotDevice device) -> device.setDeviceCode("OTHER"),
+                (IotDevice device) -> device.setHost("localhost"), (IotDevice device) -> device.setPort(502),
+                (IotDevice device) -> device.setUnitId(2), (IotDevice device) -> device.setDeviceCode("OTHER"),
                 (IotDevice device) -> device.setDeviceType("METER"));
     }
 
@@ -100,16 +98,11 @@ class SimulatorWritePolicyTest {
     }
 
     static Stream<Consumer<IotPoint>> invalidPoints() {
-        return Stream.of((IotPoint point) -> point.setDeviceId(1L),
-                (IotPoint point) -> point.setPointCode("OTHER"),
-                (IotPoint point) -> point.setEnabled((byte) 0),
-                (IotPoint point) -> point.setWritable((byte) 0),
-                (IotPoint point) -> point.setRegisterAddress(0),
-                (IotPoint point) -> point.setFunctionCode(4),
-                (IotPoint point) -> point.setDataType("INT16"),
-                (IotPoint point) -> point.setByteOrder("CDAB"),
-                (IotPoint point) -> point.setUnit("V"),
-                (IotPoint point) -> point.setScaleFactor(BigDecimal.ONE),
+        return Stream.of((IotPoint point) -> point.setDeviceId(1L), (IotPoint point) -> point.setPointCode("OTHER"),
+                (IotPoint point) -> point.setEnabled((byte) 0), (IotPoint point) -> point.setWritable((byte) 0),
+                (IotPoint point) -> point.setRegisterAddress(0), (IotPoint point) -> point.setFunctionCode(4),
+                (IotPoint point) -> point.setDataType("INT16"), (IotPoint point) -> point.setByteOrder("CDAB"),
+                (IotPoint point) -> point.setUnit("V"), (IotPoint point) -> point.setScaleFactor(BigDecimal.ONE),
                 (IotPoint point) -> point.setValueOffset(BigDecimal.ONE),
                 (IotPoint point) -> point.setCollectTaskId(null));
     }

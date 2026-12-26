@@ -24,8 +24,8 @@ class AlarmControllerTest {
             .setControllerAdvice(new ApiExceptionHandler()).build();
 
     @ParameterizedTest
-    @ValueSource(strings = {"status=ACKNOWLEDGED", "deviceId=-1", "pointId=0", "acknowledged=nope",
-            "page=0", "size=0", "size=101", "page=bad"})
+    @ValueSource(strings = {"status=ACKNOWLEDGED", "deviceId=-1", "pointId=0", "acknowledged=nope", "page=0", "size=0",
+            "size=101", "page=bad"})
     void rejectsInvalidFilters(String query) throws Exception {
         mvc.perform(get("/api/alarms?" + query)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));

@@ -22,36 +22,13 @@ import com.maxqiu.iotlab.server.entity.IotPoint;
  * @param enabled 是否启用，1 是，0 否
  * @param writable 是否允许写入，1 是，0 否
  */
-public record IotPointVO(
-        Long id,
-        Long deviceId,
-        Long collectTaskId,
-        String pointCode,
-        String pointName,
-        Integer functionCode,
-        Integer registerAddress,
-        String dataType,
-        String byteOrder,
-        BigDecimal scaleFactor,
-        BigDecimal valueOffset,
-        String unit,
-        Byte enabled,
-        Byte writable) {
+public record IotPointVO(Long id, Long deviceId, Long collectTaskId, String pointCode, String pointName,
+        Integer functionCode, Integer registerAddress, String dataType, String byteOrder, BigDecimal scaleFactor,
+        BigDecimal valueOffset, String unit, Byte enabled, Byte writable) {
     public static IotPointVO from(IotPoint point) {
-        return new IotPointVO(
-                point.getId(),
-                point.getDeviceId(),
-                point.getCollectTaskId(),
-                point.getPointCode(),
-                point.getPointName(),
-                point.getFunctionCode(),
-                point.getRegisterAddress(),
-                point.getDataType(),
-                point.getByteOrder(),
-                point.getScaleFactor(),
-                point.getValueOffset(),
-                point.getUnit(),
-                point.getEnabled(),
-                point.getWritable());
+        return new IotPointVO(point.getId(), point.getDeviceId(), point.getCollectTaskId(), point.getPointCode(),
+                point.getPointName(), point.getFunctionCode(), point.getRegisterAddress(), point.getDataType(),
+                point.getByteOrder(), point.getScaleFactor(), point.getValueOffset(), point.getUnit(),
+                point.getEnabled(), point.getWritable());
     }
 }

@@ -81,8 +81,8 @@ class AlarmEvaluationIT {
         long high = rule(">", "80", "75", true);
         long low = rule("<", "10", "15", true);
         long disabled = rule(">", "60", "50", false);
-        alarms.evaluate(List.of(value(0, "9"), value(1, "12"), value(2, "15"),
-                value(3, "83"), value(4, "9"), value(5, "10")));
+        alarms.evaluate(
+                List.of(value(0, "9"), value(1, "12"), value(2, "15"), value(3, "83"), value(4, "9"), value(5, "10")));
 
         assertThat(count(disabled)).isZero();
         assertThat(rules.getById(disabled).getLastEvaluatedAt()).isNull();
@@ -102,8 +102,7 @@ class AlarmEvaluationIT {
         alarms.evaluate(List.of(value(11, "81"), value(13, "79")));
         alarms.evaluate(List.of(value(12, "70"), value(13, "74"),
                 PointSample.bad(6, pointId, null, time(14), PointSample.FailureType.TIMEOUT, "超时"),
-                PointSample.good(6, pointId, false, "00", time(15)),
-                value(16, "1.4E-45"), value(17, "-3.4E+38")));
+                PointSample.good(6, pointId, false, "00", time(15)), value(16, "1.4E-45"), value(17, "-3.4E+38")));
         assertThat(events.getActiveByRuleId(id).getTriggeredAt()).isEqualTo(time(11));
         assertThat(rules.getById(id).getLastEvaluatedAt()).isEqualTo(time(13));
     }

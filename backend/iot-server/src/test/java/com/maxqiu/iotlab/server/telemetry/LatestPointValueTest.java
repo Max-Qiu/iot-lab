@@ -28,8 +28,7 @@ class LatestPointValueTest {
 
     @Test
     void staleWithoutFurtherAttemptsOrActiveTask() {
-        LatestPointValue state = new LatestPointValue(null, false, 1000L, 1000L,
-                PointSample.Quality.GOOD, null, null);
+        LatestPointValue state = new LatestPointValue(null, false, 1000L, 1000L, PointSample.Quality.GOOD, null, null);
         assertThat(state.qualityAt(2000, 200)).isEqualTo(Quality.GOOD);
         assertThat(state.qualityAt(2001, 200)).isEqualTo(Quality.STALE);
         assertThat(state.qualityAt(1000, null)).isEqualTo(Quality.STALE);
@@ -39,8 +38,8 @@ class LatestPointValueTest {
 
     @Test
     void firstFailureHasNoInventedValue() {
-        LatestPointValue state = new LatestPointValue(null, null, null, 1000L,
-                PointSample.Quality.BAD, PointSample.FailureType.CONNECTION, "建连失败");
+        LatestPointValue state = new LatestPointValue(null, null, null, 1000L, PointSample.Quality.BAD,
+                PointSample.FailureType.CONNECTION, "建连失败");
         assertThat(state.lastGoodValue()).isNull();
         assertThat(state.qualityAt(1000, 200)).isEqualTo(Quality.BAD);
         assertThat(state.qualityAt(2001, 200)).isEqualTo(Quality.STALE);
@@ -54,7 +53,8 @@ class LatestPointValueTest {
         TelemetryService service = new TelemetryService(writer, latest, alarms);
         LocalDateTime collectedAt = LocalDateTime.of(2026, 1, 1, 0, 0);
         List<PointSample> first = List.of(PointSample.good(1, 101, BigDecimal.ONE, "00 01", collectedAt));
-        List<PointSample> second = List.of(PointSample.good(1, 101, BigDecimal.ZERO, "00 00", collectedAt.plusSeconds(1)));
+        List<PointSample> second = List
+                .of(PointSample.good(1, 101, BigDecimal.ZERO, "00 00", collectedAt.plusSeconds(1)));
         doThrow(new IllegalStateException("模拟 Redis 更新失败")).when(latest).update(first);
         doThrow(new IllegalStateException("模拟告警判定失败")).when(alarms).evaluate(first);
         service.accept(first);

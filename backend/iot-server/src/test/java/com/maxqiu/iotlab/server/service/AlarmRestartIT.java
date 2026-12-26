@@ -60,8 +60,8 @@ class AlarmRestartIT {
                 when(first.getBean(MeterReadService.class).collect(pointId)).thenReturn(attempt);
                 first.getBean(CollectionScheduler.class).reconcile(List.of(task));
                 IotAlarmEventService events = first.getBean(IotAlarmEventService.class);
-                IotAlarmEvent active = await().atMost(5, TimeUnit.SECONDS).until(
-                        () -> events.getActiveByRuleId(rule.getId()), (IotAlarmEvent event) -> event != null);
+                IotAlarmEvent active = await().atMost(5, TimeUnit.SECONDS)
+                        .until(() -> events.getActiveByRuleId(rule.getId()), (IotAlarmEvent event) -> event != null);
                 eventId = active.getId();
             } catch (Exception | AssertionError failure) {
                 first.getBean(CollectionScheduler.class).stop();
@@ -84,8 +84,8 @@ class AlarmRestartIT {
                 deliverTwice(alarms, sample(4, "82"));
                 assertThat(events.getActiveByRuleId(rule.getId()).getId()).isNotEqualTo(eventId);
                 JdbcTemplate jdbc = second.getBean(JdbcTemplate.class);
-                assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM iot_alarm_event WHERE rule_id = ?",
-                        Integer.class, rule.getId())).isEqualTo(2);
+                assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM iot_alarm_event WHERE rule_id = ?", Integer.class,
+                        rule.getId())).isEqualTo(2);
             } finally {
                 cleanUp(second, rule.getId());
             }

@@ -125,8 +125,8 @@ class DeviceSessionManagerTest {
     @EnumSource(ProtocolException.Kind.class)
     void onlyDeviceExceptionResponseKeepsConnection(ProtocolException.Kind kind) throws ProtocolException {
         ProtocolException failure = new ProtocolException(kind, "模拟采集异常", null);
-        assertSame(failure, assertThrows(ProtocolException.class, () ->
-                sessions.execute(1L, 2000, Mode.TASK, (ProtocolClient client) -> {
+        assertSame(failure, assertThrows(ProtocolException.class,
+                () -> sessions.execute(1L, 2000, Mode.TASK, (ProtocolClient client) -> {
                     throw failure;
                 })));
         assertTrue(read(1L));
@@ -142,8 +142,8 @@ class DeviceSessionManagerTest {
         CountDownLatch started = new CountDownLatch(1);
         CountDownLatch finish = new CountDownLatch(1);
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            Future<Boolean> slow = executor.submit(() -> sessions.execute(1L, 2000, Mode.TASK,
-                    (ProtocolClient client) -> {
+            Future<Boolean> slow = executor
+                    .submit(() -> sessions.execute(1L, 2000, Mode.TASK, (ProtocolClient client) -> {
                         started.countDown();
                         try {
                             return finish.await(5, TimeUnit.SECONDS);

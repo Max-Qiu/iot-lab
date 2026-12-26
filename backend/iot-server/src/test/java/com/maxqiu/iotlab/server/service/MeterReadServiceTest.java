@@ -183,8 +183,8 @@ class MeterReadServiceTest {
         configureMeter(1502);
         IotPoint temperature = point(103, "TEMP", 4, 0, "1", "℃");
         temperature.setDataType("FLOAT32");
-        when(points.listEnabledForTask(1L, 10L)).thenReturn(List.of(
-                point(101, "VOLTAGE", 3, 0, "0.1", "V"), temperature));
+        when(points.listEnabledForTask(1L, 10L))
+                .thenReturn(List.of(point(101, "VOLTAGE", 3, 0, "0.1", "V"), temperature));
         when(factory.open("127.0.0.1", 1502, 1, 3000)).thenReturn(client);
         ProtocolException illegalAddress = new ProtocolException(ProtocolException.Kind.DEVICE_RESPONSE, "0x02", null);
         when(client.read(any(ReadBlock.class))).thenThrow(illegalAddress).thenReturn(HEX.parseHex("7f c0 00 00"));
@@ -269,8 +269,8 @@ class MeterReadServiceTest {
     @Test
     void truncatedResponseDistinguishesUnreadPointsAfterReordering() throws ProtocolException {
         configureMeter(1502);
-        when(points.listEnabledForTask(1L, 10L)).thenReturn(List.of(
-                point(103, "TEMP", 4, 0, "1", "℃"), point(102, "CURRENT", 3, 1, "0.01", "A")));
+        when(points.listEnabledForTask(1L, 10L))
+                .thenReturn(List.of(point(103, "TEMP", 4, 0, "1", "℃"), point(102, "CURRENT", 3, 1, "0.01", "A")));
         when(factory.open("127.0.0.1", 1502, 1, 3000)).thenReturn(client);
         when(client.read(any(ReadBlock.class))).thenReturn(new byte[]{1});
         CollectionAttempt attempt = service.collect(10L);
@@ -305,7 +305,7 @@ class MeterReadServiceTest {
     @Test
     void retriesWholeRoundOnNewSocketBeforeNextPeriod() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-             DeviceSessionManager manager = new DeviceSessionManager(devices, ModbusReader::new)) {
+                DeviceSessionManager manager = new DeviceSessionManager(devices, ModbusReader::new)) {
             server.setSoTimeout(6000);
             configureMeter(server.getLocalPort());
             IotCollectTask task = tasks.requireTask(10L);
@@ -340,7 +340,8 @@ class MeterReadServiceTest {
                     exchange(recovered, "04 00 00 00 01", "04 02 00 19");
                     List<PointSample> readings = result.get(3, TimeUnit.SECONDS);
                     assertEquals(3, readings.size());
-                    assertTrue(readings.stream().allMatch((PointSample sample) -> sample.quality() == PointSample.Quality.GOOD));
+                    assertTrue(readings.stream()
+                            .allMatch((PointSample sample) -> sample.quality() == PointSample.Quality.GOOD));
                     assertEquals(new BigDecimal("220.5"), readings.getFirst().value());
                     assertEquals(new BigDecimal("5.23"), readings.getLast().value());
                     ArgumentCaptor<DeviceReadState> states = ArgumentCaptor.forClass(DeviceReadState.class);
@@ -359,8 +360,8 @@ class MeterReadServiceTest {
     @Test
     void reconnectsOnNextRoundAfterPeerDropsRequest() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-             ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
-             DeviceSessionManager manager = new DeviceSessionManager(devices, ModbusReader::new)) {
+                ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+                DeviceSessionManager manager = new DeviceSessionManager(devices, ModbusReader::new)) {
             server.setSoTimeout(6000);
             configureMeter(server.getLocalPort());
             Future<Void> simulator = executor.submit(() -> {
@@ -388,7 +389,7 @@ class MeterReadServiceTest {
     @Test
     void reusesOneTcpConnectionAcrossTwoRoundsAndRestoresMixedFunctionOrder() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-             ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+                ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             server.setSoTimeout(5000);
             configureMeter(server.getLocalPort());
             Future<Void> simulator = executor.submit(() -> {
@@ -410,11 +411,9 @@ class MeterReadServiceTest {
                 assertEquals(results, tcpService.execute(10L));
             }
             simulator.get();
-            assertEquals(List.of(
-                    new ReadingVO(101, "VOLTAGE", 3, 0, "08 9D", new BigDecimal("220.5"), "V"),
+            assertEquals(List.of(new ReadingVO(101, "VOLTAGE", 3, 0, "08 9D", new BigDecimal("220.5"), "V"),
                     new ReadingVO(103, "TEMP", 4, 0, "00 19", new BigDecimal("25"), "℃"),
-                    new ReadingVO(102, "CURRENT", 3, 1, "02 0B", new BigDecimal("5.23"), "A")
-            ), results);
+                    new ReadingVO(102, "CURRENT", 3, 1, "02 0B", new BigDecimal("5.23"), "A")), results);
         }
     }
 
@@ -434,10 +433,8 @@ class MeterReadServiceTest {
         when(tasks.requireTask(10L)).thenReturn(task);
 
         // 数据库按地址、ID 排序，两个相邻的 FC03 点位之间插入一个 FC04 点位。
-        when(points.listEnabledForTask(1L, 10L)).thenReturn(List.of(
-                point(101, "VOLTAGE", 3, 0, "0.1", "V"),
-                point(103, "TEMP", 4, 0, "1", "℃"),
-                point(102, "CURRENT", 3, 1, "0.01", "A")));
+        when(points.listEnabledForTask(1L, 10L)).thenReturn(List.of(point(101, "VOLTAGE", 3, 0, "0.1", "V"),
+                point(103, "TEMP", 4, 0, "1", "℃"), point(102, "CURRENT", 3, 1, "0.01", "A")));
     }
 
     private static IotPoint point(long id, String code, int functionCode, int address, String scale, String unit) {

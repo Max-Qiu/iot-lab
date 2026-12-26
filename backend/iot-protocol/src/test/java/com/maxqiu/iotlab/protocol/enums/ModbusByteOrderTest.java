@@ -20,15 +20,10 @@ class ModbusByteOrderTest {
      * 前四组使用互不相同的字节，便于区分交换两个寄存器（CDAB）和交换字内字节（BADC）。
      */
     @ParameterizedTest
-    @CsvSource({
-            "ABCD, 12 34 56 78, 12 34 56 78",
-            "CDAB, 56 78 12 34, 12 34 56 78",
-            "BADC, 34 12 78 56, 12 34 56 78",
+    @CsvSource({"ABCD, 12 34 56 78, 12 34 56 78", "CDAB, 56 78 12 34, 12 34 56 78", "BADC, 34 12 78 56, 12 34 56 78",
             "DCBA, 78 56 34 12, 12 34 56 78",
             // 学习笔记中的累计电量 123456 和浮点数 25.5，均为低字在前。
-            "CDAB, E2 40 00 01, 00 01 E2 40",
-            "CDAB, 00 00 41 CC, 41 CC 00 00"
-    })
+            "CDAB, E2 40 00 01, 00 01 E2 40", "CDAB, 00 00 41 CC, 41 CC 00 00"})
     void restoresAbcdWithoutChangingInput(ModbusByteOrder order, String wireHex, String expectedHex) {
         byte[] wireBytes = HEX.parseHex(wireHex);
         byte[] restored = order.toAbcd(wireBytes);

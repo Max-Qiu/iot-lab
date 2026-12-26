@@ -2,11 +2,7 @@ package com.maxqiu.iotlab.protocol.enums;
 
 /** 设备手册中单个点位的数据类型，括号内为该值占用的位数。 */
 public enum ModbusDataType {
-    BOOL(1),
-    INT16(16),
-    UINT16(16),
-    UINT32(32),
-    FLOAT32(32);
+    BOOL(1), INT16(16), UINT16(16), UINT32(32), FLOAT32(32);
 
     private final int bitCount;
 

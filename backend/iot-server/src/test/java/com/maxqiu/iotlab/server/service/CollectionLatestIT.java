@@ -38,9 +38,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 /** 退避长于五个周期，验证没有新样本时查询结果仍会过期。 */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
-        "iot.collection.enabled=false", "iot.collection.initial-backoff-ms=3000", "iot.history.max-wait-ms=100"
-})
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {"iot.collection.enabled=false",
+        "iot.collection.initial-backoff-ms=3000", "iot.history.max-wait-ms=100"})
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @RequiredArgsConstructor
 @DirtiesContext
@@ -63,12 +62,12 @@ class CollectionLatestIT {
     @Test
     void retainsVoltageDuringTimeoutAndRecoversAfterBackoff() throws Exception {
         try (TestMeter meter = new TestMeter()) {
-            DeviceRequest request = new DeviceRequest("W4_" + UUID.randomUUID(), "最新值测试电表",
-                    "METER", "127.0.0.1", meter.start(), 1, (byte) 1);
+            DeviceRequest request = new DeviceRequest("W4_" + UUID.randomUUID(), "最新值测试电表", "METER", "127.0.0.1",
+                    meter.start(), 1, (byte) 1);
             device = devices.saveDevice(null, request);
             task = tasks.createTask(new CollectTaskRequest(device.getId(), "电压采集", 400, 300, 0, (byte) 1));
-            point = points.createPoint(device.getId(), new PointRequest("VOLTAGE", "电压", task.getId(),
-                    3, 0, "UINT16", "ABCD", new BigDecimal("0.1"), BigDecimal.ZERO, "V", (byte) 1, (byte) 0));
+            point = points.createPoint(device.getId(), new PointRequest("VOLTAGE", "电压", task.getId(), 3, 0, "UINT16",
+                    "ABCD", new BigDecimal("0.1"), BigDecimal.ZERO, "V", (byte) 1, (byte) 0));
             assertThat(read().latest()).isNull();
             scheduler.reconcile(List.of(task));
             LatestPointValue good = awaitQuality(Quality.GOOD);
@@ -90,9 +89,10 @@ class CollectionLatestIT {
             LocalDateTime end = LocalDateTime.ofInstant(Instant.ofEpochMilli(recovered.lastAttemptAtMs() + 1),
                     ZoneId.systemDefault());
             await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
-                List<PointSample> samples = history.findByPoint(point.getId(), LocalDateTime.of(1970, 1, 1, 0, 0), end, 0, 20);
-                assertThat(samples).extracting(PointSample::quality)
-                        .containsSubsequence(PointSample.Quality.GOOD, PointSample.Quality.BAD, PointSample.Quality.GOOD);
+                List<PointSample> samples = history.findByPoint(point.getId(), LocalDateTime.of(1970, 1, 1, 0, 0), end,
+                        0, 20);
+                assertThat(samples).extracting(PointSample::quality).containsSubsequence(PointSample.Quality.GOOD,
+                        PointSample.Quality.BAD, PointSample.Quality.GOOD);
             });
         }
     }
@@ -113,8 +113,8 @@ class CollectionLatestIT {
         workers.shutdown();
         writer.stop();
         if (point != null) {
-            jdbc.update("DELETE FROM iot_point_history WHERE device_id = ? AND point_id = ?",
-                    device.getId(), point.getId());
+            jdbc.update("DELETE FROM iot_point_history WHERE device_id = ? AND point_id = ?", device.getId(),
+                    point.getId());
             points.deletePoint(point.getId());
         }
         if (task != null) {

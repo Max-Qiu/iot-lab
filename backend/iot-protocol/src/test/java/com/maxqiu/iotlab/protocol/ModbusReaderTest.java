@@ -37,7 +37,7 @@ class ModbusReaderTest {
     @Test
     void readsBitsAndRegistersOnOneConnection() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-             ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+                ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             server.setSoTimeout(3000);
             Future<Void> simulator = executor.submit(() -> {
                 try (Socket socket = server.accept()) {
@@ -51,8 +51,10 @@ class ModbusReaderTest {
                 return null;
             });
             try (ProtocolClient reader = factory.open("127.0.0.1", server.getLocalPort(), 7, 2000)) {
-                ModbusReadSpec coil = new ModbusReadSpec(FunctionCode.READ_COILS, 7, ModbusDataType.BOOL, null, null, null);
-                ModbusReadSpec input = new ModbusReadSpec(FunctionCode.READ_DISCRETE_INPUTS, 8, ModbusDataType.BOOL, null, null, null);
+                ModbusReadSpec coil = new ModbusReadSpec(FunctionCode.READ_COILS, 7, ModbusDataType.BOOL, null, null,
+                        null);
+                ModbusReadSpec input = new ModbusReadSpec(FunctionCode.READ_DISCRETE_INPUTS, 8, ModbusDataType.BOOL,
+                        null, null, null);
                 ModbusReadSpec holding = new ModbusReadSpec(FunctionCode.READ_HOLDING_REGISTERS, 9,
                         ModbusDataType.INT16, ModbusByteOrder.ABCD, new BigDecimal("0.1"), BigDecimal.ZERO);
                 ModbusReadSpec registers = new ModbusReadSpec(FunctionCode.READ_INPUT_REGISTERS, 10,
@@ -78,7 +80,7 @@ class ModbusReaderTest {
     @Test
     void verifiesSingleRegisterInWireOrderOnTheSameConnection() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-             ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+                ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             server.setSoTimeout(3000);
             Future<Void> simulator = executor.submit(() -> {
                 try (Socket socket = server.accept()) {
@@ -98,17 +100,12 @@ class ModbusReaderTest {
     }
 
     @ParameterizedTest
-    @CsvSource({
-            "06 00 00 03 57, , INVALID_RESPONSE",
-            "06 00 01 03 58, , INVALID_RESPONSE",
-            "06 00 01 03 57 00, , INVALID_RESPONSE",
-            "86 03, , DEVICE_RESPONSE",
-            "06 00 01 03 57, 03 02 00 FA, INVALID_RESPONSE",
-            "06 00 01 03 57, 83 02, DEVICE_RESPONSE"
-    })
+    @CsvSource({"06 00 00 03 57, , INVALID_RESPONSE", "06 00 01 03 58, , INVALID_RESPONSE",
+            "06 00 01 03 57 00, , INVALID_RESPONSE", "86 03, , DEVICE_RESPONSE",
+            "06 00 01 03 57, 03 02 00 FA, INVALID_RESPONSE", "06 00 01 03 57, 83 02, DEVICE_RESPONSE"})
     void rejectsWrongEchoOrReadback(String echo, String readback, ProtocolException.Kind expected) throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-             ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+                ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             server.setSoTimeout(3000);
             Future<Void> simulator = executor.submit(() -> {
                 try (Socket socket = server.accept()) {
@@ -135,8 +132,8 @@ class ModbusReaderTest {
     @Test
     void writeTimeoutDoesNotRetry() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-             ModbusReader reader = new ModbusReader("127.0.0.1", server.getLocalPort(), 7, 500);
-             Socket socket = server.accept()) {
+                ModbusReader reader = new ModbusReader("127.0.0.1", server.getLocalPort(), 7, 500);
+                Socket socket = server.accept()) {
             socket.setSoTimeout(2000);
             ProtocolException failure = assertThrows(ProtocolException.class,
                     () -> reader.writeSingleRegisterAndVerify(1, 855));
@@ -168,7 +165,7 @@ class ModbusReaderTest {
     void classifiesTimeoutWithoutLosingDriverCause() throws Exception {
         // 允许 TCP 握手但不发送任何响应，确保超时发生在读取阶段。
         try (ServerSocket silent = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-             ProtocolClient client = factory.open("127.0.0.1", silent.getLocalPort(), 7, 500)) {
+                ProtocolClient client = factory.open("127.0.0.1", silent.getLocalPort(), 7, 500)) {
             ModbusReadSpec coil = new ModbusReadSpec(FunctionCode.READ_COILS, 0, ModbusDataType.BOOL, null, null, null);
             ProtocolException failure = assertThrows(ProtocolException.class, () -> client.read(coil));
             assertEquals(ProtocolException.Kind.TIMEOUT, failure.getKind());

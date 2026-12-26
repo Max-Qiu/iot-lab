@@ -49,10 +49,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 /** 仅在专用演示库和新启动的温控器上显式运行。真实 HTTP、自动采集和写入共用同一服务实例。 */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "server.address=127.0.0.1", "iot.collection.enabled=false", "iot.history.max-wait-ms=100",
-        "iot.control.username=week06-operator", "iot.control.writable=false"
-})
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {"server.address=127.0.0.1",
+        "iot.collection.enabled=false", "iot.history.max-wait-ms=100", "iot.control.username=week06-operator",
+        "iot.control.writable=false"})
 @EnabledIfEnvironmentVariable(named = "SPRING_DATASOURCE_URL", matches = "jdbc:mysql://[^/]+/iot_lab_week06(\\?.*)?")
 @EnabledIfEnvironmentVariable(named = "SPRING_DATA_REDIS_DATABASE", matches = "[1-9][0-9]*")
 @MockitoSpyBean(types = TemperatureSetpointWriter.class)
@@ -162,8 +161,8 @@ class Week06AcceptanceIT {
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Future<Integer>> responses = new ArrayList<>();
             for (int index = 0; index < CLIENTS; index++) {
-                responses.add(executor.submit(() -> submit("heat", token, 66001, SETPOINT, "85.5")
-                        .getStatusCode().value()));
+                responses.add(
+                        executor.submit(() -> submit("heat", token, 66001, SETPOINT, "85.5").getStatusCode().value()));
             }
             for (Future<Integer> response : responses) {
                 codes.add(response.get(10, TimeUnit.SECONDS));
@@ -179,16 +178,16 @@ class Week06AcceptanceIT {
     }
 
     private void checkAlarm(long previous) {
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() ->
-                assertThat(alarms("&status=ACTIVE").required("total").asLong()).isOne());
+        await().atMost(5, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertThat(alarms("&status=ACTIVE").required("total").asLong()).isOne());
         JsonNode active = singleEvent("&status=ACTIVE&acknowledged=false");
         long eventId = active.required("id").asLong();
         assertThat(active.required("triggerValue").asDouble()).isGreaterThan(80);
         log.info("第六周验收，触发 {}", active);
         String path = "/api/alarms/" + eventId + "/acknowledge";
         for (int attempt = 0; attempt < 2; attempt++) {
-            int code = http.post().uri(path).body(Map.of("acknowledgedBy", "验收员"))
-                    .retrieve().toBodilessEntity().getStatusCode().value();
+            int code = http.post().uri(path).body(Map.of("acknowledgedBy", "验收员")).retrieve().toBodilessEntity()
+                    .getStatusCode().value();
             assertThat(code).isEqualTo(204);
         }
         JsonNode confirmed = singleEvent("&status=ACTIVE&acknowledged=true");
@@ -207,13 +206,14 @@ class Week06AcceptanceIT {
 
         write("boundary", "75.0");
         awaitTemperature(75.0);
-        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() ->
-                assertThat(alarms("&status=ACTIVE").required("total").asLong()).isZero());
+        await().atMost(5, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertThat(alarms("&status=ACTIVE").required("total").asLong()).isZero());
         JsonNode recovered = alarms("").required("records").required(0);
         assertThat(recovered.required("id").asLong()).isEqualTo(eventId);
         assertThat(recovered.required("status").asString()).isEqualTo("RECOVERED");
         assertThat(recovered.required("recoveredValue").asDouble()).isEqualTo(75.0);
-        assertThat(recovered.required("recoveredAt").asString()).isGreaterThan(active.required("triggeredAt").asString());
+        assertThat(recovered.required("recoveredAt").asString())
+                .isGreaterThan(active.required("triggeredAt").asString());
         assertThat(recovered.required("acknowledgedAt")).isEqualTo(confirmed.required("acknowledgedAt"));
         assertThat(recovered.required("acknowledgedBy").asString()).isEqualTo("验收员");
         log.info("第六周验收，恢复 {}", recovered);
@@ -226,8 +226,8 @@ class Week06AcceptanceIT {
         ArgumentCaptor<BigDecimal> targets = ArgumentCaptor.forClass(BigDecimal.class);
         verify(writer, times(4)).writeAndVerify(targets.capture(), eq(1000));
         verifyNoMoreInteractions(writer);
-        assertThat(targets.getAllValues()).extracting(BigDecimal::toPlainString)
-                .containsExactly("85.5", "78.0", "75.0", "25.0");
+        assertThat(targets.getAllValues()).extracting(BigDecimal::toPlainString).containsExactly("85.5", "78.0", "75.0",
+                "25.0");
         log.info("第六周验收，新增审计 13 条，写入入口调用顺序 {}，结束时无活动告警", targets.getAllValues());
     }
 
@@ -278,7 +278,8 @@ class Week06AcceptanceIT {
         if (credential != null) {
             request.header("Authorization", "Bearer " + credential);
         }
-        return request.body(Map.of("requestId", runId + "-" + name, "pointId", pointId,
-                "targetValue", new BigDecimal(value))).retrieve().toEntity(JsonNode.class);
+        return request
+                .body(Map.of("requestId", runId + "-" + name, "pointId", pointId, "targetValue", new BigDecimal(value)))
+                .retrieve().toEntity(JsonNode.class);
     }
 }

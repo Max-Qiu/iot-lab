@@ -25,24 +25,23 @@ import com.maxqiu.iotlab.server.telemetry.PointSample;
  * @param failureType 最近一次尝试的失败类别，成功时为空
  * @param failureReason 最近一次尝试的失败原因，成功时为空
  */
-public record PointLatestVO(
-        long pointId, String pointCode, String pointName, String unit, Object value,
-        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime collectedAt,
-        LatestPointValue.Quality quality,
-        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime lastAttemptAt,
-        PointSample.Quality lastQuality, PointSample.FailureType failureType, String failureReason) {
+public record PointLatestVO(long pointId, String pointCode, String pointName, String unit, Object value,
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime collectedAt, LatestPointValue.Quality quality,
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime lastAttemptAt, PointSample.Quality lastQuality,
+        PointSample.FailureType failureType, String failureReason) {
     public static PointLatestVO from(PointReading reading) {
         LatestPointValue state = reading.latest();
         if (state == null) {
-            return new PointLatestVO(reading.pointId(), reading.pointCode(), reading.pointName(), reading.unit(),
-                    null, null, null, null, null, null, null);
+            return new PointLatestVO(reading.pointId(), reading.pointCode(), reading.pointName(), reading.unit(), null,
+                    null, null, null, null, null, null);
         }
         ZoneId zone = ZoneId.systemDefault();
-        LocalDateTime collectedAt = state.lastGoodAtMs() == null ? null
+        LocalDateTime collectedAt = state.lastGoodAtMs() == null
+                ? null
                 : LocalDateTime.ofInstant(Instant.ofEpochMilli(state.lastGoodAtMs()), zone);
         LocalDateTime lastAttemptAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(state.lastAttemptAtMs()), zone);
         return new PointLatestVO(reading.pointId(), reading.pointCode(), reading.pointName(), reading.unit(),
-                state.lastGoodValue(), collectedAt, reading.quality(), lastAttemptAt,
-                state.lastQuality(), state.failureType(), state.failureReason());
+                state.lastGoodValue(), collectedAt, reading.quality(), lastAttemptAt, state.lastQuality(),
+                state.failureType(), state.failureReason());
     }
 }

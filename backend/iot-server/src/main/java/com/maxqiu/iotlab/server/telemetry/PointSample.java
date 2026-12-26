@@ -19,8 +19,8 @@ import java.util.UUID;
  * @param failureType 失败类别，成功时为 null
  * @param failureReason 失败原因，成功时为 null
  */
-public record PointSample(UUID sampleId, long deviceId, long pointId, Object value, String raw,
-                          Quality quality, LocalDateTime collectedAt, FailureType failureType, String failureReason) {
+public record PointSample(UUID sampleId, long deviceId, long pointId, Object value, String raw, Quality quality,
+        LocalDateTime collectedAt, FailureType failureType, String failureReason) {
     public enum Quality {
         GOOD, BAD
     }
@@ -34,7 +34,8 @@ public record PointSample(UUID sampleId, long deviceId, long pointId, Object val
         Objects.requireNonNull(quality, "采集质量不能为空");
         collectedAt = collectedAt.truncatedTo(ChronoUnit.MILLIS);
         if (quality == Quality.GOOD) {
-            if (!(value instanceof BigDecimal || value instanceof Boolean) || failureType != null || failureReason != null) {
+            if (!(value instanceof BigDecimal || value instanceof Boolean) || failureType != null
+                    || failureReason != null) {
                 throw new IllegalArgumentException("有效样本必须有数值或布尔值，且不能包含失败信息");
             }
         } else if (value != null || failureType == null || failureReason == null || failureReason.isBlank()) {
@@ -46,8 +47,8 @@ public record PointSample(UUID sampleId, long deviceId, long pointId, Object val
         return new PointSample(UUID.randomUUID(), deviceId, pointId, value, raw, Quality.GOOD, collectedAt, null, null);
     }
 
-    public static PointSample bad(long deviceId, long pointId, String raw, LocalDateTime collectedAt,
-                                  FailureType type, String reason) {
+    public static PointSample bad(long deviceId, long pointId, String raw, LocalDateTime collectedAt, FailureType type,
+            String reason) {
         return new PointSample(UUID.randomUUID(), deviceId, pointId, null, raw, Quality.BAD, collectedAt, type, reason);
     }
 }

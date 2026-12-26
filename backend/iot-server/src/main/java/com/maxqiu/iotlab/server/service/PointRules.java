@@ -33,7 +33,7 @@ final class PointRules {
         } catch (IllegalArgumentException exception) {
             throw new IllegalArgumentException("不支持的数据类型或字节顺序", exception);
         }
-        return new ModbusReadSpec(function, point.getRegisterAddress(), type, order,
-                point.getScaleFactor(), point.getValueOffset());
+        return new ModbusReadSpec(function, point.getRegisterAddress(), type, order, point.getScaleFactor(),
+                point.getValueOffset());
     }
 }

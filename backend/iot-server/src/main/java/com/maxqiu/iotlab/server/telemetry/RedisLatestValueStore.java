@@ -21,8 +21,8 @@ import lombok.RequiredArgsConstructor;
 @Component
 @RequiredArgsConstructor
 public class RedisLatestValueStore {
-    private static final RedisScript<Long> UPDATE = RedisScript.of(
-            new ClassPathResource("redis/update-latest.lua"), Long.class);
+    private static final RedisScript<Long> UPDATE = RedisScript.of(new ClassPathResource("redis/update-latest.lua"),
+            Long.class);
 
     private final StringRedisTemplate redis;
     private final ObjectMapper json;

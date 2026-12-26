@@ -38,9 +38,9 @@ class MinuteStatisticsIT {
     void agreesWithKnownVoltageReadingsAndSqlAfterLateDelivery() {
         PointSample first = number(START, "220");
         PointSample bad = PointSample.bad(1, pointId, null, START.plusSeconds(20), FailureType.TIMEOUT, "响应超时");
-        history.writeBatch(List.of(first, number(START.plusSeconds(10), "222"), bad,
-                number(START.plusSeconds(40), "224"), number(START.plusSeconds(50), "226"),
-                number(START.plusSeconds(60), "230")));
+        history.writeBatch(
+                List.of(first, number(START.plusSeconds(10), "222"), bad, number(START.plusSeconds(40), "224"),
+                        number(START.plusSeconds(50), "226"), number(START.plusSeconds(60), "230")));
         LocalDateTime end = START.plusSeconds(120);
         List<PointMinuteStats> before = history.summarizeByMinute(pointId, START, end);
         assertStats(before.getFirst(), START, "220", "226", "223", 4);
@@ -59,8 +59,9 @@ class MinuteStatisticsIT {
                 FROM iot_point_history
                 WHERE point_id = ? AND collected_at >= ? AND collected_at < ? AND quality = 'GOOD'
                 GROUP BY minute_start ORDER BY minute_start
-                """, (ResultSet rows, int rowNumber) -> new PointMinuteStats(LocalDateTime.parse(rows.getString(1)),
-                rows.getBigDecimal(2), rows.getBigDecimal(3), rows.getBigDecimal(4), rows.getLong(5)),
+                """,
+                (ResultSet rows, int rowNumber) -> new PointMinuteStats(LocalDateTime.parse(rows.getString(1)),
+                        rows.getBigDecimal(2), rows.getBigDecimal(3), rows.getBigDecimal(4), rows.getLong(5)),
                 pointId, START, end);
         assertThat(sql).usingRecursiveComparison().withComparatorForType(BigDecimal::compareTo, BigDecimal.class)
                 .isEqualTo(result);
@@ -101,8 +102,8 @@ class MinuteStatisticsIT {
         return PointSample.good(1, pointId, new BigDecimal(value), null, at);
     }
 
-    private static void assertStats(PointMinuteStats stats, LocalDateTime minute, String min, String max, String average,
-                                    long count) {
+    private static void assertStats(PointMinuteStats stats, LocalDateTime minute, String min, String max,
+            String average, long count) {
         assertThat(stats.minuteStart()).isEqualTo(minute);
         assertThat(stats.minValue()).isEqualByComparingTo(min);
         assertThat(stats.maxValue()).isEqualByComparingTo(max);

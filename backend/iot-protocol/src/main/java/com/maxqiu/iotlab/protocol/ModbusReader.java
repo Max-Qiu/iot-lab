@@ -69,12 +69,12 @@ public final class ModbusReader implements ProtocolClient {
         try {
             return switch (function) {
                 case READ_COILS -> client.readCoils(unitId, new ReadCoilsRequest(address, quantity)).coils();
-                case READ_DISCRETE_INPUTS -> client.readDiscreteInputs(unitId,
-                        new ReadDiscreteInputsRequest(address, quantity)).inputs();
-                case READ_HOLDING_REGISTERS -> client.readHoldingRegisters(unitId,
-                        new ReadHoldingRegistersRequest(address, quantity)).registers();
-                case READ_INPUT_REGISTERS -> client.readInputRegisters(unitId,
-                        new ReadInputRegistersRequest(address, quantity)).registers();
+                case READ_DISCRETE_INPUTS ->
+                    client.readDiscreteInputs(unitId, new ReadDiscreteInputsRequest(address, quantity)).inputs();
+                case READ_HOLDING_REGISTERS ->
+                    client.readHoldingRegisters(unitId, new ReadHoldingRegistersRequest(address, quantity)).registers();
+                case READ_INPUT_REGISTERS ->
+                    client.readInputRegisters(unitId, new ReadInputRegistersRequest(address, quantity)).registers();
                 default -> throw new IllegalArgumentException("仅读取 FC01 至 FC04");
             };
         } catch (ModbusException exception) {
@@ -127,8 +127,8 @@ public final class ModbusReader implements ProtocolClient {
                 return new ProtocolException(Kind.INVALID_RESPONSE, "Modbus 响应与请求不符" + operation, exception);
             }
             if (cause instanceof ModbusResponseException response) {
-                String message = "设备异常响应，功能码 FC%02X，异常码 0x%02X"
-                        .formatted(response.getFunctionCode() & 0x7F, response.getExceptionCode());
+                String message = "设备异常响应，功能码 FC%02X，异常码 0x%02X".formatted(response.getFunctionCode() & 0x7F,
+                        response.getExceptionCode());
                 if (response.getExceptionCode() == 0x02) {
                     message += "（非法数据地址）";
                 }

@@ -53,9 +53,10 @@ class CollectionSchedulerTest {
     private final IotCollectTaskService tasks = mock(IotCollectTaskService.class);
     private final CollectionProperties properties = new CollectionProperties();
     private final PointSampleSink sink = mock(PointSampleSink.class);
-    private final CollectionScheduler scheduler = new CollectionScheduler(properties, tasks, reader, timer, workers, sink);
-    private final CollectionAttempt success = new CollectionAttempt(List.of(
-            PointSample.good(1L, 101L, true, "01", LocalDateTime.of(1970, 1, 1, 0, 0))), null);
+    private final CollectionScheduler scheduler = new CollectionScheduler(properties, tasks, reader, timer, workers,
+            sink);
+    private final CollectionAttempt success = new CollectionAttempt(
+            List.of(PointSample.good(1L, 101L, true, "01", LocalDateTime.of(1970, 1, 1, 0, 0))), null);
     private final List<Runnable> ticks = new ArrayList<>();
     private final List<ScheduledFuture<?>> handles = new ArrayList<>();
     private final List<Runnable> retries = new ArrayList<>();
@@ -156,8 +157,7 @@ class CollectionSchedulerTest {
             return null;
         }).when(workers).execute(any(Runnable.class));
         scheduler.reconcile(List.of(task(10, 1, 1000), task(11, 1, 2000)));
-        when(reader.collect(10L)).thenReturn(failed(ProtocolException.Kind.DEVICE_RESPONSE))
-                .thenReturn(success);
+        when(reader.collect(10L)).thenReturn(failed(ProtocolException.Kind.DEVICE_RESPONSE)).thenReturn(success);
         ticks.getFirst().run();
         assertTrue(jobs.isEmpty());
         ticks.getFirst().run();
@@ -208,7 +208,8 @@ class CollectionSchedulerTest {
         properties.setMaxBackoffMs(350);
         scheduler.reconcile(List.of(task(10, 1, 50, 2)));
         CollectionAttempt timeout = failed(ProtocolException.Kind.TIMEOUT);
-        when(reader.collect(10L)).thenReturn(timeout, timeout, timeout, timeout).thenReturn(success).thenReturn(timeout);
+        when(reader.collect(10L)).thenReturn(timeout, timeout, timeout, timeout).thenReturn(success)
+                .thenReturn(timeout);
 
         ticks.getFirst().run();
         jobs.remove().run();
@@ -269,8 +270,7 @@ class CollectionSchedulerTest {
     @Test
     void zeroRetriesWaitsForRegularTickAfterCooldown() {
         scheduler.reconcile(List.of(task(10, 1, 100)));
-        when(reader.collect(10L)).thenReturn(failed(ProtocolException.Kind.COMMUNICATION))
-                .thenReturn(success);
+        when(reader.collect(10L)).thenReturn(failed(ProtocolException.Kind.COMMUNICATION)).thenReturn(success);
         ticks.getFirst().run();
         jobs.remove().run();
         assertTrue(retries.isEmpty());
@@ -287,8 +287,8 @@ class CollectionSchedulerTest {
     @EnumSource(value = ProtocolException.Kind.class, names = {"DEVICE_RESPONSE", "INVALID_RESPONSE"})
     void stopsRetryingProtocolErrorsAndResumesNormalTicks(ProtocolException.Kind kind) {
         scheduler.reconcile(List.of(task(10, 1, 100, 3)));
-        when(reader.collect(10L)).thenReturn(failed(ProtocolException.Kind.TIMEOUT))
-                .thenReturn(failed(kind)).thenReturn(success);
+        when(reader.collect(10L)).thenReturn(failed(ProtocolException.Kind.TIMEOUT)).thenReturn(failed(kind))
+                .thenReturn(success);
         ticks.getFirst().run();
         jobs.remove().run();
         retries.getFirst().run();
@@ -329,8 +329,7 @@ class CollectionSchedulerTest {
     @Test
     void rejectedRetryDoesNotDisableFutureTicks() {
         scheduler.reconcile(List.of(task(10, 1, 100, 1)));
-        when(reader.collect(10L)).thenReturn(failed(ProtocolException.Kind.TIMEOUT))
-                .thenReturn(success);
+        when(reader.collect(10L)).thenReturn(failed(ProtocolException.Kind.TIMEOUT)).thenReturn(success);
         ticks.getFirst().run();
         jobs.remove().run();
         doThrow(new RejectedExecutionException()).doAnswer((InvocationOnMock call) -> {

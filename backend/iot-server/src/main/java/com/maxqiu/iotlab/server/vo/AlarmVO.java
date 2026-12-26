@@ -27,19 +27,17 @@ import com.maxqiu.iotlab.server.service.AlarmService.AlarmInfo;
  * @param acknowledgedBy 确认人，未确认时为空
  */
 public record AlarmVO(long id, long ruleId, String ruleName, long deviceId, String deviceName, long pointId,
-                      String pointName, String unit, String severity, IotAlarmEvent.Status status,
-                      @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime triggeredAt,
-                      BigDecimal triggerValue,
-                      @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime recoveredAt,
-                      BigDecimal recoveredValue,
-                      @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime acknowledgedAt,
-                      String acknowledgedBy) {
+        String pointName, String unit, String severity, IotAlarmEvent.Status status,
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime triggeredAt, BigDecimal triggerValue,
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime recoveredAt, BigDecimal recoveredValue,
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime acknowledgedAt, String acknowledgedBy) {
     public static AlarmVO from(AlarmInfo info) {
         IotAlarmEvent event = info.event();
         return new AlarmVO(event.getId(), event.getRuleId(), info.rule() == null ? null : info.rule().getRuleName(),
                 event.getDeviceId(), info.device() == null ? null : info.device().getDeviceName(), event.getPointId(),
-                info.point() == null ? null : info.point().getPointName(), info.point() == null ? null : info.point().getUnit(),
-                event.getSeverity(), event.getStatus(), event.getTriggeredAt(), event.getTriggerValue(),
-                event.getRecoveredAt(), event.getRecoveredValue(), event.getAcknowledgedAt(), event.getAcknowledgedBy());
+                info.point() == null ? null : info.point().getPointName(),
+                info.point() == null ? null : info.point().getUnit(), event.getSeverity(), event.getStatus(),
+                event.getTriggeredAt(), event.getTriggerValue(), event.getRecoveredAt(), event.getRecoveredValue(),
+                event.getAcknowledgedAt(), event.getAcknowledgedBy());
     }
 }

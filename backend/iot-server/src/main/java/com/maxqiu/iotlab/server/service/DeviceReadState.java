@@ -31,10 +31,12 @@ final class DeviceReadState {
         } else {
             String message = exception.getMessage();
             String error = message == null || message.isBlank()
-                    ? exception.getKind().name() : exception.getKind().name() + " " + message;
+                    ? exception.getKind().name()
+                    : exception.getKind().name() + " " + message;
             // MySQL VARCHAR 按字符计长，截断时不能拆开 UTF-16 代理对。
             lastError = error.codePointCount(0, error.length()) > MAX_ERROR_LENGTH
-                    ? error.substring(0, error.offsetByCodePoints(0, MAX_ERROR_LENGTH)) : error;
+                    ? error.substring(0, error.offsetByCodePoints(0, MAX_ERROR_LENGTH))
+                    : error;
         }
     }
 }

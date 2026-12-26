@@ -13,22 +13,10 @@ import com.maxqiu.iotlab.server.entity.IotCollectTask;
  * @param retryCount 失败后的额外重试次数
  * @param enabled 是否启用，1 是，0 否
  */
-public record IotCollectTaskVO(
-        Long id,
-        Long deviceId,
-        String taskName,
-        Integer intervalMs,
-        Integer timeoutMs,
-        Integer retryCount,
-        Byte enabled) {
+public record IotCollectTaskVO(Long id, Long deviceId, String taskName, Integer intervalMs, Integer timeoutMs,
+        Integer retryCount, Byte enabled) {
     public static IotCollectTaskVO from(IotCollectTask task) {
-        return new IotCollectTaskVO(
-                task.getId(),
-                task.getDeviceId(),
-                task.getTaskName(),
-                task.getIntervalMs(),
-                task.getTimeoutMs(),
-                task.getRetryCount(),
-                task.getEnabled());
+        return new IotCollectTaskVO(task.getId(), task.getDeviceId(), task.getTaskName(), task.getIntervalMs(),
+                task.getTimeoutMs(), task.getRetryCount(), task.getEnabled());
     }
 }

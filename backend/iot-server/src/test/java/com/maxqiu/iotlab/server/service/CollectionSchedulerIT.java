@@ -53,8 +53,8 @@ class CollectionSchedulerIT {
     void loadsSeedOnStartupAndAppliesOnlyCommittedChanges() throws Exception {
         when(reader.collect(anyLong())).thenReturn(new CollectionAttempt(List.of(), null));
         verify(reader, timeout(5000).atLeastOnce()).collect(10L);
-        IotCollectTask seed = tasks.listSchedulable().stream()
-                .filter((IotCollectTask task) -> task.getId() == 10L).findFirst().orElseThrow();
+        IotCollectTask seed = tasks.listSchedulable().stream().filter((IotCollectTask task) -> task.getId() == 10L)
+                .findFirst().orElseThrow();
         assertEquals(1, seed.getRetryCount(), "调度查询必须加载示例任务的重试次数");
         String code = "SCHED_IT_" + UUID.randomUUID();
         DeviceRequest enabled = new DeviceRequest(code, "调度测试", "METER", "127.0.0.1", 1502, 1, (byte) 1);
@@ -73,8 +73,8 @@ class CollectionSchedulerIT {
                     return new CollectionAttempt(List.of(), null);
                 });
                 assertNull(runs.poll(500, TimeUnit.MILLISECONDS), "空任务不应调度");
-                PointRequest pointRequest = new PointRequest("SWITCH", "开关", taskId, 1, 0, "BOOL",
-                        null, null, null, null, (byte) 1, (byte) 0);
+                PointRequest pointRequest = new PointRequest("SWITCH", "开关", taskId, 1, 0, "BOOL", null, null, null,
+                        null, (byte) 1, (byte) 0);
                 IotPoint point = points.createPoint(deviceId, pointRequest);
                 try {
                     expectRuns();

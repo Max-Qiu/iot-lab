@@ -13,5 +13,5 @@ import java.time.LocalDateTime;
  * @param validCount 有效数值样本数，不含失败和布尔样本
  */
 public record PointMinuteStats(LocalDateTime minuteStart, BigDecimal minValue, BigDecimal maxValue,
-                               BigDecimal averageValue, long validCount) {
+        BigDecimal averageValue, long validCount) {
 }

@@ -112,7 +112,8 @@ public class DeviceSessionManager implements AutoCloseable {
         }
         // 连接测试必须验证新握手。停用设备仍允许诊断，但不为其保留长连接。
         if (mode == Mode.PROBE || !enabled) {
-            try (ProtocolClient probe = clientFactory.open(endpoint.host(), endpoint.port(), endpoint.unitId(), timeoutMs)) {
+            try (ProtocolClient probe = clientFactory.open(endpoint.host(), endpoint.port(), endpoint.unitId(),
+                    timeoutMs)) {
                 return operation.run(probe, new DeviceReadState());
             }
         }
@@ -161,9 +162,9 @@ public class DeviceSessionManager implements AutoCloseable {
             }
             throw exception;
         }
-        if (device.getHost() == null || device.getHost().isBlank()
-                || device.getPort() == null || device.getPort() < 1 || device.getPort() > 65535
-                || device.getUnitId() == null || device.getUnitId() < 0 || device.getUnitId() > 255) {
+        if (device.getHost() == null || device.getHost().isBlank() || device.getPort() == null || device.getPort() < 1
+                || device.getPort() > 65535 || device.getUnitId() == null || device.getUnitId() < 0
+                || device.getUnitId() > 255) {
             session.disconnect();
             throw new ResponseStatusException(CONFLICT, "请检查设备的主机、端口和单元标识");
         }

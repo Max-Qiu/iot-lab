@@ -40,7 +40,8 @@ class PointSampleIT {
     @Test
     void receivesTwoRoundsFromSimulatedMeter() throws InterruptedException {
         BlockingQueue<List<PointSample>> received = new ArrayBlockingQueue<>(2);
-        CollectionScheduler scheduler = new CollectionScheduler(properties, tasks, reader, timer, workers, received::add);
+        CollectionScheduler scheduler = new CollectionScheduler(properties, tasks, reader, timer, workers,
+                received::add);
         try {
             IotCollectTask task = tasks.requireTask(10L);
             scheduler.reconcile(List.of(task));

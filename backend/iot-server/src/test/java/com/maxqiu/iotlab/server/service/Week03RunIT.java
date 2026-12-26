@@ -70,8 +70,8 @@ class Week03RunIT {
                 TestMeter meter = new TestMeter();
                 int port = meter.start();
                 meters.add(meter);
-                DeviceRequest request = new DeviceRequest(prefix + "_" + i, "验收电表" + i, "METER",
-                        "127.0.0.1", port, 1, (byte) 1);
+                DeviceRequest request = new DeviceRequest(prefix + "_" + i, "验收电表" + i, "METER", "127.0.0.1", port, 1,
+                        (byte) 1);
                 IotDevice device = devices.saveDevice(null, request);
                 deviceIds.add(device.getId());
                 long taskId = createTask(device.getId(), 1000);
@@ -157,14 +157,13 @@ class Week03RunIT {
     }
 
     private static CollectTaskRequest task(long deviceId, int intervalMs) {
-        return new CollectTaskRequest(deviceId, intervalMs == 1000 ? "常规任务" : "电流任务",
-                intervalMs, 2000, 1, (byte) 1);
+        return new CollectTaskRequest(deviceId, intervalMs == 1000 ? "常规任务" : "电流任务", intervalMs, 2000, 1, (byte) 1);
     }
 
     private static PointRequest point(long taskId, int address) {
         boolean voltage = address == 0;
-        return new PointRequest(voltage ? "VOLTAGE" : "CURRENT", voltage ? "电压" : "电流",
-                taskId, 3, address, "UINT16", "ABCD", new BigDecimal(voltage ? "0.1" : "0.01"),
-                BigDecimal.ZERO, voltage ? "V" : "A", (byte) 1, (byte) 0);
+        return new PointRequest(voltage ? "VOLTAGE" : "CURRENT", voltage ? "电压" : "电流", taskId, 3, address, "UINT16",
+                "ABCD", new BigDecimal(voltage ? "0.1" : "0.01"), BigDecimal.ZERO, voltage ? "V" : "A", (byte) 1,
+                (byte) 0);
     }
 }

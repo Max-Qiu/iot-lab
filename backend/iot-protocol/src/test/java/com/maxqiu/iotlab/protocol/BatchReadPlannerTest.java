@@ -31,9 +31,9 @@ class BatchReadPlannerTest {
 
     @Test
     void separatesFunctionsAndGapsWithoutLosingInputIndexes() {
-        List<ModbusReadSpec> specs = List.of(register(READ_HOLDING_REGISTERS, 12),
-                register(READ_INPUT_REGISTERS, 10), register(READ_HOLDING_REGISTERS, 9),
-                register(READ_HOLDING_REGISTERS, 10), register(READ_HOLDING_REGISTERS, 9));
+        List<ModbusReadSpec> specs = List.of(register(READ_HOLDING_REGISTERS, 12), register(READ_INPUT_REGISTERS, 10),
+                register(READ_HOLDING_REGISTERS, 9), register(READ_HOLDING_REGISTERS, 10),
+                register(READ_HOLDING_REGISTERS, 9));
         List<ReadBlock> blocks = BatchReadPlanner.plan(specs);
         assertEquals(3, blocks.size());
         assertBlock(blocks.get(0), READ_HOLDING_REGISTERS, 9, 2);
@@ -46,8 +46,8 @@ class BatchReadPlannerTest {
     void slicesOverlappingPointsAndDecodesDoubleRegisterAtLastAddress() throws ProtocolException {
         ModbusReadSpec energy = new ModbusReadSpec(READ_HOLDING_REGISTERS, 65534, ModbusDataType.UINT32,
                 ModbusByteOrder.CDAB, new BigDecimal("0.01"), BigDecimal.ZERO);
-        List<ReadBlock> blocks = BatchReadPlanner.plan(List.of(energy, register(READ_HOLDING_REGISTERS, 65533),
-                register(READ_HOLDING_REGISTERS, 65535)));
+        List<ReadBlock> blocks = BatchReadPlanner.plan(
+                List.of(energy, register(READ_HOLDING_REGISTERS, 65533), register(READ_HOLDING_REGISTERS, 65535)));
         assertEquals(1, blocks.size());
         ReadBlock block = blocks.getFirst();
         assertBlock(block, READ_HOLDING_REGISTERS, 65533, 3);
@@ -75,8 +75,8 @@ class BatchReadPlannerTest {
         for (int address = 0; address < 124; address++) {
             specs.add(register(READ_HOLDING_REGISTERS, address));
         }
-        specs.add(new ModbusReadSpec(READ_HOLDING_REGISTERS, 124, ModbusDataType.FLOAT32,
-                ModbusByteOrder.ABCD, BigDecimal.ONE, BigDecimal.ZERO));
+        specs.add(new ModbusReadSpec(READ_HOLDING_REGISTERS, 124, ModbusDataType.FLOAT32, ModbusByteOrder.ABCD,
+                BigDecimal.ONE, BigDecimal.ZERO));
         List<ReadBlock> blocks = BatchReadPlanner.plan(specs);
         assertEquals(2, blocks.size());
         assertBlock(blocks.getFirst(), READ_HOLDING_REGISTERS, 0, 124);
@@ -106,8 +106,8 @@ class BatchReadPlannerTest {
     @ParameterizedTest
     @ValueSource(ints = {0, 2, 3, 5})
     void rejectsWrongRegisterResponseLengthBeforeReturningEvenFirstPoint(int byteCount) {
-        ReadBlock block = BatchReadPlanner.plan(List.of(register(READ_HOLDING_REGISTERS, 0),
-                register(READ_HOLDING_REGISTERS, 1))).getFirst();
+        ReadBlock block = BatchReadPlanner
+                .plan(List.of(register(READ_HOLDING_REGISTERS, 0), register(READ_HOLDING_REGISTERS, 1))).getFirst();
         ProtocolException failure = assertThrows(ProtocolException.class,
                 () -> block.extract(block.points().getFirst(), new byte[byteCount]));
         assertEquals(ProtocolException.Kind.INVALID_RESPONSE, failure.getKind());
@@ -132,8 +132,8 @@ class BatchReadPlannerTest {
     }
 
     private static ModbusReadSpec register(FunctionCode function, int address) {
-        return new ModbusReadSpec(function, address, ModbusDataType.UINT16, ModbusByteOrder.ABCD,
-                BigDecimal.ONE, BigDecimal.ZERO);
+        return new ModbusReadSpec(function, address, ModbusDataType.UINT16, ModbusByteOrder.ABCD, BigDecimal.ONE,
+                BigDecimal.ZERO);
     }
 
     private static ModbusReadSpec bit(FunctionCode function, int address) {

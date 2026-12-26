@@ -61,8 +61,8 @@ class IotApiIT {
 
     @Test
     void readsSeededMeter() throws Exception {
-        mvc.perform(post(DEVICES + "/1/test-connection"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.connected").value(true));
+        mvc.perform(post(DEVICES + "/1/test-connection")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.connected").value(true));
         mvc.perform(post(TASKS + "/10/execute")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].rawHex").value("08 9D")).andExpect(jsonPath("$[0].value").value(220.5))
                 .andExpect(jsonPath("$[1].rawHex").value("02 0B")).andExpect(jsonPath("$[1].value").value(5.23));
@@ -77,25 +77,23 @@ class IotApiIT {
         String updated = """
                 {"deviceId":%d,"taskName":"电表快速采集","intervalMs":200,"timeoutMs":500,"retryCount":1,"enabled":0}
                 """.formatted(device.id());
-        mvc.perform(put(path).contentType(APPLICATION_JSON).content(updated))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(task.id()))
-                .andExpect(jsonPath("$.intervalMs").value(200)).andExpect(jsonPath("$.timeoutMs").value(500))
-                .andExpect(jsonPath("$.retryCount").value(1)).andExpect(jsonPath("$.enabled").value(0));
-        mvc.perform(put(path).contentType(APPLICATION_JSON).content(updated.replace("\"intervalMs\":200", "\"intervalMs\":0")))
-                .andExpect(status().isBadRequest());
+        mvc.perform(put(path).contentType(APPLICATION_JSON).content(updated)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(task.id())).andExpect(jsonPath("$.intervalMs").value(200))
+                .andExpect(jsonPath("$.timeoutMs").value(500)).andExpect(jsonPath("$.retryCount").value(1))
+                .andExpect(jsonPath("$.enabled").value(0));
+        mvc.perform(put(path).contentType(APPLICATION_JSON)
+                .content(updated.replace("\"intervalMs\":200", "\"intervalMs\":0"))).andExpect(status().isBadRequest());
         mvc.perform(put(path).contentType(APPLICATION_JSON).content(taskBody(1L, 500)))
                 .andExpect(status().isBadRequest());
-        mvc.perform(put(path).contentType(APPLICATION_JSON).content(original))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.enabled").value(1));
+        mvc.perform(put(path).contentType(APPLICATION_JSON).content(original)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.enabled").value(1));
         mvc.perform(delete(path)).andExpect(status().isNoContent());
         mvc.perform(put(path).contentType(APPLICATION_JSON).content(original)).andExpect(status().isNotFound());
     }
 
     @Test
     void rejectsNonPositiveResourceIds() throws Exception {
-        mvc.perform(get(DEVICES + "/0"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
+        mvc.perform(get(DEVICES + "/0")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").isNotEmpty());
         mvc.perform(post(TASKS + "/-1/execute")).andExpect(status().isBadRequest());
         mvc.perform(get(DEVICES + "/-1/points")).andExpect(status().isBadRequest());
@@ -106,8 +104,7 @@ class IotApiIT {
     @Test
     void reportsBodyFieldErrorsWithValidPathId() throws Exception {
         mvc.perform(put(DEVICES + "/1").contentType(APPLICATION_JSON).content(deviceBody(65536)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(containsString("port")));
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(containsString("port")));
     }
 
     @Test
@@ -116,16 +113,12 @@ class IotApiIT {
         IotDeviceVO device = create(DEVICES, body, IotDeviceVO.class);
         // 模拟采集流程已经记录有效响应，修改设备名称时必须保留通信状态和毫秒精度。
         String lastSeenAt = "2026-01-02 03:04:05.123";
-        jdbc.update("UPDATE iot_device SET status = 'ONLINE', last_seen_at = ? WHERE id = ?",
-                lastSeenAt, device.id());
+        jdbc.update("UPDATE iot_device SET status = 'ONLINE', last_seen_at = ? WHERE id = ?", lastSeenAt, device.id());
         String path = DEVICES + "/" + device.id();
         mvc.perform(put(path).contentType(APPLICATION_JSON).content(body.replace("测试电表", "新名称")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.deviceName").value("新名称"))
-                .andExpect(jsonPath("$.status").value("ONLINE"))
-                .andExpect(jsonPath("$.lastSeenAt").value(lastSeenAt));
-        mvc.perform(get(path)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("ONLINE"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.deviceName").value("新名称"))
+                .andExpect(jsonPath("$.status").value("ONLINE")).andExpect(jsonPath("$.lastSeenAt").value(lastSeenAt));
+        mvc.perform(get(path)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ONLINE"))
                 .andExpect(jsonPath("$.lastSeenAt").value(lastSeenAt));
     }
 
@@ -161,10 +154,9 @@ class IotApiIT {
         mvc.perform(put(pointPath).contentType(APPLICATION_JSON).content("""
                 {"pointCode":"TEST","pointName":"开关","functionCode":1,"registerAddress":0,"dataType":"BOOL"}
                 """)).andExpect(status().isOk());
-        mvc.perform(get(pointPath)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.collectTaskId").doesNotExist()).andExpect(jsonPath("$.byteOrder").doesNotExist())
-                .andExpect(jsonPath("$.scaleFactor").doesNotExist()).andExpect(jsonPath("$.valueOffset").doesNotExist())
-                .andExpect(jsonPath("$.unit").doesNotExist());
+        mvc.perform(get(pointPath)).andExpect(status().isOk()).andExpect(jsonPath("$.collectTaskId").doesNotExist())
+                .andExpect(jsonPath("$.byteOrder").doesNotExist()).andExpect(jsonPath("$.scaleFactor").doesNotExist())
+                .andExpect(jsonPath("$.valueOffset").doesNotExist()).andExpect(jsonPath("$.unit").doesNotExist());
         mvc.perform(post(taskPath + "/execute")).andExpect(status().isConflict());
         mvc.perform(delete(taskPath)).andExpect(status().isNoContent());
         mvc.perform(delete(pointPath)).andExpect(status().isNoContent());
@@ -189,8 +181,7 @@ class IotApiIT {
         mvc.perform(post(path).contentType(APPLICATION_JSON).content(pointBody(null, 1, "1")))
                 .andExpect(status().isConflict());
         String pointPath = POINTS + "/" + point.id();
-        mvc.perform(post(pointPath + "/read")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.value").value(220.5));
+        mvc.perform(post(pointPath + "/read")).andExpect(status().isOk()).andExpect(jsonPath("$.value").value(220.5));
         mvc.perform(put(pointPath).contentType(APPLICATION_JSON).content(pointBody(null, 2, "1")))
                 .andExpect(status().isOk());
         mvc.perform(post(pointPath + "/read")).andExpect(status().isBadGateway())
@@ -250,6 +241,7 @@ class IotApiIT {
         return """
                 {"pointCode":"TEST","pointName":"测试点位","collectTaskId":%s,"functionCode":3,
                  "registerAddress":%d,"dataType":"UINT16","byteOrder":"ABCD","scaleFactor":%s,"valueOffset":0,"unit":"%s"}
-                """.formatted(taskId, address, scale, address == 1 ? "A" : "V");
+                """
+                .formatted(taskId, address, scale, address == 1 ? "A" : "V");
     }
 }

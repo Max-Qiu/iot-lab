@@ -25,12 +25,10 @@ class TelemetryControllerTest {
     @ParameterizedTest
     @ValueSource(strings = {"/api/devices/0/latest", "/api/devices/abc/latest", "/api/points/-1/history" + RANGE,
             HISTORY, HISTORY + "?from=2026-12-22T08:00:00Z", HISTORY + "?from=bad&to=2026-12-22T09:00:00Z",
-            HISTORY + "?from=2026-12-22T08:00:00&to=2026-12-22T09:00:00Z",
-            HISTORY + RANGE + "&page=0", HISTORY + RANGE + "&size=0", HISTORY + RANGE + "&size=1001",
-            HISTORY + RANGE + "&page=abc"})
+            HISTORY + "?from=2026-12-22T08:00:00&to=2026-12-22T09:00:00Z", HISTORY + RANGE + "&page=0",
+            HISTORY + RANGE + "&size=0", HISTORY + RANGE + "&size=1001", HISTORY + RANGE + "&page=abc"})
     void rejectsInvalidParametersBeforeQuery(String path) throws Exception {
-        mvc.perform(get(path)).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
+        mvc.perform(get(path)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").isNotEmpty());
         verifyNoInteractions(queries);
     }

@@ -15,5 +15,5 @@ public interface IotPointHistoryMapper extends BaseMapper<IotPointHistory> {
     void insertSamples(@Param("rows") List<IotPointHistory> rows);
 
     void scanNumbers(@Param(Constants.WRAPPER) LambdaQueryWrapper<IotPointHistory> query,
-                     ResultHandler<IotPointHistory> handler);
+            ResultHandler<IotPointHistory> handler);
 }

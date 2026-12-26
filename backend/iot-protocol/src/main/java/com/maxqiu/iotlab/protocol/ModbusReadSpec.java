@@ -18,7 +18,7 @@ import com.maxqiu.iotlab.protocol.enums.ModbusDataType;
  * @param valueOffset 乘以比例系数后加上的偏移量，BOOL 留空
  */
 public record ModbusReadSpec(FunctionCode function, int address, ModbusDataType type, ModbusByteOrder order,
-                             BigDecimal scaleFactor, BigDecimal valueOffset) {
+        BigDecimal scaleFactor, BigDecimal valueOffset) {
     public ModbusReadSpec {
         if (function == null || type == null) {
             throw new IllegalArgumentException("功能码和数据类型不能为空");

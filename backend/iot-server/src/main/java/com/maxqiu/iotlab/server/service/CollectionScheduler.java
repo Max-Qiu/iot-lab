@@ -43,8 +43,8 @@ public class CollectionScheduler {
     private final PointSampleSink sink;
 
     // 提交后的刷新和定期核对共用一个线程，防止较早的查询结果覆盖新配置。
-    private final ScheduledExecutorService configLoader = Executors.newSingleThreadScheduledExecutor(
-            Thread.ofPlatform().name("iot-config-loader").factory());
+    private final ScheduledExecutorService configLoader = Executors
+            .newSingleThreadScheduledExecutor(Thread.ofPlatform().name("iot-config-loader").factory());
     private final Map<Long, Registration> registrations = new HashMap<>();
     private final Map<Long, Map<Registration, Trigger>> pendingByDevice = new HashMap<>();
     private final Map<Long, Backoff> backoffs = new HashMap<>();
@@ -111,8 +111,8 @@ public class CollectionScheduler {
                     && !previous.future.isDone()) {
                 continue;
             }
-            Registration next = new Registration(task.getId(), task.getDeviceId(),
-                    task.getIntervalMs(), task.getRetryCount());
+            Registration next = new Registration(task.getId(), task.getDeviceId(), task.getIntervalMs(),
+                    task.getRetryCount());
             Duration period = Duration.ofMillis(next.intervalMs);
             Instant firstRun = timer.getClock().instant().plus(period);
             next.nextRun = firstRun;
@@ -256,7 +256,9 @@ public class CollectionScheduler {
         } finally {
             if (log.isDebugEnabled()) {
                 long durationUs = TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - startNanos);
-                String status = attempt == null ? "ERROR" : attempt.failure() == null ? "COMPLETED" : attempt.failure().getKind().name();
+                String status = attempt == null
+                        ? "ERROR"
+                        : attempt.failure() == null ? "COMPLETED" : attempt.failure().getKind().name();
                 log.debug("采集执行,{},{},{},{},{},{},{},{}", task.deviceId, task.taskId, task.intervalMs,
                         trigger.planned().toEpochMilli(), trigger.retryNumber(), actualMs, durationUs, status);
             }
@@ -274,14 +276,14 @@ public class CollectionScheduler {
         for (PointSample sample : samples) {
             if (sample.quality() == PointSample.Quality.BAD) {
                 badCount++;
-                log.warn("设备 {} 任务 {} 点位 {} 采集失败，类型 {}，{}", task.deviceId, task.taskId,
-                        sample.pointId(), sample.failureType(), sample.failureReason());
+                log.warn("设备 {} 任务 {} 点位 {} 采集失败，类型 {}，{}", task.deviceId, task.taskId, sample.pointId(),
+                        sample.failureType(), sample.failureReason());
             }
         }
         resetBackoff(task, badCount == 0);
         long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
-        log.debug("自动采集完成，设备 {}，任务 {}，耗时 {} ms，样本数 {}，异常数 {}",
-                task.deviceId, task.taskId, elapsedMs, samples.size(), badCount);
+        log.debug("自动采集完成，设备 {}，任务 {}，耗时 {} ms，样本数 {}，异常数 {}", task.deviceId, task.taskId, elapsedMs, samples.size(),
+                badCount);
         deliver(task, samples);
         return true;
     }
@@ -322,7 +324,8 @@ public class CollectionScheduler {
         }
         pendingByDevice.get(task.deviceId).clear();
         Backoff previous = backoffs.get(task.deviceId);
-        long delayMs = previous == null ? properties.getInitialBackoffMs()
+        long delayMs = previous == null
+                ? properties.getInitialBackoffMs()
                 : Math.min(previous.delayMs * 2, properties.getMaxBackoffMs());
         // 跨轮保留设备的连续失败退避时间，每轮单独计算任务的额外尝试次数。
         int used = previous != null && previous.retry != null ? previous.retryNumber : 0;
@@ -330,8 +333,8 @@ public class CollectionScheduler {
         int nextRetry = used < task.retryCount ? used + 1 : 0;
         Backoff next = new Backoff(task, delayMs, resumeAt, nextRetry);
         backoffs.put(task.deviceId, next);
-        log.warn("设备 {} 任务 {} 采集失败，类型 {}，{}，已重试 {}/{} 次，退避 {} ms",
-                task.deviceId, task.taskId, failure.getKind(), failure.getMessage(), used, task.retryCount, delayMs);
+        log.warn("设备 {} 任务 {} 采集失败，类型 {}，{}，已重试 {}/{} 次，退避 {} ms", task.deviceId, task.taskId, failure.getKind(),
+                failure.getMessage(), used, task.retryCount, delayMs);
         if (nextRetry > 0) {
             try {
                 next.retry = timer.schedule(() -> retry(next), resumeAt);

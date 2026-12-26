@@ -26,19 +26,12 @@ import jakarta.validation.constraints.Size;
  * @param enabled 是否参与任务采集，1 是，0 否，默认 1
  * @param writable 写权限标记，1 是，0 否，默认 0。功能码 2 和 4 只允许填 0
  */
-public record PointRequest(
-        @NotBlank @Size(max = 64) String pointCode,
-        @NotBlank @Size(max = 100) String pointName,
-        @Positive Long collectTaskId,
-        @NotNull @Min(1) @Max(4) Integer functionCode,
-        @NotNull @Min(0) @Max(65535) Integer registerAddress,
-        @NotBlank String dataType,
-        String byteOrder,
+public record PointRequest(@NotBlank @Size(max = 64) String pointCode, @NotBlank @Size(max = 100) String pointName,
+        @Positive Long collectTaskId, @NotNull @Min(1) @Max(4) Integer functionCode,
+        @NotNull @Min(0) @Max(65535) Integer registerAddress, @NotBlank String dataType, String byteOrder,
         @Digits(integer = 12, fraction = 12) BigDecimal scaleFactor,
-        @Digits(integer = 12, fraction = 12) BigDecimal valueOffset,
-        @Size(max = 32) String unit,
-        @Min(0) @Max(1) Byte enabled,
-        @Min(0) @Max(1) Byte writable) {
+        @Digits(integer = 12, fraction = 12) BigDecimal valueOffset, @Size(max = 32) String unit,
+        @Min(0) @Max(1) Byte enabled, @Min(0) @Max(1) Byte writable) {
     public PointRequest {
         enabled = enabled == null ? (byte) 1 : enabled;
         writable = writable == null ? (byte) 0 : writable;

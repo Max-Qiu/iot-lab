@@ -12,13 +12,7 @@ class ModbusDataTypeTest {
      * BOOL 的数量 1 表示读 1 位，INT16 和 UINT16 的数量 1 表示读 1 个寄存器。
      */
     @ParameterizedTest
-    @CsvSource({
-            "BOOL,     1, 1",
-            "INT16,   16, 1",
-            "UINT16,  16, 1",
-            "UINT32,  32, 2",
-            "FLOAT32, 32, 2"
-    })
+    @CsvSource({"BOOL,     1, 1", "INT16,   16, 1", "UINT16,  16, 1", "UINT32,  32, 2", "FLOAT32, 32, 2"})
     void determinesSinglePointReadQuantity(ModbusDataType dataType, int bitCount, int readQuantity) {
         assertEquals(bitCount, dataType.getBitCount());
         // 例如 FLOAT32 的响应数据有 4 字节，但请求数量应填 2，因为每个寄存器占 2 字节。

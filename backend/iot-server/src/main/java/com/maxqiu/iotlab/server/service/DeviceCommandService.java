@@ -72,9 +72,8 @@ public class DeviceCommandService {
     private String authenticate(String authorization) {
         String username = control.getUsername();
         String token = control.getToken();
-        if (username == null || username.isBlank() || username.length() > 100
-                || token == null || token.isBlank() || authorization == null
-                || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+        if (username == null || username.isBlank() || username.length() > 100 || token == null || token.isBlank()
+                || authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
             return null;
         }
         byte[] supplied = authorization.substring(7).getBytes(StandardCharsets.UTF_8);

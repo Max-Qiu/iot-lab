@@ -39,7 +39,8 @@ class PointHistoryIT {
         PointSample voltage = PointSample.good(1, pointId, new BigDecimal("220.5"), "08 9D", FROM);
         PointSample replay = new PointSample(voltage.sampleId(), 1, pointId, BigDecimal.ZERO, "00 00",
                 PointSample.Quality.GOOD, FROM.plus(1, ChronoUnit.MILLIS), null, null);
-        PointSample timeout = PointSample.bad(1, pointId, null, FROM.plus(900, ChronoUnit.MILLIS), FailureType.TIMEOUT, "响应超时");
+        PointSample timeout = PointSample.bad(1, pointId, null, FROM.plus(900, ChronoUnit.MILLIS), FailureType.TIMEOUT,
+                "响应超时");
         history.writeBatch(List.of());
         history.writeBatch(List.of(voltage, voltage));
         history.writeBatch(List.of(replay, timeout));

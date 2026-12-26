@@ -61,8 +61,8 @@ class DeviceSessionIT {
                     assertEquals(-1, socket.getInputStream().read());
                 }
                 try (Socket socket = connect(server, deviceId)) {
-                    devices.saveDevice(deviceId, new DeviceRequest(code, "新名称", "METER",
-                            "127.0.0.1", port, 2, (byte) 0));
+                    devices.saveDevice(deviceId,
+                            new DeviceRequest(code, "新名称", "METER", "127.0.0.1", port, 2, (byte) 0));
                     assertEquals(-1, socket.getInputStream().read());
                 }
                 devices.saveDevice(deviceId, original);

@@ -38,14 +38,12 @@ class ModbusTcpMeterIT {
 
     /** 每个用例创建独立客户端，调用 open() 时才建立 TCP 连接。 */
     private static ModbusTcpClient createClient() {
-        NettyTcpClientTransport transport = NettyTcpClientTransport.create(config -> config
-                .setHostname("127.0.0.1")
-                .setPort(1502)
-                // 限制单次 TCP 建连的等待时间。首次连接失败后不在后台持续重试。
-                .setConnectTimeout(Duration.ofSeconds(2))
-                .setConnectPersistent(false)
-                // 已建立的连接意外断开后，等下次需要连接时再尝试重连。
-                .setReconnectLazy(true));
+        NettyTcpClientTransport transport = NettyTcpClientTransport
+                .create(config -> config.setHostname("127.0.0.1").setPort(1502)
+                        // 限制单次 TCP 建连的等待时间。首次连接失败后不在后台持续重试。
+                        .setConnectTimeout(Duration.ofSeconds(2)).setConnectPersistent(false)
+                        // 已建立的连接意外断开后，等下次需要连接时再尝试重连。
+                        .setReconnectLazy(true));
 
         // 请求超时单独配置。即使 TCP 已连通，模拟器也可能未在规定时间内返回 Modbus 响应。
         return ModbusTcpClient.create(transport, config -> config.setRequestTimeout(Duration.ofSeconds(2)));
@@ -64,9 +62,8 @@ class ModbusTcpMeterIT {
             // 响应 PDU 为 03 | 04 | 08 9D | 02 0B。库已解析功能码 03 和字节数 04，
             // registers() 只返回后 4 个字节，按地址顺序排列，每个寄存器的高字节在前。
             byte[] registers = response.registers();
-            System.out.println("FC03 读取保持寄存器，单元标识 " + UNIT_ID
-                    + "，起始地址 " + request.address() + "，寄存器数量 " + request.quantity()
-                    + "，原始字节 " + HEX.formatHex(registers));
+            System.out.println("FC03 读取保持寄存器，单元标识 " + UNIT_ID + "，起始地址 " + request.address() + "，寄存器数量 "
+                    + request.quantity() + "，原始字节 " + HEX.formatHex(registers));
 
             // 模拟器预置的电压原始值为 2205（0x089D），电流原始值为 523（0x020B）。
             // 直接比较字节数组，同时验证数据长度、内容和顺序，避免依赖控制台的显示格式。

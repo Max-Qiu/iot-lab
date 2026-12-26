@@ -19,13 +19,11 @@ import com.maxqiu.iotlab.server.entity.IotDeviceCommand;
  * @param completedAt 本次处理完成时间，北京时间，精确到毫秒，待处理时为空
  */
 public record DeviceCommandVO(String requestId, long deviceId, long pointId, BigDecimal targetValue, String requestedBy,
-                              @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime requestedAt,
-                              IotDeviceCommand.Status status, String response,
-                              @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime completedAt) {
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime requestedAt, IotDeviceCommand.Status status,
+        String response, @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime completedAt) {
     public static DeviceCommandVO from(IotDeviceCommand command) {
         return new DeviceCommandVO(command.getRequestId(), command.getDeviceId(), command.getPointId(),
-                command.getTargetValue().stripTrailingZeros(),
-                command.getRequestedBy(), command.getRequestedAt(), command.getStatus(), command.getResponse(),
-                command.getCompletedAt());
+                command.getTargetValue().stripTrailingZeros(), command.getRequestedBy(), command.getRequestedAt(),
+                command.getStatus(), command.getResponse(), command.getCompletedAt());
     }
 }

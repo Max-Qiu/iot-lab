@@ -20,13 +20,11 @@ import com.maxqiu.iotlab.server.telemetry.PointSample;
  * @param failureType 失败类别，成功时为空
  * @param failureReason 失败原因，成功时为空
  */
-public record PointHistoryVO(
-        UUID sampleId, long deviceId, long pointId, Object value, String rawHex, PointSample.Quality quality,
-        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime collectedAt,
+public record PointHistoryVO(UUID sampleId, long deviceId, long pointId, Object value, String rawHex,
+        PointSample.Quality quality, @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS") LocalDateTime collectedAt,
         PointSample.FailureType failureType, String failureReason) {
     public static PointHistoryVO from(PointSample sample) {
-        return new PointHistoryVO(sample.sampleId(), sample.deviceId(), sample.pointId(), sample.value(),
-                sample.raw(), sample.quality(), sample.collectedAt(),
-                sample.failureType(), sample.failureReason());
+        return new PointHistoryVO(sample.sampleId(), sample.deviceId(), sample.pointId(), sample.value(), sample.raw(),
+                sample.quality(), sample.collectedAt(), sample.failureType(), sample.failureReason());
     }
 }

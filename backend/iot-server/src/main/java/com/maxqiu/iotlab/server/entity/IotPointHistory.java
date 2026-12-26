@@ -107,7 +107,7 @@ public class IotPointHistory {
     public PointSample toSample() {
         BigDecimal number = engineeringNumber();
         Object value = number == null ? booleanValue : number;
-        return new PointSample(UUID.fromString(sampleId), deviceId, pointId, value, rawValue, quality,
-                collectedAt, failureType, failureReason);
+        return new PointSample(UUID.fromString(sampleId), deviceId, pointId, value, rawValue, quality, collectedAt,
+                failureType, failureReason);
     }
 }

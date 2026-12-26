@@ -24,11 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>先手动导入示例数据，再在 IDEA 中运行本类。测试使用只读连接，无需启动 Web 服务或模拟器。
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
-        "iot.collection.enabled=false",
-        "spring.datasource.hikari.read-only=true",
-        "spring.sql.init.mode=never"
-})
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {"iot.collection.enabled=false",
+        "spring.datasource.hikari.read-only=true", "spring.sql.init.mode=never"})
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @RequiredArgsConstructor
 class IotDatabaseIT {
@@ -76,8 +73,7 @@ class IotDatabaseIT {
                 .filter(point -> "VOLTAGE".equals(point.getPointCode()) || "CURRENT".equals(point.getPointCode()))
                 .toList();
 
-        assertThat(points).as("任务 %s 的电表点位，按零基地址排序", TASK_ID)
-                .extracting(IotPoint::getPointCode)
+        assertThat(points).as("任务 %s 的电表点位，按零基地址排序", TASK_ID).extracting(IotPoint::getPointCode)
                 .containsExactly("VOLTAGE", "CURRENT");
         assertPoint(points.get(0), "电压", 0, "0.1", "V");
         assertPoint(points.get(1), "电流", 1, "0.01", "A");

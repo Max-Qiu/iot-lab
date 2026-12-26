@@ -13,9 +13,8 @@ import java.math.BigDecimal;
  * @param failureType 最近一次尝试的失败类别，成功时为空
  * @param failureReason 最近一次尝试的失败原因，成功时为空
  */
-public record LatestPointValue(BigDecimal numericValue, Boolean booleanValue, Long lastGoodAtMs,
-                               long lastAttemptAtMs, PointSample.Quality lastQuality,
-                               PointSample.FailureType failureType, String failureReason) {
+public record LatestPointValue(BigDecimal numericValue, Boolean booleanValue, Long lastGoodAtMs, long lastAttemptAtMs,
+        PointSample.Quality lastQuality, PointSample.FailureType failureType, String failureReason) {
     private static final long FRESH_PERIODS = 5L;
 
     public enum Quality {

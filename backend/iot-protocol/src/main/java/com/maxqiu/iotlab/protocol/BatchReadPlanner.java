@@ -86,8 +86,8 @@ public final class BatchReadPlanner {
             boolean bits = spec.type() == ModbusDataType.BOOL;
             int expectedBytes = bits ? (quantity + 7) / 8 : quantity * Short.BYTES;
             if (data.length != expectedBytes) {
-                String message = "FC%02X 起始地址 %d 响应数据长度错误，预期 %d 字节，实际 %d 字节"
-                        .formatted(function.getCode(), address, expectedBytes, data.length);
+                String message = "FC%02X 起始地址 %d 响应数据长度错误，预期 %d 字节，实际 %d 字节".formatted(function.getCode(), address,
+                        expectedBytes, data.length);
                 throw new ProtocolException(ProtocolException.Kind.INVALID_RESPONSE, message, null);
             }
             if (bits) {

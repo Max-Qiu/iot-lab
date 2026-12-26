@@ -17,13 +17,9 @@ import jakarta.validation.constraints.Size;
  * @param retryCount 自动采集遇到通信故障时每轮最多额外尝试的次数，0 表示不追加尝试
  * @param enabled 是否启用，1 是，0 否，默认 1
  */
-public record CollectTaskRequest(
-        @NotNull @Positive Long deviceId,
-        @NotBlank @Size(max = 100) String taskName,
-        @NotNull @Positive Integer intervalMs,
-        @NotNull @Positive Integer timeoutMs,
-        @NotNull @Min(0) Integer retryCount,
-        @Min(0) @Max(1) Byte enabled) {
+public record CollectTaskRequest(@NotNull @Positive Long deviceId, @NotBlank @Size(max = 100) String taskName,
+        @NotNull @Positive Integer intervalMs, @NotNull @Positive Integer timeoutMs,
+        @NotNull @Min(0) Integer retryCount, @Min(0) @Max(1) Byte enabled) {
     public CollectTaskRequest {
         enabled = enabled == null ? (byte) 1 : enabled;
     }

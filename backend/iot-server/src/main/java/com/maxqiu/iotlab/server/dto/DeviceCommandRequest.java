@@ -15,10 +15,8 @@ import jakarta.validation.constraints.Positive;
  * @param pointId 请求的点位 ID
  * @param targetValue 请求写入的工程值，单位 ℃。可入库的越界值交由业务层拒绝并审计
  */
-public record DeviceCommandRequest(
-        @NotNull @Pattern(regexp = "[A-Za-z0-9_-]{1,64}") String requestId,
-        @NotNull @Positive Long pointId,
-        @NotNull @Digits(integer = 35, fraction = 30) BigDecimal targetValue) {
+public record DeviceCommandRequest(@NotNull @Pattern(regexp = "[A-Za-z0-9_-]{1,64}") String requestId,
+        @NotNull @Positive Long pointId, @NotNull @Digits(integer = 35, fraction = 30) BigDecimal targetValue) {
     /** 默认的整数绑定会截断小数，不能把 660012.5 当成白名单点位 660012。 */
     @JsonCreator
     public static DeviceCommandRequest fromJson(@JsonProperty("requestId") String requestId,

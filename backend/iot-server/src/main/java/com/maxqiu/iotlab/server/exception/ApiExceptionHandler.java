@@ -21,8 +21,7 @@ import com.maxqiu.iotlab.server.vo.ApiErrorVO;
 public class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ApiErrorVO> validation(MethodArgumentNotValidException exception) {
-        String message = exception.getBindingResult().getFieldErrors().stream()
-                .map(this::fieldMessage)
+        String message = exception.getBindingResult().getFieldErrors().stream().map(this::fieldMessage)
                 .collect(Collectors.joining("，"));
         return error(HttpStatus.BAD_REQUEST, message);
     }
@@ -65,7 +64,8 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ProtocolException.class)
     ResponseEntity<ApiErrorVO> protocolError(ProtocolException exception) {
         HttpStatus status = exception.getKind() == ProtocolException.Kind.TIMEOUT
-                ? HttpStatus.GATEWAY_TIMEOUT : HttpStatus.BAD_GATEWAY;
+                ? HttpStatus.GATEWAY_TIMEOUT
+                : HttpStatus.BAD_GATEWAY;
         return error(status, exception.getMessage());
     }
 

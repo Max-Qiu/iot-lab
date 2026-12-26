@@ -61,10 +61,11 @@ public class TelemetryQueryService {
         for (IotPoint point : configured) {
             LatestPointValue value = values.get(point.getId());
             Integer intervalMs = point.getEnabled() != null && point.getEnabled() == 1
-                    ? intervals.get(point.getCollectTaskId()) : null;
+                    ? intervals.get(point.getCollectTaskId())
+                    : null;
             LatestPointValue.Quality quality = value == null ? null : value.qualityAt(nowMs, intervalMs);
-            readings.add(new PointReading(point.getId(), point.getPointCode(), point.getPointName(),
-                    point.getUnit(), value, quality));
+            readings.add(new PointReading(point.getId(), point.getPointCode(), point.getPointName(), point.getUnit(),
+                    value, quality));
         }
         return new DeviceSnapshot(device, configured, readings);
     }
@@ -87,7 +88,8 @@ public class TelemetryQueryService {
         LocalDateTime to = request.to();
         long offset = (request.page() - 1L) * request.size();
         long total = history.countByPoint(pointId, from, to);
-        List<PointSample> records = offset >= total ? List.of()
+        List<PointSample> records = offset >= total
+                ? List.of()
                 : history.findByPoint(pointId, from, to, offset, request.size());
         return new HistoryPage(request.page(), request.size(), total, records);
     }
@@ -109,7 +111,7 @@ public class TelemetryQueryService {
      * @param latest 最近一次尝试及最后有效值，尚无样本时为空
      * @param quality 查询时的展示质量，尚无样本时为空
      */
-    public record PointReading(long pointId, String pointCode, String pointName, String unit,
-                               LatestPointValue latest, LatestPointValue.Quality quality) {
+    public record PointReading(long pointId, String pointCode, String pointName, String unit, LatestPointValue latest,
+            LatestPointValue.Quality quality) {
     }
 }

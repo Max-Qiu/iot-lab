@@ -43,10 +43,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 /** 在本机随机端口访问真实 HTTP 服务。先固定样本对账，再让同一电表自动采集并断线恢复。 */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "server.address=127.0.0.1", "iot.collection.enabled=false", "iot.history.max-wait-ms=100",
-        "iot.collection.initial-backoff-ms=3000"
-})
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {"server.address=127.0.0.1",
+        "iot.collection.enabled=false", "iot.history.max-wait-ms=100", "iot.collection.initial-backoff-ms=3000"})
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @DirtiesContext
 @RequiredArgsConstructor
@@ -76,12 +74,12 @@ class Week04AcceptanceIT {
     void reconcilesHistoryAndLiveReadings(@LocalServerPort int port) throws Exception {
         http = RestClient.create("http://127.0.0.1:" + port);
         try (TestMeter meter = new TestMeter()) {
-            DeviceRequest request = new DeviceRequest("W4_" + UUID.randomUUID(), "第四周验收电表",
-                    "METER", "127.0.0.1", meter.start(), 1, (byte) 1);
+            DeviceRequest request = new DeviceRequest("W4_" + UUID.randomUUID(), "第四周验收电表", "METER", "127.0.0.1",
+                    meter.start(), 1, (byte) 1);
             device = devices.saveDevice(null, request);
             task = tasks.createTask(new CollectTaskRequest(device.getId(), "电压采集", 400, 300, 0, (byte) 1));
-            point = points.createPoint(device.getId(), new PointRequest("VOLTAGE", "电压", task.getId(),
-                    3, 0, "UINT16", "ABCD", new BigDecimal("0.1"), BigDecimal.ZERO, "V", (byte) 1, (byte) 0));
+            point = points.createPoint(device.getId(), new PointRequest("VOLTAGE", "电压", task.getId(), 3, 0, "UINT16",
+                    "ABCD", new BigDecimal("0.1"), BigDecimal.ZERO, "V", (byte) 1, (byte) 0));
             assertThat(latest().required("quality").isNull()).isTrue();
             replayAndCheckPages();
             checkMinute();
@@ -110,8 +108,8 @@ class Week04AcceptanceIT {
         awaitRows(9);
         assertThat(latest()).isEqualTo(before);
         checkLatestAgainstSql(before);
-        log.info("第四周验收，重发首条并补入迟到读数后，历史共 {} 条，最后有效值 {}，有效时间 {}，最近尝试 {}",
-                rowCount(), before.get("value"), before.get("collectedAt"), before.get("lastAttemptAt"));
+        log.info("第四周验收，重发首条并补入迟到读数后，历史共 {} 条，最后有效值 {}，有效时间 {}，最近尝试 {}", rowCount(), before.get("value"),
+                before.get("collectedAt"), before.get("lastAttemptAt"));
 
         // 独立 SQL 一次读完，避免与被测接口共用分页、转换或时区处理逻辑。
         List<Map<String, Object>> rows = jdbc.queryForList("""
@@ -139,8 +137,8 @@ class Week04AcceptanceIT {
                 checkRecord(record, rows.get(received.size()));
                 received.add(record.required("sampleId").asString());
             }
-            log.info("第四周验收，历史第 {} 页，{} 条，总数 {}，读数 {}",
-                    pageNumber, records.size(), rows.size(), records.findValues("value"));
+            log.info("第四周验收，历史第 {} 页，{} 条，总数 {}，读数 {}", pageNumber, records.size(), rows.size(),
+                    records.findValues("value"));
         }
         assertThat(received).doesNotHaveDuplicates().containsExactlyElementsOf(expected);
     }
@@ -162,7 +160,8 @@ class Week04AcceptanceIT {
         assertThat(reading.required("failureReason").asString()).isEqualTo(attempt.get("failure_reason"));
         LocalDateTime attemptedAt = LocalDateTime.parse(reading.required("lastAttemptAt").asString(), TIME);
         assertThat(attemptedAt).isEqualTo(attempt.get("collected_at"));
-        assertThat(LocalDateTime.parse(reading.required("collectedAt").asString(), TIME)).isEqualTo(good.get("collected_at"));
+        assertThat(LocalDateTime.parse(reading.required("collectedAt").asString(), TIME))
+                .isEqualTo(good.get("collected_at"));
         assertThat(reading.required("value").asDecimal()).isEqualByComparingTo((BigDecimal) good.get("numeric_value"));
     }
 
@@ -203,8 +202,8 @@ class Week04AcceptanceIT {
         assertThat(minute.averageValue()).isEqualByComparingTo("222")
                 .isEqualByComparingTo((BigDecimal) sql.get("mean_value"));
         assertThat(minute.validCount()).isEqualTo(5L).isEqualTo(sql.get("valid_count"));
-        log.info("第四周验收，分钟最小值 {}，最大值 {}，平均值 {}，有效条数 {}",
-                minute.minValue(), minute.maxValue(), minute.averageValue(), minute.validCount());
+        log.info("第四周验收，分钟最小值 {}，最大值 {}，平均值 {}，有效条数 {}", minute.minValue(), minute.maxValue(), minute.averageValue(),
+                minute.validCount());
     }
 
     private void checkAutomaticCollection(TestMeter meter) throws Exception {
@@ -242,8 +241,8 @@ class Week04AcceptanceIT {
     private JsonNode awaitQuality(String quality) {
         JsonNode result = await().atMost(8, TimeUnit.SECONDS).until(this::latest,
                 (JsonNode reading) -> quality.equals(reading.required("quality").stringValue()));
-        log.info("第四周验收，查询时间 {}，展示质量 {}，有效值 {}，采集时间 {}，尝试时间 {}",
-                TIME.format(LocalDateTime.now()), quality, result.get("value"), result.get("collectedAt"), result.get("lastAttemptAt"));
+        log.info("第四周验收，查询时间 {}，展示质量 {}，有效值 {}，采集时间 {}，尝试时间 {}", TIME.format(LocalDateTime.now()), quality,
+                result.get("value"), result.get("collectedAt"), result.get("lastAttemptAt"));
         return result;
     }
 
@@ -254,9 +253,8 @@ class Week04AcceptanceIT {
     }
 
     private JsonNode page(int number) {
-        return http.get().uri("/api/points/{id}/history?from={from}&to={to}&page={page}&size={size}",
-                point.getId(), TIME.format(FROM), TIME.format(TO), number, PAGE_SIZE)
-                .retrieve().body(JsonNode.class);
+        return http.get().uri("/api/points/{id}/history?from={from}&to={to}&page={page}&size={size}", point.getId(),
+                TIME.format(FROM), TIME.format(TO), number, PAGE_SIZE).retrieve().body(JsonNode.class);
     }
 
     private void awaitRows(long count) {
@@ -264,12 +262,14 @@ class Week04AcceptanceIT {
     }
 
     private long rowCount() {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM iot_point_history WHERE point_id = ?", Long.class, point.getId());
+        return jdbc.queryForObject("SELECT COUNT(*) FROM iot_point_history WHERE point_id = ?", Long.class,
+                point.getId());
     }
 
     private PointSample voltage(long offsetMs, int volts) {
         String raw = "%02X %02X".formatted(volts * 10 >> 8, volts * 10 & 0xff);
-        return PointSample.good(device.getId(), point.getId(), BigDecimal.valueOf(volts), raw, FROM.plus(offsetMs, ChronoUnit.MILLIS));
+        return PointSample.good(device.getId(), point.getId(), BigDecimal.valueOf(volts), raw,
+                FROM.plus(offsetMs, ChronoUnit.MILLIS));
     }
 
     private PointSample timeout(long offsetMs) {
@@ -283,8 +283,8 @@ class Week04AcceptanceIT {
         workers.shutdown();
         writer.stop();
         if (point != null) {
-            jdbc.update("DELETE FROM iot_point_history WHERE device_id = ? AND point_id = ?",
-                    device.getId(), point.getId());
+            jdbc.update("DELETE FROM iot_point_history WHERE device_id = ? AND point_id = ?", device.getId(),
+                    point.getId());
             points.deletePoint(point.getId());
         }
         if (task != null) {
@@ -301,8 +301,7 @@ class Week04AcceptanceIT {
                 assertThat(points.getById(point.getId())).isNull();
                 assertThat(tasks.getById(task.getId())).isNull();
                 assertThat(devices.getById(device.getId())).isNull();
-                log.info("第四周验收，已核对测试设备 {}、任务 {}、点位 {}、历史和 Redis 字段全部清理",
-                        device.getId(), task.getId(), point.getId());
+                log.info("第四周验收，已核对测试设备 {}、任务 {}、点位 {}、历史和 Redis 字段全部清理", device.getId(), task.getId(), point.getId());
             }
         }
     }

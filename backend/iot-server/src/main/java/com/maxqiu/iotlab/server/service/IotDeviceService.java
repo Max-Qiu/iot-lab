@@ -81,7 +81,8 @@ public class IotDeviceService extends ServiceImpl<IotDeviceMapper, IotDevice> {
         device.setUnitId(request.unitId());
         device.setEnabled(request.enabled());
         boolean endpointChanged = previous != null && endpointChanged(previous, device);
-        boolean reset = previous != null && (endpointChanged || !Objects.equals(previous.getEnabled(), device.getEnabled()));
+        boolean reset = previous != null
+                && (endpointChanged || !Objects.equals(previous.getEnabled(), device.getEnabled()));
         if (id == null) {
             save(device);
         } else {

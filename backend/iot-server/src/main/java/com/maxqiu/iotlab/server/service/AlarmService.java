@@ -49,14 +49,18 @@ public class AlarmService {
         query.orderByDesc(IotAlarmEvent::getId);
         query.last("LIMIT " + request.size() + " OFFSET " + offset);
         List<IotAlarmEvent> rows = events.list(query);
-        Map<Long, IotAlarmRule> ruleMap = rules.listByIds(rows.stream().map(IotAlarmEvent::getRuleId).distinct().toList())
-                .stream().collect(Collectors.toMap(IotAlarmRule::getId, Function.identity()));
-        Map<Long, IotDevice> deviceMap = devices.listByIds(rows.stream().map(IotAlarmEvent::getDeviceId).distinct().toList())
-                .stream().collect(Collectors.toMap(IotDevice::getId, Function.identity()));
-        Map<Long, IotPoint> pointMap = points.listByIds(rows.stream().map(IotAlarmEvent::getPointId).distinct().toList())
-                .stream().collect(Collectors.toMap(IotPoint::getId, Function.identity()));
+        Map<Long, IotAlarmRule> ruleMap = rules
+                .listByIds(rows.stream().map(IotAlarmEvent::getRuleId).distinct().toList()).stream()
+                .collect(Collectors.toMap(IotAlarmRule::getId, Function.identity()));
+        Map<Long, IotDevice> deviceMap = devices
+                .listByIds(rows.stream().map(IotAlarmEvent::getDeviceId).distinct().toList()).stream()
+                .collect(Collectors.toMap(IotDevice::getId, Function.identity()));
+        Map<Long, IotPoint> pointMap = points
+                .listByIds(rows.stream().map(IotAlarmEvent::getPointId).distinct().toList()).stream()
+                .collect(Collectors.toMap(IotPoint::getId, Function.identity()));
         List<AlarmInfo> records = rows.stream().map((IotAlarmEvent event) -> new AlarmInfo(event,
-                ruleMap.get(event.getRuleId()), deviceMap.get(event.getDeviceId()), pointMap.get(event.getPointId()))).toList();
+                ruleMap.get(event.getRuleId()), deviceMap.get(event.getDeviceId()), pointMap.get(event.getPointId())))
+                .toList();
         return new AlarmPage(request.page(), request.size(), total, records);
     }
 

@@ -77,7 +77,7 @@ class ModbusTcpDemoTest {
         byte[] expectedRequest = HEX.parseHex(requestHex);
         // 端口 0 让操作系统分配空闲端口，因此测试可独立于固定监听 1502 的模拟器执行。
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
-             ServerSocket listener = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+                ServerSocket listener = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             listener.setSoTimeout(PEER_TIMEOUT_MS);
             Future<Void> exchange = executor.submit(() -> {
                 try (Socket connection = listener.accept()) {

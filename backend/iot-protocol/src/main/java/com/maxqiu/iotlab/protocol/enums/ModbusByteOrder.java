@@ -7,10 +7,7 @@ import java.util.Objects;
  * 例如 CDAB 表示低字在前，两个寄存器内部仍各自保持高字节在前。
  */
 public enum ModbusByteOrder {
-    ABCD,
-    CDAB,
-    BADC,
-    DCBA;
+    ABCD, CDAB, BADC, DCBA;
 
     /**
      * 将两个寄存器的数据还原为 ABCD 顺序，返回新数组，保留原始报文供后续核对。

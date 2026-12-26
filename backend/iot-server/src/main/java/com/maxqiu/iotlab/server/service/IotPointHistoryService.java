@@ -21,7 +21,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class IotPointHistoryService extends ServiceImpl<IotPointHistoryMapper, IotPointHistory>
-        implements PointHistoryStore {
+        implements
+            PointHistoryStore {
     @Override
     public void writeBatch(List<PointSample> samples) {
         if (samples.isEmpty()) {

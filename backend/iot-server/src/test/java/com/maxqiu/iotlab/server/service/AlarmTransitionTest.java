@@ -12,24 +12,13 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 class AlarmTransitionTest {
     @ParameterizedTest
-    @CsvSource({
-            ">, 80, 75, false, 80.00, KEEP",
-            ">, 80, 75, false, 80.01, TRIGGER",
-            ">, 80, 75, false, 78, KEEP",
-            ">, 80, 75, true, 85, KEEP",
-            ">, 80, 75, true, 75.01, KEEP",
-            ">, 80, 75, true, 75.0, RECOVER",
-            ">, 80, 75, true, 74, RECOVER",
-            "<, -5, -2, false, -5.00, KEEP",
-            "<, -5, -2, false, -5.01, TRIGGER",
-            "<, -5, -2, false, -4, KEEP",
-            "<, -5, -2, true, -8, KEEP",
-            "<, -5, -2, true, -2.01, KEEP",
-            "<, -5, -2, true, -2.0, RECOVER",
-            "<, -5, -2, true, 0, RECOVER"
-    })
-    void comparesEngineeringValues(String operator, BigDecimal threshold, BigDecimal recovery,
-                                   boolean active, BigDecimal value, AlarmTransition expected) {
+    @CsvSource({">, 80, 75, false, 80.00, KEEP", ">, 80, 75, false, 80.01, TRIGGER", ">, 80, 75, false, 78, KEEP",
+            ">, 80, 75, true, 85, KEEP", ">, 80, 75, true, 75.01, KEEP", ">, 80, 75, true, 75.0, RECOVER",
+            ">, 80, 75, true, 74, RECOVER", "<, -5, -2, false, -5.00, KEEP", "<, -5, -2, false, -5.01, TRIGGER",
+            "<, -5, -2, false, -4, KEEP", "<, -5, -2, true, -8, KEEP", "<, -5, -2, true, -2.01, KEEP",
+            "<, -5, -2, true, -2.0, RECOVER", "<, -5, -2, true, 0, RECOVER"})
+    void comparesEngineeringValues(String operator, BigDecimal threshold, BigDecimal recovery, boolean active,
+            BigDecimal value, AlarmTransition expected) {
         IotAlarmRule rule = new IotAlarmRule();
         rule.setOperator(operator);
         rule.setThresholdValue(threshold);

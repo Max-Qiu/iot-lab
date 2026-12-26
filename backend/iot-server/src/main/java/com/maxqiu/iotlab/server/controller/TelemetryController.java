@@ -54,7 +54,7 @@ public class TelemetryController {
     @GetMapping("/points/{id}/history")
     @Validated
     public PointHistoryPageVO history(@PathVariable @Positive long id,
-                                      @Valid @ModelAttribute PointHistoryQueryRequest request) {
+            @Valid @ModelAttribute PointHistoryQueryRequest request) {
         HistoryPage result = queries.historyForPoint(id, request);
         return PointHistoryPageVO.from(result);
     }

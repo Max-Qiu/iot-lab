@@ -7,8 +7,14 @@
 - 源文件使用 UTF-8 编码，每级缩进使用 4 个空格。
 - 类名使用大驼峰，方法名和变量名使用小驼峰，常量名使用大写字母和下划线。
 - 变量名应体现含义和单位，例如 `timeoutMs`、`registerCount`、`byteCount`。
-- 普通 import 按 `java.*`、`org.springframework.*`、`com.baomidou.*`、其他第三方包、`com.maxqiu.iotlab.*`、`jakarta.*`、`lombok.*` 排列。组内按包名排序，静态 import 单独放在最后。
+- import 的分组和排序交给 IntelliJ IDEA 的 Optimize Imports 处理。AI 修改代码时只增删必要的 import，保留其他 import 的相对顺序。
 - 即使实体使用了 `@Accessors(chain = true)`，也要先创建对象，再逐行调用 setter。每次调用独占一条语句。MyBatis-Plus 查询和更新条件同样逐条追加，禁止链式拼接。
+
+## Java 格式化与提交
+
+- 在 `backend/` 目录执行 Maven 命令。Spotless 使用 `eclipse-formatter.xml` 设置 4 空格缩进和 120 列目标行宽，关闭 `//` 行注释和 Javadoc 的自动格式化，其余排版沿用 Eclipse JDT 默认值。
+- `mvn spotless:check` 只检查格式，`mvn spotless:apply` 会改写源码。日常修改时保留现有风格，未经明确授权不对整个项目执行格式化。
+- 用户授权 AI 提交时，仅对本次拟提交的 Java 文件执行格式化，使用 `-DspotlessFiles` 限定路径正则。复核暂存差异，保留部分暂存文件中未暂存的改动。
 
 ## 注释与控制台输出
 

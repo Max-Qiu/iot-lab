@@ -115,6 +115,7 @@ class RedisLatestValueIT {
     }
 
     private PointSample timeout(long elapsedMs) {
-        return PointSample.bad(deviceId, POINT_ID, null, START.plus(elapsedMs, ChronoUnit.MILLIS), FailureType.TIMEOUT, "等待响应超时");
+        return PointSample.bad(deviceId, POINT_ID, null, START.plus(elapsedMs, ChronoUnit.MILLIS), FailureType.TIMEOUT,
+                "等待响应超时");
     }
 }

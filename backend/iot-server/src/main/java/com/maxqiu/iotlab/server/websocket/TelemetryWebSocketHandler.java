@@ -89,8 +89,8 @@ public class TelemetryWebSocketHandler extends TextWebSocketHandler {
     /** 即使没有新样本也重算新鲜度，完整快照同时作为浏览器检测半开连接的心跳。 */
     @Scheduled(fixedDelay = 1000)
     public void publish() {
-        Map<Long, List<WebSocketSession>> groups = subscriptions.entrySet().stream()
-                .collect(Collectors.groupingBy(Map.Entry::getValue, Collectors.mapping(Map.Entry::getKey, Collectors.toList())));
+        Map<Long, List<WebSocketSession>> groups = subscriptions.entrySet().stream().collect(
+                Collectors.groupingBy(Map.Entry::getValue, Collectors.mapping(Map.Entry::getKey, Collectors.toList())));
         groups.forEach((deviceId, sessions) -> {
             if (pending.add(deviceId)) {
                 workers.execute(() -> broadcast(deviceId, sessions));
@@ -136,9 +136,9 @@ public class TelemetryWebSocketHandler extends TextWebSocketHandler {
             return Map.of("type", "overview", "devices", all.stream().map(IotDeviceVO::from).toList());
         }
         DeviceSnapshot snapshot = queries.snapshot(deviceId);
-        return Map.of("type", "device", "device", IotDeviceVO.from(snapshot.device()),
-                "points", snapshot.configured().stream().map(IotPointVO::from).toList(),
-                "latest", snapshot.readings().stream().map(PointLatestVO::from).toList());
+        return Map.of("type", "device", "device", IotDeviceVO.from(snapshot.device()), "points",
+                snapshot.configured().stream().map(IotPointVO::from).toList(), "latest",
+                snapshot.readings().stream().map(PointLatestVO::from).toList());
     }
 
     private void send(WebSocketSession session, TextMessage message) {

@@ -63,11 +63,11 @@ class AlarmApiIT {
     @BeforeEach
     void triggerAlarm() {
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
-        IotDevice device = devices.saveDevice(null, new DeviceRequest("W63_" + UUID.randomUUID(), "模拟温控器",
-                "THERMOMETER", "127.0.0.1", 1502, 1, (byte) 1));
+        IotDevice device = devices.saveDevice(null,
+                new DeviceRequest("W63_" + UUID.randomUUID(), "模拟温控器", "THERMOMETER", "127.0.0.1", 1502, 1, (byte) 1));
         deviceId = device.getId();
-        IotPoint point = points.createPoint(deviceId, new PointRequest("TEMP", "温度", null, 3, 0, "UINT16",
-                "ABCD", new BigDecimal("0.1"), BigDecimal.ZERO, "℃", (byte) 1, (byte) 0));
+        IotPoint point = points.createPoint(deviceId, new PointRequest("TEMP", "温度", null, 3, 0, "UINT16", "ABCD",
+                new BigDecimal("0.1"), BigDecimal.ZERO, "℃", (byte) 1, (byte) 0));
         pointId = point.getId();
         IotAlarmRule rule = new IotAlarmRule();
         rule.setPointId(pointId);
@@ -86,8 +86,7 @@ class AlarmApiIT {
     void filtersAndPagesWithoutLosingDeletedConfigurations() throws Exception {
         evaluation.evaluate(List.of(sample(1, "75"), sample(2, "85")));
         mvc.perform(get("/api/alarms?deviceId={id}&size=1", deviceId)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(2))
-                .andExpect(jsonPath("$.records.length()").value(1))
+                .andExpect(jsonPath("$.total").value(2)).andExpect(jsonPath("$.records.length()").value(1))
                 .andExpect(jsonPath("$.records[0].ruleName").value("温度上限"))
                 .andExpect(jsonPath("$.records[0].deviceName").value("模拟温控器"))
                 .andExpect(jsonPath("$.records[0].pointName").value("温度"))
@@ -119,8 +118,8 @@ class AlarmApiIT {
         assertThat(active.getAcknowledgedBy()).isEqualTo("小陈");
         mvc.perform(post(ACK, eventId).contentType(MediaType.APPLICATION_JSON).content(ACTOR))
                 .andExpect(status().isNoContent());
-        mvc.perform(post(ACK, eventId).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"acknowledgedBy\":\"小李\"}")).andExpect(status().isConflict());
+        mvc.perform(post(ACK, eventId).contentType(MediaType.APPLICATION_JSON).content("{\"acknowledgedBy\":\"小李\"}"))
+                .andExpect(status().isConflict());
         evaluation.evaluate(List.of(sample(1, "75")));
         assertThat(events.getById(eventId).getAcknowledgedAt()).isEqualTo(time);
         mvc.perform(get("/api/alarms?pointId={id}&status=RECOVERED&acknowledged=true", pointId))

@@ -107,8 +107,7 @@ class DeviceCommandApiIT {
 
     @Test
     void refusedCommandIsFinalEvenAfterPolicyChanges() throws Exception {
-        when(policy.validateAndGetTimeoutMs(any())).thenThrow(new IllegalArgumentException("点位不可写"))
-                .thenReturn(1000);
+        when(policy.validateAndGetTimeoutMs(any())).thenThrow(new IllegalArgumentException("点位不可写")).thenReturn(1000);
         for (int attempt = 0; attempt < 2; attempt++) {
             submit(AUTH, "35.5").andExpect(status().is(422)).andExpect(jsonPath("$.status").value("REJECTED"));
         }
@@ -130,21 +129,20 @@ class DeviceCommandApiIT {
             Future<ResultActions> first = executor.submit(() -> submit(AUTH, "35.5"));
             try {
                 assertThat(writing.await(5, TimeUnit.SECONDS)).isTrue();
-                submit(AUTH, "35.50").andExpect(status().isAccepted())
-                        .andExpect(jsonPath("$.status").value("PENDING"))
+                submit(AUTH, "35.50").andExpect(status().isAccepted()).andExpect(jsonPath("$.status").value("PENDING"))
                         .andExpect(jsonPath("$.completedAt").value(nullValue()));
                 submit(AUTH, "35.6").andExpect(status().isConflict());
             } finally {
                 release.countDown();
             }
-            first.get(5, TimeUnit.SECONDS).andExpect(status().isOk())
-                    .andExpect(jsonPath("$.status").value("SUCCESS"))
+            first.get(5, TimeUnit.SECONDS).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("SUCCESS"))
                     .andExpect(jsonPath("$.requestedBy").value("operator"))
                     .andExpect(jsonPath("$.completedAt", matchesPattern(".*\\.\\d{3}")));
         }
         IotDeviceCommand command = stored(Status.SUCCESS);
         assertThat(command.getResponse()).contains("FC06", "FC03", "35.5");
-        submit(AUTH, "35.500").andExpect(status().isOk()).andExpect(jsonPath("$.response").value(command.getResponse()));
+        submit(AUTH, "35.500").andExpect(status().isOk())
+                .andExpect(jsonPath("$.response").value(command.getResponse()));
         submit(null, "35.5").andExpect(status().isUnauthorized()).andExpect(jsonPath("$.requestedBy").doesNotExist());
         control.setWritable(false);
         submit(AUTH, "35.5").andExpect(status().isForbidden());
@@ -157,8 +155,8 @@ class DeviceCommandApiIT {
     }
 
     @ParameterizedTest
-    @CsvSource({"TIMEOUT, UNKNOWN", "INVALID_RESPONSE, UNKNOWN", "COMMUNICATION, UNKNOWN",
-            "CONNECTION, FAILED", "DEVICE_RESPONSE, FAILED"})
+    @CsvSource({"TIMEOUT, UNKNOWN", "INVALID_RESPONSE, UNKNOWN", "COMMUNICATION, UNKNOWN", "CONNECTION, FAILED",
+            "DEVICE_RESPONSE, FAILED"})
     void neverResendsAfterProtocolFailure(Kind kind, Status expected) throws Exception {
         when(writer.writeAndVerify(TARGET, 1000)).thenThrow(new ProtocolException(kind, "模拟协议异常", null));
         for (int attempt = 0; attempt < 2; attempt++) {

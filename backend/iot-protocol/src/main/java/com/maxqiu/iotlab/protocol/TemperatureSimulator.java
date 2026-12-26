@@ -46,7 +46,8 @@ public final class TemperatureSimulator {
         }
         try (ModbusReader client = new ModbusReader(HOST, PORT, UNIT_ID, timeoutMs)) {
             byte[] actual = client.writeSingleRegisterAndVerify(SETPOINT_ADDRESS, rawValue);
-            return RegisterDecoder.decodeNumber(actual, ModbusDataType.UINT16, ModbusByteOrder.ABCD, SCALE, BigDecimal.ZERO);
+            return RegisterDecoder.decodeNumber(actual, ModbusDataType.UINT16, ModbusByteOrder.ABCD, SCALE,
+                    BigDecimal.ZERO);
         }
     }
 }

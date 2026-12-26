@@ -18,13 +18,10 @@ import jakarta.validation.constraints.Size;
  * @param unitId Modbus 单元标识，范围 0 至 255，模拟电表使用 1
  * @param enabled 是否启用，1 是，0 否，默认 1
  */
-public record DeviceRequest(
-        @NotBlank @Size(max = 64) String deviceCode,
-        @NotBlank @Size(max = 100) String deviceName,
+public record DeviceRequest(@NotBlank @Size(max = 64) String deviceCode, @NotBlank @Size(max = 100) String deviceName,
         @NotBlank @Size(max = 32) String deviceType,
         @NotBlank @Size(max = 255) @Pattern(regexp = "[a-zA-Z0-9._:-]+", message = "请填写主机名或 IP 地址") String host,
-        @NotNull @Min(1) @Max(65535) Integer port,
-        @NotNull @Min(0) @Max(255) Integer unitId,
+        @NotNull @Min(1) @Max(65535) Integer port, @NotNull @Min(0) @Max(255) Integer unitId,
         @Min(0) @Max(1) Byte enabled) {
     public DeviceRequest {
         enabled = enabled == null ? (byte) 1 : enabled;

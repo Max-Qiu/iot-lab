@@ -51,8 +51,8 @@ class DeviceCommandSimulatorIT {
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Future<Integer>> requests = new ArrayList<>();
             for (int index = 0; index < 12; index++) {
-                requests.add(executor.submit(() -> submit(mvc, requestId, 660012, "25.0")
-                        .andReturn().getResponse().getStatus()));
+                requests.add(executor
+                        .submit(() -> submit(mvc, requestId, 660012, "25.0").andReturn().getResponse().getStatus()));
             }
             for (Future<Integer> request : requests) {
                 assertThat(request.get(10, TimeUnit.SECONDS)).isIn(200, 202);

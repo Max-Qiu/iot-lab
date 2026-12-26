@@ -54,9 +54,9 @@ class DeviceCommandServiceTest {
     }
 
     private void assertDenied(HttpStatus expected) {
-        assertThatThrownBy(() -> service.submit(66001, "Bearer test", REQUEST))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        (ResponseStatusException failure) -> assertThat(failure.getStatusCode()).isEqualTo(expected));
+        assertThatThrownBy(() -> service.submit(66001, "Bearer test", REQUEST)).isInstanceOfSatisfying(
+                ResponseStatusException.class,
+                (ResponseStatusException failure) -> assertThat(failure.getStatusCode()).isEqualTo(expected));
         verify(audit).register(any(IotDeviceCommand.class));
         verifyNoInteractions(sessions, policy, writer);
     }
