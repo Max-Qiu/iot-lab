@@ -9,6 +9,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import org.junit.jupiter.api.AfterEach;
@@ -143,7 +145,7 @@ class HistoryBatchWriterTest {
     }
 
     @Test
-    void skipsFailedBatchAndContinuesWithoutReplay() throws InterruptedException {
+    void skipsPermanentFailureAndContinuesWithoutReplay() throws InterruptedException {
         doAnswer((InvocationOnMock call) -> {
             List<PointSample> batch = call.getArgument(0);
             writes.add(batch);
@@ -158,6 +160,73 @@ class HistoryBatchWriterTest {
         assertThat(writes.poll(2, TimeUnit.SECONDS)).containsExactly(third, fourth);
         writer.stop();
         assertThat(writes).isEmpty();
+    }
+
+    @Test
+    void retriesSameBatchBeforeBacklogWithoutBlockingTheProducer() throws InterruptedException {
+        properties.setInitialBackoffMs(100);
+        properties.setMaxBackoffMs(100);
+        properties.setQueueCapacity(2);
+        CountDownLatch firstAttempt = new CountDownLatch(1);
+        doAnswer((InvocationOnMock call) -> {
+            writes.add(call.getArgument(0));
+            if (firstAttempt.getCount() > 0) {
+                firstAttempt.countDown();
+                throw new CannotAcquireLockException("模拟写入超时");
+            }
+            return null;
+        }).when(history).writeBatch(anyList());
+        start(2, 60000);
+        writer.enqueue(List.of(first, second));
+        assertThat(firstAttempt.await(2, TimeUnit.SECONDS)).isTrue();
+        writer.enqueue(List.of(third, fourth, first));
+        List<PointSample> original = writes.remove();
+        assertThat(original).containsExactly(first, second);
+        assertThat(writes.poll(2, TimeUnit.SECONDS)).isSameAs(original);
+        assertThat(writes.poll(2, TimeUnit.SECONDS)).containsExactly(third, fourth);
+        writer.stop();
+        assertThat(writes).isEmpty();
+    }
+
+    @Test
+    void stopsAfterConfiguredRetriesThenWritesNextBatch() throws InterruptedException {
+        properties.setInitialBackoffMs(5);
+        properties.setMaxBackoffMs(6);
+        properties.setRetryCount(2);
+        doAnswer((InvocationOnMock call) -> {
+            List<PointSample> batch = call.getArgument(0);
+            writes.add(batch);
+            if (batch.getFirst() == first) {
+                throw new IllegalStateException("模拟包装异常", new CannotGetJdbcConnectionException("取连接超时"));
+            }
+            return null;
+        }).when(history).writeBatch(anyList());
+        start(1, 60000);
+        writer.enqueue(List.of(first, second));
+        for (int attempt = 0; attempt < 3; attempt++) {
+            assertThat(writes.poll(2, TimeUnit.SECONDS)).containsExactly(first);
+        }
+        assertThat(writes.poll(2, TimeUnit.SECONDS)).containsExactly(second);
+    }
+
+    @Test
+    void shutdownWakesBackoffForOneFinalAttempt() throws InterruptedException {
+        properties.setInitialBackoffMs(60000);
+        properties.setMaxBackoffMs(60000);
+        properties.setShutdownTimeoutMs(2000);
+        BlockingQueue<Thread> threads = new LinkedBlockingQueue<>();
+        doAnswer((InvocationOnMock call) -> {
+            threads.add(Thread.currentThread());
+            writes.add(call.getArgument(0));
+            throw new CannotAcquireLockException("锁冲突");
+        }).when(history).writeBatch(anyList());
+        start(1, 60000);
+        writer.enqueue(List.of(first));
+        assertThat(writes.poll(2, TimeUnit.SECONDS)).containsExactly(first);
+        Thread worker = threads.remove();
+        await().atMost(2, TimeUnit.SECONDS).until(() -> worker.getState() == Thread.State.TIMED_WAITING);
+        writer.stop();
+        assertThat(writes).containsExactly(List.of(first));
     }
 
     @Test

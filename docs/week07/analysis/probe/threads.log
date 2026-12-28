@@ -1,0 +1,94 @@
+采样目标时间为补测开始后第 19 秒，以下节选线程名、状态与关键调用帧。
+iot-config-loader
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:163)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.refresh(CollectionScheduler.java:99)
+iot-collector-1
+   java.lang.Thread.State: RUNNABLE
+	at com.zaxxer.hikari.pool.PoolBase.isConnectionDead(PoolBase.java:165)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:166)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+iot-collector-2
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:163)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+iot-collector-3
+   java.lang.Thread.State: RUNNABLE
+	at com.zaxxer.hikari.pool.PoolBase.isConnectionDead(PoolBase.java:165)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:166)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+iot-collector-4
+   java.lang.Thread.State: RUNNABLE
+	at com.zaxxer.hikari.pool.PoolBase.isConnectionDead(PoolBase.java:165)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:166)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+iot-collector-5
+   java.lang.Thread.State: RUNNABLE
+	at com.zaxxer.hikari.pool.PoolBase.isConnectionDead(PoolBase.java:165)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:166)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+采样目标时间为补测开始后第 26 秒，以下节选线程名、状态与关键调用帧。
+iot-config-loader
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:163)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.refresh(CollectionScheduler.java:99)
+iot-collector-1
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:163)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+iot-collector-2
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:163)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+iot-collector-3
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:163)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+iot-collector-4
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:163)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)
+iot-collector-5
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:163)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:160)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:142)
+	at com.maxqiu.iotlab.server.service.IotCollectTaskService.requireTask(IotCollectTaskService.java:49)
+	at com.maxqiu.iotlab.server.service.MeterReadService.collect(MeterReadService.java:76)
+	at com.maxqiu.iotlab.server.service.CollectionScheduler.runTask(CollectionScheduler.java:275)

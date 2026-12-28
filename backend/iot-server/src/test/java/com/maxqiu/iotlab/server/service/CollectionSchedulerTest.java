@@ -54,7 +54,7 @@ class CollectionSchedulerTest {
     private final CollectionProperties properties = new CollectionProperties();
     private final PointSampleSink sink = mock(PointSampleSink.class);
     private final CollectionScheduler scheduler = new CollectionScheduler(properties, tasks, reader, timer, workers,
-            sink);
+            sink, mock(IotDeviceService.class));
     private final CollectionAttempt success = new CollectionAttempt(
             List.of(PointSample.good(1L, 101L, true, "01", LocalDateTime.of(1970, 1, 1, 0, 0))), null);
     private final List<Runnable> ticks = new ArrayList<>();
@@ -148,6 +148,16 @@ class CollectionSchedulerTest {
         order.verify(reader).collect(10L);
         order.verifyNoMoreInteractions();
         assertTrue(jobs.isEmpty());
+    }
+
+    @Test
+    void pollResultRequiresAllPointsToBeGood() {
+        PointSample bad = PointSample.bad(1, 102, "FF FF", LocalDateTime.now(), PointSample.FailureType.DECODE, "数值无效");
+        CollectionAttempt partial = new CollectionAttempt(List.of(success.samples().getFirst(), bad), null);
+        assertEquals("GOOD", success.pollResult());
+        assertEquals("DECODE", partial.pollResult());
+        assertEquals("TIMEOUT", failed(ProtocolException.Kind.TIMEOUT).pollResult());
+        assertEquals("EMPTY", new CollectionAttempt(List.of(), null).pollResult());
     }
 
     @Test

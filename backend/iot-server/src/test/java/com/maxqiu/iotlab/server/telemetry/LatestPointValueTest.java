@@ -3,6 +3,9 @@ package com.maxqiu.iotlab.server.telemetry;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+import org.springframework.dao.QueryTimeoutException;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -11,9 +14,13 @@ import com.maxqiu.iotlab.server.service.AlarmEvaluationService;
 import com.maxqiu.iotlab.server.telemetry.LatestPointValue.Quality;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 class LatestPointValueTest {
     @Test
@@ -43,6 +50,29 @@ class LatestPointValueTest {
         assertThat(state.lastGoodValue()).isNull();
         assertThat(state.qualityAt(1000, 200)).isEqualTo(Quality.BAD);
         assertThat(state.qualityAt(2001, 200)).isEqualTo(Quality.STALE);
+    }
+
+    @Test
+    void redisTimeoutSkipsCacheOnlyAndNextFreshProbeRestoresWrites() {
+        HistoryBatchWriter writer = mock(HistoryBatchWriter.class);
+        RedisLatestValueStore latest = mock(RedisLatestValueStore.class);
+        AlarmEvaluationService alarms = mock(AlarmEvaluationService.class);
+        TelemetryService service = new TelemetryService(writer, latest, alarms);
+        List<PointSample> first = List.of(PointSample.good(1, 101, true, "01", LocalDateTime.now()));
+        List<PointSample> next = List.of(PointSample.good(1, 101, false, "00", LocalDateTime.now()));
+        doThrow(new QueryTimeoutException("Redis 超时")).when(latest).update(first);
+        service.accept(first);
+        service.accept(next);
+        verify(writer, times(2)).enqueue(anyList());
+        verify(alarms, times(2)).evaluate(anyList());
+        verify(latest).update(anyList());
+        await().atMost(3, TimeUnit.SECONDS).untilAsserted(() -> {
+            service.accept(next);
+            verify(latest).update(next);
+        });
+        service.accept(next);
+        verify(latest, times(2)).update(next);
+        verify(latest).update(first);
     }
 
     @Test

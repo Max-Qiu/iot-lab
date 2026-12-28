@@ -15,4 +15,20 @@ record CollectionAttempt(List<PointSample> samples, ProtocolException failure) {
     CollectionAttempt {
         samples = List.copyOf(samples);
     }
+
+    /** 收到合法的异常响应或解码失败时，会话可能正常结束，但本次采集仍不算成功。 */
+    String pollResult() {
+        if (failure != null) {
+            return failure.getKind().name();
+        }
+        if (samples.isEmpty()) {
+            return "EMPTY";
+        }
+        for (PointSample sample : samples) {
+            if (sample.quality() == PointSample.Quality.BAD) {
+                return sample.failureType().name();
+            }
+        }
+        return "GOOD";
+    }
 }

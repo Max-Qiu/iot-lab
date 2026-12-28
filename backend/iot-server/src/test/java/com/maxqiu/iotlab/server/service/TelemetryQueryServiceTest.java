@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.web.server.ResponseStatusException;
 
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,18 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class TelemetryQueryServiceTest {
+    @Test
+    void reportsUnavailableConfigurationWhenDatabaseIsDisconnected() {
+        IotDeviceService devices = mock(IotDeviceService.class);
+        TelemetryQueryService service = new TelemetryQueryService(devices, mock(IotPointService.class),
+                mock(IotCollectTaskService.class), mock(RedisLatestValueStore.class), mock(PointHistoryStore.class));
+        CannotGetJdbcConnectionException failure = new CannotGetJdbcConnectionException("模拟 MySQL 中断");
+        when(devices.requireDevice(1L)).thenThrow(failure);
+        ResponseStatusException error = assertThrows(ResponseStatusException.class, () -> service.latestForDevice(1L));
+        assertThat(error.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(error.getCause()).isSameAs(failure);
+    }
+
     @Test
     void reportsUnavailableStorageInsteadOfMissingSamples() {
         IotDeviceService devices = mock(IotDeviceService.class);

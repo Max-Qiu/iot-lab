@@ -1,0 +1,77 @@
+{
+  "controller_pid": 15508,
+  "smoke": false,
+  "duration_seconds": 86400,
+  "status": "长跑结束",
+  "updated_at": "2026-12-28 22:14:45.311",
+  "simulator_pid": 18972,
+  "java_pid": 2788,
+  "watermark": 42413,
+  "start": "2026-12-27 22:14:24.667",
+  "end": "2026-12-28 22:14:24.667",
+  "elapsed_seconds": 86400,
+  "fault": "normal",
+  "plan": [
+    [
+      21600,
+      "3 offline"
+    ],
+    [
+      21630,
+      "normal"
+    ],
+    [
+      64800,
+      "3 timeout"
+    ],
+    [
+      64830,
+      "normal"
+    ]
+  ],
+  "last_interval": {
+    "at": "2026-12-28 22:14:24.670",
+    "elapsed_seconds": 86400,
+    "fault": "normal",
+    "java_rss_mib": 380.7,
+    "java_threads": 71,
+    "log_bytes": 150111851,
+    "polls": 240,
+    "failures": 0,
+    "queue_peak": 200,
+    "dropped": 0,
+    "online": "20"
+  },
+  "finished": "2026-12-28 22:14:24.677",
+  "verdict": "需复核",
+  "stored": 6910280,
+  "bad": 148,
+  "summary": {
+    "poll_count": 345514,
+    "success_count": 345506,
+    "failure_count": 8,
+    "retry_count": 0,
+    "poll_success_rate": 0.99997685,
+    "poll_latency_ms": 4.706,
+    "poll_latency_p95_ms": 5.636,
+    "poll_latency_max_ms": 17056.742,
+    "failures": "CONNECTION=5 TIMEOUT=3",
+    "queue_depth": 320,
+    "worker_queue_depth": 18,
+    "history_dropped": 0,
+    "worker_rejected": 0,
+    "device_online_count": 20,
+    "device_online_min": 19,
+    "online_unknown_count": 0
+  },
+  "checks": {
+    "20 台设备均执行采集": true,
+    "其余 19 台按计划全成功": false,
+    "两次故障均触发并在一分钟内恢复": true,
+    "无整段 10 秒空窗": false,
+    "400 点逐点条数与设备执行数一致": true,
+    "队列无丢弃、工作池无拒绝": true,
+    "结束时全部在线": true,
+    "仅故障窗口出现预期失败": true
+  }
+}

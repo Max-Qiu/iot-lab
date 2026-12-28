@@ -1,0 +1,4 @@
+# 仅第 7 周存储故障验收需要。模拟电表仍使用 requirements.txt。
+PyMySQL==1.2.4
+redis==8.2.1
+PyYAML==6.0.5

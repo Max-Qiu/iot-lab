@@ -1,0 +1,7 @@
+﻿window_start,poll_count,success_count,failure_count,retry_count,poll_success_rate,poll_latency_ms,poll_latency_p95_ms,poll_latency_max_ms,failures,queue_depth,worker_queue_depth,history_dropped,worker_rejected,device_online_count,device_online_min,online_unknown_count
+2026-12-27 21:30:03.000,40,40,0,0,1.0,16.195,27.677,40.675,,200,15,0,0,20,20,0
+2026-12-27 21:30:13.000,40,40,0,0,1.0,12.908,23.193,28.574,,100,15,0,0,20,20,0
+2026-12-27 21:30:23.000,40,40,0,0,1.0,8.154,10.069,10.488,,80,15,0,0,20,20,0
+2026-12-27 21:30:33.000,40,40,0,0,1.0,7.81,9.326,10.064,,20,15,0,0,20,20,0
+2026-12-27 21:30:43.000,40,40,0,0,1.0,8.888,13.415,14.674,,100,15,0,0,20,20,0
+2026-12-27 21:30:53.000,40,40,0,0,1.0,6.885,8.199,9.779,,20,15,0,0,20,20,0

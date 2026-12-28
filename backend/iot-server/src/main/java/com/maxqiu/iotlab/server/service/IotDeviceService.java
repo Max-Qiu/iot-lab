@@ -28,6 +28,13 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public class IotDeviceService extends ServiceImpl<IotDeviceMapper, IotDevice> {
     private final ApplicationEventPublisher events;
 
+    long countOnline() {
+        LambdaQueryWrapper<IotDevice> query = new LambdaQueryWrapper<>();
+        query.eq(IotDevice::getEnabled, 1);
+        query.eq(IotDevice::getStatus, "ONLINE");
+        return count(query);
+    }
+
     public List<IotDevice> listDevices() {
         LambdaQueryWrapper<IotDevice> query = new LambdaQueryWrapper<>();
         query.orderByAsc(IotDevice::getId);

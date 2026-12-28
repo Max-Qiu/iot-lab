@@ -5,3 +5,6 @@ Thumbs.db
 # 仅忽略仓库根目录的 IDE 配置
 /.idea/
 /.vscode/
+
+# 第 7 周长跑的独立程序副本、日志和报表
+/.week07-runs/

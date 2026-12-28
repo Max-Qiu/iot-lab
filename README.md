@@ -49,6 +49,265 @@ SOURCE sql/data.sql
 - Spring 调度器沿用 `Instant` 表示计划时间与退避恢复时间，执行耗时使用 `System.nanoTime()`。
 - [第 3 周报告脚本](simulator/week03_report.py)按北京时间解析无时区后缀的样本日志，也能读取带 `Z` 或偏移量的旧记录。
 
+## 第 7 周稳定性测试
+
+### 7.1 三相电表与点位初始化
+
+[模拟器](simulator/week07_demo.py)只监听本机 `127.0.0.1:15701` 至 `15720`，每台电表使用独立端口，Unit ID 均为 1。设备和任务 ID 均为 77001 至 77020，点位 ID 为设备 ID × 100 加序号 1 至 20。每台一个 5 秒任务，单次请求超时 1000 ms，额外重试 0 次。正常一轮共 60 次批量读取、400 条样本。
+
+| 功能码 | 零基地址 | 每台点位 | 解码方式 |
+| --- | --- | ---: | --- |
+| FC01 | 0–3 | 4 | 合闸、远程模式、风扇运行、高负载，均为 BOOL |
+| FC03 | 0–7 | 8 | 三相电压 × 0.1 V、三相电流 × 0.01 A、频率 × 0.01 Hz、功率因数 × 0.001，均为 UINT16 |
+| FC04 | 0、2、4、6 | 4 | 三相功率和总有功功率，FLOAT32，单位 W |
+| FC04 | 8 | 1 | 累计电能，UINT32 × 0.001 kWh |
+| FC04 | 10–12 | 3 | 三相温度，INT16 × 0.1 ℃ |
+
+全部点位只读，数值按 ABCD 解码。电压、电流随时间变化，功率因数固定为 0.95。电能从电表序号 × 100 kWh 开始累加，重启模拟器后回到初值。
+
+**初始化**　在仓库根目录启动 UTF-8 MySQL 客户端。先确认 `iot_lab` 已有[完整表结构](sql/schema.sql)，再执行下列命令。[初始化脚本](sql/demo/week07-demo.sql)创建独立库 `iot_lab_week07` 并复制七张空表。重复执行只补缺失的主键，不覆盖已改的配置，也不清空历史。保留此库专用于第 7 周。
+
+```sql
+SOURCE sql/demo/week07-demo.sql
+```
+
+**启动**　在第一个 PowerShell 窗口运行模拟器。单元测试使用临时回环端口，覆盖首尾设备、三类读取、越界地址和拒绝写入。
+
+```powershell
+& .\simulator\.venv\Scripts\python.exe simulator/test_week07_demo.py -v
+& .\simulator\.venv\Scripts\python.exe simulator/week07_demo.py
+```
+
+看到 20 台电表启动成功后，在第二个 PowerShell 窗口启动后端。选择专用 Redis 逻辑库，示例使用 14 号库。首次运行前确认该库空闲。以下环境变量只用于当前窗口。
+
+```powershell
+Push-Location backend
+try { mvn -B -ntp -pl iot-server -am -DskipTests package } finally { Pop-Location }
+if ($LASTEXITCODE -ne 0) { throw '后端构建失败' }
+$env:SPRING_DATASOURCE_URL = 'jdbc:mysql://mysql:3306/iot_lab_week07?useSSL=false&connectionTimeZone=%2B08:00&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true'
+$env:SPRING_DATA_REDIS_DATABASE = '14'
+java -jar backend/iot-server/target/iot-server-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1 --server.port=18707
+```
+
+**验收**　等待自动采集至少 15 秒，在服务运行期间执行[对账 SQL](sql/acceptance/week07-01.sql)。首组应有 20 台 `ONLINE`，每台 20 个点位。第二组按最近 30 秒统计，FC01、FC03、FC04 分别覆盖 80、160、160 个点位，每点至少 2 条成功样本，失败数为 0。可打开 [1 号电表最新值](http://127.0.0.1:18707/api/devices/77001/latest)核对频率 50 Hz 和功率因数 0.95。结束时先停止后端，再停止模拟器，避免持续写入历史。
+
+```sql
+SOURCE sql/acceptance/week07-01.sql
+```
+
+### 7.2 采集运行指标与统计脚本
+
+**记录指标**　按 7.1 初始化、构建并启动模拟器，在已设置第 7 周 MySQL 和 Redis 环境变量的窗口中，用下列命令启动后端。只启动一个采集实例。`iot.metrics` 默认关闭，开启 DEBUG 后记录自动采集结果、队列采样和在线数，不输出点位值。
+
+```powershell
+java -jar backend/iot-server/target/iot-server-0.0.1-SNAPSHOT.jar --server.address=127.0.0.1 --server.port=18707 --logging.level.iot.metrics=DEBUG --logging.file.name=backend/iot-server/target/week07-metrics.log
+```
+
+**生成报表**　采集一分钟以上后停止后端，再停模拟器。在仓库根目录运行[统计脚本](simulator/week07_report.py)，仅依赖 Python 标准库。
+
+```powershell
+python simulator/week07_report.py backend/iot-server/target/week07-metrics.log
+python simulator/test_week07_report.py -v
+```
+
+默认取最后一次 `BEGIN` 后的记录，按日志事件时间统计，输出到日志所在目录的 `week07-report/`。日志轮转时，将包含本次启动标记的归档及后续文件按时间从早到晚依次传入，支持 `.gz`。可指定 `--output` 目录，已有同名报表会被覆盖。`--start` 含起点，`--end` 不含终点，使用北京时间。
+
+| 指标 | 统计口径 |
+| --- | --- |
+| `poll_success_rate` | 成功尝试数 ÷ 实际执行次数，范围 0–1。一次任务读取多个块仍算一次。无协议中断、样本非空且全部为 GOOD 才算成功。重试另计一次，合并、退避跳过、工作池拒绝和手动试读不进入分母。 |
+| `poll_latency_ms` | 全部尝试的平均耗时，含失败。用单调时钟测量 `reader.collect`，包括配置读取、设备读数、解码和状态维护，不含工作池排队、退避等待和后续样本交付。另列 P95（升序第 ⌈0.95 × 次数⌉ 项）和最大值。 |
+| `queue_depth` | 历史样本队列在交付入队后、队满时及批量写入结束时的观测峰值，单位为条，不含写入线程取走的批次。`worker_queue_depth` 单列工作池提交时等待的设备数峰值。采样间的瞬时峰值可能更高。 |
+| `device_online_count` | 随配置核对查询已启用且状态为 ONLINE 的设备数，默认约每 5 秒一次，取窗口内末次结果。另列最小值。配置核对或计数失败时记 UNKNOWN，在线数留空。数据库中可保留上次运行的设备状态，建议先预热。 |
+
+查看 [summary.csv](docs/week07/baseline/summary.csv) 核对整段统计，再用 [devices.csv](docs/week07/baseline/devices.csv) 按设备和任务定位失败，用 [timeline.csv](docs/week07/baseline/timeline.csv) 查看从窗口起点开始的每 10 秒变化。无尝试时成功率和延迟留空。设备表仅列有执行记录的任务，验收时还需核对设备数和每台尝试次数。`worker_rejected` 统计被拒绝的工作项，`history_dropped` 统计写入器报告丢弃的样本数，实际缺失仍需用样本 ID 对账。
+
+**离线复现**　[联调日志片段](docs/week07/metrics.log)仅保留启动标记和两个窗口内的指标、时间。以下命令可复算[正常基线](docs/week07/baseline/)和[模拟器停机再启动](docs/week07/recovery/)的结果，无需启动服务。
+
+```powershell
+python simulator/week07_report.py docs/week07/metrics.log --start "2026-12-27 21:30:03" --end "2026-12-27 21:31:03" --output backend/iot-server/target/replay/baseline
+python simulator/week07_report.py docs/week07/metrics.log --start "2026-12-27 21:31:03" --end "2026-12-27 21:31:33" --output backend/iot-server/target/replay/recovery
+```
+
+### 7.3 单台电表故障注入与隔离
+
+按 7.1 启动[模拟器](simulator/week07_demo.py)，按 7.2 启动一个开启指标日志的后端。使用独立库 `iot_lab_week07`，保持 5 秒周期、1000 ms 超时和额外重试 0 次。故障只作用于本机模拟电表，写入仍被拒绝。
+
+**手动切换**　在仓库根目录另开 PowerShell 窗口。序号为 1 至 20，例如 3 对应设备 77003、端口 15703。下例先让 3 号电表掉线，观察至少一轮采集后再单独运行恢复命令。
+
+```powershell
+$python = '.\simulator\.venv\Scripts\python.exe'
+& $python simulator/week07_demo.py --set 3 offline
+```
+
+```powershell
+& $python simulator/week07_demo.py --clear
+```
+
+用下表的模式替换 `offline`。开关一次只影响一台设备，切换目标时先恢复上一台。命令写入 `backend/iot-server/target/week07-fault.txt`，模拟器每 100 ms 检查一次，以模拟器输出的切换时间为准。文件缺失或内容为 `normal` 时恢复正常，无效指令保留原状态。重启会沿用文件中的指令。模拟器、命令和验收脚本可通过 `--fault-file` 指向同一路径。
+
+| 模式 | 注入行为 | 目标设备每轮预期 |
+| --- | --- | --- |
+| `offline` | 关闭该端口和已有连接，恢复时重开原端口并保留电能状态 | OFFLINE，20 点 CONNECTION |
+| `delay` | FC03 响应额外等待 300 ms | ONLINE，20 点 GOOD，耗时增加 |
+| `exception` | FC03 返回异常码 0x02（非法数据地址） | ONLINE，FC03 的 8 点 DEVICE_RESPONSE，FC01、FC04 正常 |
+| `dirty` | FC04 仅将 A 相功率改为 NaN，字节为 `7F C0 00 00` | ONLINE，仅序号 13 的点位 DECODE，其他 19 点正常 |
+| `timeout` | 从进入此模式起每第 2、4、6…次 FC03 请求延迟 1500 ms，重连不重置计数 | 奇数次正常。偶数次 OFFLINE，FC01 的 4 点 GOOD、FC03 的 8 点 TIMEOUT、FC04 的 8 点 NOT_READ |
+
+**自动验收**　先清除手动故障。确认后端监听 `127.0.0.1:18707`，日志路径与 7.2 一致。运行期间不要发起手动试读或额外的 FC03 请求，以免改变超时顺序。脚本等待新样本后按表格顺序测试，每种模式 2 轮，间歇超时 4 轮，每种模式解除后另验 1 轮恢复，共 17 轮，约 90 秒。脚本退出时尝试恢复正常，若被强制终止可运行 `--clear`。发生超时后客户端会断开，模拟器尝试发送迟到响应时可能提示 `Cancel send, because not connected!`。
+
+```powershell
+& .\simulator\.venv\Scripts\python.exe simulator/test_week07_demo.py -v
+& .\simulator\.venv\Scripts\python.exe simulator/week07_acceptance.py --meter 3
+```
+
+[验收脚本](simulator/week07_acceptance.py)逐轮读取目标设备状态和最新值，以 `lastQuality` 和 `failureType` 核对失败点位，再核对指标中的耗时、失败类别及其他 19 台的成功次数。结果写入 `backend/iot-server/target/week07-faults/`，可用 `--log` 和 `--output` 指定当前日志和输出目录。日志应包含本次启动的 BEGIN 标记。
+
+**MySQL 对账**　在同一客户端设置目标序号和脚本输出的时间范围，再运行[对账 SQL](sql/acceptance/week07-03.sql)。下例为本次实测，复测时替换起止时间。每台应有 340 条独立样本。仅目标设备有 90 条 BAD，最后一组单点差异查询应为空。
+
+```sql
+SET @meter = 3, @since = '2026-12-27 21:38:41.784', @until = '2026-12-27 21:40:06.768';
+SOURCE sql/acceptance/week07-03.sql
+```
+
+验收记录见[开关日志](docs/week07/faults/simulator.log)、[目标设备逐轮读数质量](docs/week07/faults/faults.csv)、[逐设备统计](docs/week07/faults/devices.csv)、[时间序列](docs/week07/faults/timeline.csv)和 [MySQL 对账结果](docs/week07/faults/mysql.tsv)。
+
+### 7.4 存储故障与恢复验证
+
+[验收脚本](simulator/week07_storage.py)对比 Redis 中断、仅历史批量写入失败和 MySQL 整库不可达。每种故障维持两个 5 秒周期，20 台设备共执行 40 次。故障之间等待最新值接口返回 200、Redis 中 400 个点位的尝试时间全部推进、MySQL 中 400 个点位均出现本阶段的新 GOOD 样本。恢复最多观察 8 轮。
+
+**环境与影响范围**　沿用 7.1 的独立演示库 `mysql:3306/iot_lab_week07`、`redis:6379` 的专用 14 号库和本机 20 台正常电表。关闭其他访问该演示库的采集实例，留出端口 18707。脚本自行启动和结束专用后端，保留历史与最新值，不清库、不停止共享服务。
+
+- 两个随机回环端口分别转发后端的 Redis 和 MySQL 连接。中断时关闭已有连接并拒绝新连接。脚本用独立直连核对数据库和缓存。
+- 单独测试历史写入时，验收连接对演示库的 `iot_point_history` 持有约 10 秒的 `READ` 表锁，**期间该表的其他写入也会等待**。需要该库的 `LOCK TABLES` 权限。脚本在 `finally` 中解锁，连接关闭也会释放锁。
+- 专用后端的 Hikari 取连接超时为 700 ms，MySQL 会话的锁等待上限为 1 秒。短超时用于在单个采集周期内观察失败，实测耗时不代表默认配置。Redis 连接和命令超时沿用项目配置。凭据沿用后端配置或对应的用户名、密码环境变量。
+
+**复现**　使用 Python 3.11 及以上版本，先按 7.1 初始化数据库并安装模拟器依赖。在第一个窗口清除设备故障，再启动电表。
+
+```powershell
+& .\simulator\.venv\Scripts\python.exe simulator/week07_demo.py --clear
+& .\simulator\.venv\Scripts\python.exe simulator/week07_demo.py
+```
+
+在第二个窗口从仓库根目录运行以下命令。存储客户端依赖只用于联调，离线测试只用标准库。
+
+```powershell
+$python = '.\simulator\.venv\Scripts\python.exe'
+& $python -m pip install -r simulator/requirements-storage.txt
+& $python simulator/test_week07_storage.py -v
+Push-Location backend
+try { mvn -B -ntp -pl iot-server -am -DskipTests package } finally { Pop-Location }
+if ($LASTEXITCODE -ne 0) { throw '后端构建失败' }
+& $python simulator/week07_storage.py --no-retry
+```
+
+**本次结果**　[分阶段统计](docs/week07/storage/summary.csv)中，`not_sampled` 为计划点位次数减去实际生成数，`missing` 为已生成但最终查不到对应 ID 的数量。`redis_advanced` 统计相对阶段开始时 `lastAttemptAtMs` 增大的点位数，HTTP 状态取自 1 号电表最新值接口。队列列沿用 7.2 的观测峰值口径，空白表示本阶段没有队列事件。
+
+| 故障 | 生成 / 入库 | 未采到 | 已采未入库 | Redis 推进 | HTTP | 故障解除后 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Redis 中断 | 800 / 800 | 0 | 0 | 0 | 503 | 前两轮仍未更新，第 3 轮 400 点均更新 |
+| 仅历史写入失败 | 800 / 0 | 0 | 800 | 400 | 200 | 首轮新样本正常入库，失败的 4 批未补写 |
+| MySQL 整库不可达 | 0 / 0 | 800 | 0 | 0 | 500 | 首轮重新读到配置，400 点恢复采集 |
+
+程序从 `TelemetryService` 交付日志提取样本 ID，在最后一次恢复后对照 MySQL 新增行的 ID、设备、点位与质量。上表保留 7.4 当时的结果。当前版本用 `--no-retry` 复现历史丢弃行为，仍启用 Redis 降级，MySQL 连接不可用时最新值接口已改为 503。每次运行覆盖 `backend/iot-server/target/week07-storage/` 中的日志和 CSV。保留的证据包括[逐样本清单](docs/week07/storage/samples.csv)、[阶段记录](docs/week07/storage/run.log)和[后端日志节选](docs/week07/storage/backend-events.log)。
+
+可从 `summary.csv` 选取任一行的起止时间执行[只读对账](sql/acceptance/week07-04.sql)。下例为本次 Redis 中断窗口，时间区间左闭右开。仅凭历史表中的零行无法区分后两种故障，须结合样本清单和采集日志。
+
+```sql
+SET @since = '2026-12-27 21:52:23.551', @until = '2026-12-27 21:52:33.548';
+SOURCE sql/acceptance/week07-04.sql
+```
+
+### 7.5 存储降级、有限重试与数据补偿
+
+沿用 [7.4 的独立环境和构建步骤](#74-存储故障与恢复验证)，保持 20 台电表正常运行。对照组执行上面的 `--no-retry` 命令，先另存结果，再从仓库根目录按默认策略复测。
+
+```powershell
+& .\simulator\.venv\Scripts\python.exe simulator/week07_storage.py
+```
+
+| 故障 | 处理策略 | 故障期生成 / 最终入库 | 解除后首次观测到恢复 |
+| --- | --- | ---: | --- |
+| Redis 中断 | 历史先入队。Redis 访问失败后暂停写入 1 秒，再放行一批新样本探测，告警照常判定 | 800 / 800 | 15,642 ms 后 400 个点位的最新尝试时间均推进 |
+| 历史表锁等待超时 | 写入线程保留原批次并退避，采集线程继续入队 | 800 / 800 | 433 ms 后查到全部 800 个原 ID |
+| MySQL 整库不可达 | 无法读取任务配置，保留后续调度，最新值查询返回 503 | 0 / 0 | 830 ms 后 400 个点位均有新 GOOD 样本 |
+
+**历史补写**　默认最多额外尝试 7 次，等待间隔为 500、1,000、2,000 ms，之后保持 2,000 ms，累计最多等待 11.5 秒，另计数据库调用时间。仅对连接中断、锁等待超时等可恢复异常重试。重试保留原样本 ID、采集时间和值，依靠 `sample_id` 唯一键去重，不重读设备、不重放告警或 Redis 更新。
+
+本次锁表约 10 秒。解锁前确认 800 个样本 ID 全部未入库，其中 200 条由写入线程持有，其余 600 条在队列中。首批在锁定期重试 3 次，解锁后第 4 次重试成功，随后按顺序写完积压。两组均生成 4,400 个独立 ID，逐个核对 MySQL 记录、归属和质量，结果如下。
+
+| 运行方式 | 历史队列观测峰值 | 丢弃 | 补写 | 最终入库 |
+| --- | ---: | ---: | ---: | ---: |
+| [关闭历史重试](docs/week07/retry/no-retry.csv) | 200 | 800 | 0 | 3,600 |
+| [默认重试](docs/week07/retry/summary.csv) | 600 | 0 | 800 | 4,400 |
+
+**统计口径**　`retry_attempts` 按尝试发生阶段计次，`backfilled` 将解锁前缺失、解锁后查到的 ID 归到原采集阶段。`recovery_ms` 从解除故障起按约 200 ms 间隔检查，包含等待调度和检查耗时。关闭重试时历史恢复只检查 400 个点位的新样本。Redis 故障期有 120 条更新失败、680 条跳过，恢复后只刷新新读数。HTTP 恢复到 200 时仍可能读到旧值。
+
+**补偿边界**　队列和当前批次都在内存中。队列满、永久错误、重试耗尽或进程退出均可能丢失历史。此次补写仅覆盖本轮已生成且仍保留的样本，无法追回 7.4 已丢弃的数据。MySQL 整库中断时 40 次任务执行失败，800 次计划点位采集没有生成样本，单列为 `not_sampled`，不填充虚拟读数。
+
+查看[逐样本清单](docs/week07/retry/samples.csv)、[阶段记录](docs/week07/retry/run.log)和[后端日志节选](docs/week07/retry/backend-events.log)。按 7.4 的[对账 SQL](sql/acceptance/week07-04.sql)复核本次锁表窗口 `[2026-12-27 22:01:25.871, 2026-12-27 22:01:35.872)`，每点 2 条，合计 800 个独立 ID，全部 GOOD。
+
+### 7.6 24 小时长跑测试
+
+**2026-12-28 已完成长跑与复核。** [实测报告](docs/week07-report.md)记录 345,514 次采集和 6,910,280 条历史。两次单台故障注入期间，其余 19 台均按计划成功。全天少执行 86 次，出现 1 个完整的 10 秒采集空窗，[自动报告](docs/week07/soak/report.md)保留“需复核”判定。可用[只读 SQL](sql/acceptance/week07-06.sql)核对逐点样本和故障分类。
+
+[长跑脚本](simulator/week07_soak.py)在 Windows 上管理一组独立的模拟电表和 Java 进程。沿用 [7.1](#71-三相电表与点位初始化) 的演示库 `iot_lab_week07`、Redis 14 号库和 5 秒周期。测试期间保持当前用户登录、系统唤醒、数据库和 Redis 可用。保留虚拟环境、脚本、应用配置及运行目录。不要同时运行其他连接该演示库的采集实例、存储故障验收或清库脚本。
+
+**准备**　在仓库根目录执行。正式运行前检查 MySQL 主机可用空间。正常情况下每天计划触发 345,600 次设备采集，产生 6,912,000 条历史记录，另有索引和数据库日志开销。脚本检查本机运行目录至少有 2 GiB 可用空间，仅用于程序副本和测试输出。
+
+```powershell
+$python = (Resolve-Path .\simulator\.venv\Scripts\python.exe).Path
+& $python -m pip install -r simulator/requirements-soak.txt
+Push-Location backend
+try { mvn -B -ntp -pl iot-server -am -DskipTests package } finally { Pop-Location }
+if ($LASTEXITCODE -ne 0) { throw '后端构建失败' }
+& $python -X utf8 simulator/week07_soak.py --smoke
+```
+
+**正式启动**　演练使用单独的 60 秒窗口。检查演练目录的 `report.md` 后，仅在没有长跑进程时执行以下命令。启动器把本次目录写入 `launch-*.out`，每个目录独立保存 JAR 和控制台日志，避免构建清理或轮转丢失启动记录。
+
+```powershell
+$root = (Get-Location).Path
+$null = New-Item -ItemType Directory -Force -Path .week07-runs
+$log = Join-Path $root ".week07-runs/launch-$(Get-Date -Format yyyyMMdd-HHmmss)"
+Start-Process -FilePath $python -ArgumentList '-X','utf8','-u','simulator/week07_soak.py' -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput "$log.out" -RedirectStandardError "$log.err"
+```
+
+预热要求 400 点均有新 GOOD 历史、Redis 的 400 个尝试时间均推进，1 号电表最新值接口返回 200。之后以单调时钟计满 86,400 秒。第 6 小时使 3 号电表掉线，第 18 小时使其间歇超时，各 30 秒。按模拟器实际切换时间统计故障期的失败、其他设备成功数及恢复后首轮成功耗时。
+
+**进度和报告**　可随时在仓库根目录查看最近一次正式运行。
+
+```powershell
+$run = (Get-ChildItem .week07-runs -Directory -Filter '*-24h' | Sort-Object Name -Descending | Select-Object -First 1).FullName
+Get-Content -Encoding utf8 "$run/status.json"
+Get-Content -Encoding utf8 "$run/resources.csv" -Tail 5
+```
+
+- `status.json` 记录进程、统计窗口、故障计划和心跳。`resources.csv` 首分钟后每分钟追加 Java 工作集、线程数、轮次、失败、在线数、队列峰值和丢弃数。心跳长时间未更新时核对进程和日志，断电后状态文件可能仍显示运行中。
+- 到期先关闭后端以排空队列，再停止模拟器。脚本生成 `report.md`、`summary.csv`、`devices.csv`、`timeline.csv`、`faults.csv` 和 `points.csv`。按原始采集时间的左闭右开窗口对账，故障退避跳过的轮次与历史写入差额分开看。预热及结束后数据不计入报告，演示库保留全部历史。
+- 如需提前终止，在对应运行目录创建空文件 `STOP`。脚本关闭本次进程并标记中断。中断的运行不能计作完整长跑。若已满 24 小时但对账失败，检查 `error.log`，恢复连接后用 `& $python -X utf8 simulator/week07_soak.py --report $run` 重算。
+
+### 7.7 资源与慢任务分析
+
+[分析报告](docs/week07-analysis.md)覆盖线程、连接、慢采集、历史表增长和内存。24 小时中有 28 次执行达到 1 秒，15 次达到 5 秒。隔离补测期间，5 个采集线程同时等待 MySQL 连接，240 次触发中 55 次被合并。原长跑的两项未通过检查仍记录在 [7.6 报告](docs/week07-report.md)中。
+
+**复算**　在仓库根目录选择已完成的正式长跑目录。第一条分析命令仅使用本地数据。需要核对历史增长时加 `--database`，会按[只读 SQL](sql/acceptance/week07-07.sql)扫描演示库，整表空间统计取执行时快照。
+
+```powershell
+$python = (Resolve-Path .\simulator\.venv\Scripts\python.exe).Path
+$run = '.week07-runs/20261227-221414-24h'
+& $python -X utf8 simulator/week07_analysis.py $run
+& $python -X utf8 simulator/week07_analysis.py $run --database
+```
+
+结果保存在该运行目录的 `analysis/` 下。每小时统计以预热结束时间为起点，`hourly.csv` 给出资源分布和采集分位数，`slow.csv` 列出耗时至少 1 秒的所有尝试。数据库模式另生成 `table.csv` 和 `growth.csv`。后续长跑的 `resources.csv` 增加 Java 进程到 MySQL、Redis 和模拟电表的已建立 TCP 连接数。旧数据的采样数为 0，连接数留空。
+
+**连接补测**　按 7.6 准备 Windows 环境、依赖和后端 JAR，确认 JDK 的 `jcmd` 可用且无其他演示库采集实例。在仓库根目录执行下列命令。脚本启动独立电表和后端，60 秒内仅暂停本次进程的 MySQL 转发 19 秒，共享数据库继续运行。会在演示库写入新的采集历史，使用独立的 `*-probe` 目录保存 TCP 采样、线程转储和逐任务统计。补测不会更新长跑验收结论。
+
+```powershell
+& $python -X utf8 simulator/week07_probe.py
+& $python -X utf8 -m unittest discover -s simulator -p "test_*.py"
+```
+
 ## 第 6 周告警与命令数据模型
 
 6.1 新增三张 InnoDB 表及对应的实体、Mapper 和 Service。脚本不写入示例数据。6.2 已接入自动采集，6.5 提供默认关闭写权限的本机模拟控制接口。
@@ -548,19 +807,22 @@ LIMIT 10;
 
 ### 历史异步批量写入
 
-[HistoryBatchWriter](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/HistoryBatchWriter.java) 用 `ArrayBlockingQueue` 接收多个采集线程提交的样本，单个 `iot-history-writer` 线程按入队顺序合批。多个设备、多个采集周期的样本可以放在同一批中。以下配置均为正整数，默认值见 [HistoryProperties](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/properties/HistoryProperties.java)。
+[HistoryBatchWriter](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/telemetry/HistoryBatchWriter.java) 用 `ArrayBlockingQueue` 接收多个采集线程提交的样本，单个 `iot-history-writer` 线程按入队顺序合批。多个设备、多个采集周期的样本可以放在同一批中。除重试次数允许为 0 外，其余配置均为正整数，默认值见 [HistoryProperties](backend/iot-server/src/main/java/com/maxqiu/iotlab/server/properties/HistoryProperties.java)。
 
 | 配置项 | 默认值 | 含义 |
 | --- | ---: | --- |
 | `iot.history.queue-capacity` | 10000 | 排队的样本条数，另有最多一批正在凑批或写入 |
 | `iot.history.batch-size` | 200 | 每批最多写入的样本条数，达到即写 |
 | `iot.history.max-wait-ms` | 1000 | 从批内首条样本入队起计算的最长凑批时间，单位毫秒 |
+| `iot.history.retry-count` | 7 | 瞬时故障时每批额外尝试次数上限，0 关闭重试 |
+| `iot.history.initial-backoff-ms` | 500 | 首次重试前的等待毫秒数 |
+| `iot.history.max-backoff-ms` | 2000 | 等待间隔逐次翻倍的上限，不能小于初始间隔 |
 | `iot.history.shutdown-timeout-ms` | 10000 | 正常关闭时等待历史线程结束的上限，单位毫秒 |
 
 例如，首条样本入队后 800 ms 又来一条，若仍不足 200 条，最多再等约 200 ms 就发起写入。前一批占用写入线程时，新样本的等待时间照常累计。此上限只控制凑批等待，慢 SQL 仍会延迟入库。
 
-- 队列满时保留已入队的样本，丢弃本次交付中放不下的剩余样本。写库异常时放弃失败批次，继续处理下一批。两种情况都记录条数和首条相关样本 ID，不重试、不触发设备重读。
-- 正常关闭时先停止调度，等待采集工作池结束，再停止历史入队并立即写入余量。超过关闭期限会尝试中断历史线程，正在执行的数据库请求可能无法立即停止。进程崩溃或强制退出可能丢失尚未落库的数据。
+- 队列满时保留已入队的样本，丢弃本次交付中放不下的剩余样本。瞬时写入故障按 [7.5](#75-存储降级有限重试与数据补偿) 重试，永久错误或重试耗尽后放弃该批，继续处理下一批。丢弃时记录条数和首条相关样本 ID。
+- 正常关闭时先停止调度，等待采集工作池结束，再停止历史入队。正在退避的批次会被唤醒再试一次，剩余批次直接写入，不再等待重试。超过关闭期限会尝试中断历史线程，正在执行的数据库请求可能无法立即停止。进程崩溃或强制退出可能丢失尚未落库的数据。
 
 ### 历史存储测试
 
@@ -683,7 +945,7 @@ Invoke-RestMethod "$base/points/101/history?from=$from&to=$to&page=1&size=100" |
 | `lastQuality`、`lastAttemptAt` | 最近一次尝试的实际质量和北京时间 |
 | `failureType`、`failureReason` | 最近一次失败的类别和原因，成功后清空 |
 
-例如 `quality=STALE`、`lastQuality=BAD` 且 `value=220.5` 表示最近尝试失败，保留的 220.5 V 已经过期。Redis 读取失败时返回 503，避免将存储故障显示成没有样本。
+例如 `quality=STALE`、`lastQuality=BAD` 且 `value=220.5` 表示最近尝试失败，保留的 220.5 V 已经过期。最新值查询无法取得 MySQL 连接或读取 Redis 失败时返回 503，避免将存储故障显示成没有样本。
 
 ### GET /api/points/{id}/history
 

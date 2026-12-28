@@ -320,7 +320,7 @@ class MeterReadServiceTest {
             ThreadPoolTaskScheduler timer = spy(configuration.collectionTimer());
             ThreadPoolTaskExecutor workers = configuration.collectionWorkers(properties);
             CollectionScheduler scheduler = new CollectionScheduler(properties, tasks, tcpService, timer, workers,
-                    result::complete);
+                    result::complete, devices);
             timer.initialize();
             workers.initialize();
             try {

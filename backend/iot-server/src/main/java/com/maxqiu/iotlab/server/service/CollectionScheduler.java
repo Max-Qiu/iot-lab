@@ -19,6 +19,9 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.maxqiu.iotlab.protocol.ProtocolException;
 import com.maxqiu.iotlab.server.entity.IotCollectTask;
 import com.maxqiu.iotlab.server.properties.CollectionProperties;
@@ -35,12 +38,15 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class CollectionScheduler {
+    private static final Logger METRICS = LoggerFactory.getLogger("iot.metrics");
+
     private final CollectionProperties properties;
     private final IotCollectTaskService tasks;
     private final MeterReadService reader;
     private final TaskScheduler timer;
     private final ThreadPoolTaskExecutor workers;
     private final PointSampleSink sink;
+    private final IotDeviceService devices;
 
     // 提交后的刷新和定期核对共用一个线程，防止较早的查询结果覆盖新配置。
     private final ScheduledExecutorService configLoader = Executors
@@ -58,6 +64,7 @@ public class CollectionScheduler {
             return;
         }
         started = true;
+        METRICS.debug("采集指标,BEGIN");
         configLoader.scheduleWithFixedDelay(this::refresh, 0, properties.getRefreshIntervalMs(), TimeUnit.MILLISECONDS);
     }
 
@@ -95,6 +102,17 @@ public class CollectionScheduler {
             // 固定延迟任务抛出异常会终止后续核对。查询失败时不把旧配置当作已删除。
             if (!configLoader.isShutdown()) {
                 log.error("刷新采集任务失败，下次核对时重试", exception);
+                METRICS.debug("采集指标,ONLINE,UNKNOWN");
+            }
+            return;
+        }
+        // 仅在开启指标时随配置核对采样。查库失败不能把所有设备判为离线。
+        if (METRICS.isDebugEnabled()) {
+            try {
+                METRICS.debug("采集指标,ONLINE,{}", devices.countOnline());
+            } catch (RuntimeException exception) {
+                METRICS.debug("采集指标,ONLINE,UNKNOWN");
+                log.warn("在线设备数查询失败", exception);
             }
         }
     }
@@ -195,7 +213,13 @@ public class CollectionScheduler {
     private void submit(long deviceId) {
         try {
             workers.execute(() -> collect(deviceId));
+            if (METRICS.isDebugEnabled()) {
+                METRICS.debug("采集指标,WORKERS,{},0", workers.getQueueSize());
+            }
         } catch (RejectedExecutionException exception) {
+            if (METRICS.isDebugEnabled()) {
+                METRICS.debug("采集指标,WORKERS,{},1", workers.getQueueSize());
+            }
             pendingByDevice.remove(deviceId);
             Backoff backoff = backoffs.get(deviceId);
             if (backoff != null) {
@@ -244,25 +268,18 @@ public class CollectionScheduler {
     private boolean runTask(Trigger trigger) {
         Registration task = trigger.task();
         long actualMs = timer.getClock().millis();
-        long startNanos = System.nanoTime();
         log.debug("自动采集开始，设备 {}，任务 {}，周期 {} ms", task.deviceId, task.taskId, task.intervalMs);
-        CollectionAttempt attempt = null;
+        CollectionAttempt attempt;
+        long startNanos = System.nanoTime();
         try {
             attempt = reader.collect(task.taskId);
         } catch (RuntimeException exception) {
+            traceAttempt(trigger, actualMs, startNanos, null);
             resetBackoff(task, false);
             log.error("设备 {} 任务 {} 执行失败", task.deviceId, task.taskId, exception);
             return true;
-        } finally {
-            if (log.isDebugEnabled()) {
-                long durationUs = TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - startNanos);
-                String status = attempt == null
-                        ? "ERROR"
-                        : attempt.failure() == null ? "COMPLETED" : attempt.failure().getKind().name();
-                log.debug("采集执行,{},{},{},{},{},{},{},{}", task.deviceId, task.taskId, task.intervalMs,
-                        trigger.planned().toEpochMilli(), trigger.retryNumber(), actualMs, durationUs, status);
-            }
         }
+        traceAttempt(trigger, actualMs, startNanos, attempt);
         ProtocolException failure = attempt.failure();
         if (failure != null && isCommunicationFailure(failure)) {
             RetryDecision decision = defer(task, failure);
@@ -286,6 +303,22 @@ public class CollectionScheduler {
                 badCount);
         deliver(task, samples);
         return true;
+    }
+
+    private void traceAttempt(Trigger trigger, long actualMs, long startNanos, CollectionAttempt attempt) {
+        long durationUs = TimeUnit.NANOSECONDS.toMicros(System.nanoTime() - startNanos);
+        Registration task = trigger.task();
+        if (METRICS.isDebugEnabled()) {
+            METRICS.debug("采集指标,POLL,{},{},{},{},{}", task.deviceId, task.taskId, trigger.retryNumber(), durationUs,
+                    attempt == null ? "ERROR" : attempt.pollResult());
+        }
+        if (log.isDebugEnabled()) {
+            String status = attempt == null
+                    ? "ERROR"
+                    : attempt.failure() == null ? "COMPLETED" : attempt.failure().getKind().name();
+            log.debug("采集执行,{},{},{},{},{},{},{},{}", task.deviceId, task.taskId, task.intervalMs,
+                    trigger.planned().toEpochMilli(), trigger.retryNumber(), actualMs, durationUs, status);
+        }
     }
 
     private static boolean isCommunicationFailure(ProtocolException failure) {

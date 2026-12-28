@@ -1,0 +1,99 @@
+2026-12-28T22:34:47.285+08:00 DEBUG 7020 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=1/10, idle=1/10, active=0, waiting=0)
+2026-12-28T22:34:47.696+08:00 DEBUG 7020 --- [onnection-adder] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - After adding stats (total=10/10, idle=10/10, active=0, waiting=0)
+2026-12-28T22:34:52.235+08:00 DEBUG 7020 --- [onnection-adder] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Connection not added, stats (total=10/10, idle=7/10, active=5, waiting=1)
+2026-12-28T22:34:52.235+08:00 DEBUG 7020 --- [onnection-adder] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Connection not added, stats (total=10/10, idle=5/10, active=5, waiting=0)
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77006,77006,5000,1798468512216,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77007,77007,5000,1798468512216,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77008,77008,5000,1798468512216,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77009,77009,5000,1798468512216,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77010,77010,5000,1798468512216,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77011,77011,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77012,77012,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77013,77013,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77014,77014,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77015,77015,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77016,77016,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77017,77017,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77018,77018,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77019,77019,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.225+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77020,77020,5000,1798468512217,0,1798468512225,15,MERGED
+2026-12-28T22:35:12.241+08:00  WARN 7020 --- [iot-collector-4] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@46b669ab (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:12.241+08:00  WARN 7020 --- [iot-collector-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@77baee6d (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:12.248+08:00  WARN 7020 --- [iot-collector-3] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@269996e4 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:12.248+08:00  WARN 7020 --- [iot-collector-5] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@78b6390 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:12.248+08:00  WARN 7020 --- [iot-collector-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@22d74cc4 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:12.332+08:00  WARN 7020 --- [t-config-loader] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@215dd895 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77001,77001,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77002,77002,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77003,77003,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77004,77004,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77005,77005,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77006,77006,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77007,77007,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77008,77008,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77009,77009,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77010,77010,5000,1798468517216,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77011,77011,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77012,77012,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77013,77013,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77014,77014,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77015,77015,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77016,77016,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77017,77017,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77018,77018,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77019,77019,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.216+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77020,77020,5000,1798468517217,0,1798468517216,15,MERGED
+2026-12-28T22:35:17.249+08:00  WARN 7020 --- [iot-collector-4] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2a412a05 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:17.249+08:00  WARN 7020 --- [iot-collector-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@48aae81b (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:17.249+08:00  WARN 7020 --- [iot-collector-5] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@7e4c965e (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:17.249+08:00  WARN 7020 --- [iot-collector-3] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@62aad1f (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T22:35:17.298+08:00 DEBUG 7020 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=0/10, idle=0/10, active=0, waiting=6)
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77001,77001,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77002,77002,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77003,77003,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77004,77004,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77005,77005,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77006,77006,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77007,77007,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77008,77008,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77009,77009,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77010,77010,5000,1798468522216,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77011,77011,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77012,77012,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77013,77013,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77014,77014,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77015,77015,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77016,77016,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77017,77017,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77018,77018,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77019,77019,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:22.221+08:00 DEBUG 7020 --- [    iot-timer-1] c.m.i.s.service.CollectionScheduler      : 采集触发,77020,77020,5000,1798468522217,0,1798468522221,15,MERGED
+2026-12-28T22:35:24.042+08:00 DEBUG 7020 --- [iot-collector-3] c.m.i.s.service.CollectionScheduler      : 采集执行,77002,77002,5000,1798468507216,0,1798468507231,16810910,COMPLETED
+2026-12-28T22:35:24.045+08:00 DEBUG 7020 --- [iot-collector-1] c.m.i.s.service.CollectionScheduler      : 采集执行,77004,77004,5000,1798468507216,0,1798468507231,16814623,COMPLETED
+2026-12-28T22:35:24.047+08:00 DEBUG 7020 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 采集执行,77001,77001,5000,1798468507216,0,1798468507231,16817126,COMPLETED
+2026-12-28T22:35:24.055+08:00 DEBUG 7020 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 采集执行,77005,77005,5000,1798468507216,0,1798468507231,16824968,COMPLETED
+2026-12-28T22:35:24.065+08:00 DEBUG 7020 --- [iot-collector-2] c.m.i.s.service.CollectionScheduler      : 采集执行,77003,77003,5000,1798468507216,0,1798468507231,16833367,COMPLETED
+2026-12-28T22:35:24.103+08:00 DEBUG 7020 --- [iot-collector-3] c.m.i.s.service.CollectionScheduler      : 采集执行,77006,77006,5000,1798468507216,0,1798468524063,39943,COMPLETED
+2026-12-28T22:35:24.110+08:00 DEBUG 7020 --- [iot-collector-2] c.m.i.s.service.CollectionScheduler      : 采集执行,77009,77009,5000,1798468507216,0,1798468524091,19246,COMPLETED
+2026-12-28T22:35:24.111+08:00 DEBUG 7020 --- [iot-collector-1] c.m.i.s.service.CollectionScheduler      : 采集执行,77010,77010,5000,1798468507216,0,1798468524093,17232,COMPLETED
+2026-12-28T22:35:24.116+08:00 DEBUG 7020 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 采集执行,77007,77007,5000,1798468507216,0,1798468524081,34578,COMPLETED
+2026-12-28T22:35:24.117+08:00 DEBUG 7020 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 采集执行,77008,77008,5000,1798468507216,0,1798468524083,35375,COMPLETED
+2026-12-28T22:35:24.146+08:00 DEBUG 7020 --- [iot-collector-1] c.m.i.s.service.CollectionScheduler      : 采集执行,77012,77012,5000,1798468507217,0,1798468524117,22306,COMPLETED
+2026-12-28T22:35:24.152+08:00 DEBUG 7020 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 采集执行,77014,77014,5000,1798468507217,0,1798468524132,19353,COMPLETED
+2026-12-28T22:35:24.154+08:00 DEBUG 7020 --- [iot-collector-2] c.m.i.s.service.CollectionScheduler      : 采集执行,77013,77013,5000,1798468507217,0,1798468524117,29367,COMPLETED
+2026-12-28T22:35:24.165+08:00 DEBUG 7020 --- [iot-collector-3] c.m.i.s.service.CollectionScheduler      : 采集执行,77011,77011,5000,1798468507217,0,1798468524117,47500,COMPLETED
+2026-12-28T22:35:24.187+08:00 DEBUG 7020 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 采集执行,77015,77015,5000,1798468507217,0,1798468524145,42623,COMPLETED
+2026-12-28T22:35:24.189+08:00 DEBUG 7020 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 采集执行,77016,77016,5000,1798468507217,0,1798468524161,27872,COMPLETED
+2026-12-28T22:35:24.193+08:00 DEBUG 7020 --- [iot-collector-1] c.m.i.s.service.CollectionScheduler      : 采集执行,77017,77017,5000,1798468507217,0,1798468524171,20736,COMPLETED
+2026-12-28T22:35:24.196+08:00 DEBUG 7020 --- [iot-collector-3] c.m.i.s.service.CollectionScheduler      : 采集执行,77018,77018,5000,1798468507217,0,1798468524181,15255,COMPLETED
+2026-12-28T22:35:24.198+08:00 DEBUG 7020 --- [iot-collector-2] c.m.i.s.service.CollectionScheduler      : 采集执行,77019,77019,5000,1798468507217,0,1798468524181,16262,COMPLETED
+2026-12-28T22:35:24.211+08:00 DEBUG 7020 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 采集执行,77020,77020,5000,1798468507217,0,1798468524196,15590,COMPLETED
+2026-12-28T22:35:24.214+08:00 DEBUG 7020 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 采集执行,77002,77002,5000,1798468512216,0,1798468524196,17696,COMPLETED
+2026-12-28T22:35:24.219+08:00 DEBUG 7020 --- [iot-collector-1] c.m.i.s.service.CollectionScheduler      : 采集执行,77001,77001,5000,1798468512216,0,1798468524201,17586,COMPLETED
+2026-12-28T22:35:24.226+08:00 DEBUG 7020 --- [iot-collector-2] c.m.i.s.service.CollectionScheduler      : 采集执行,77005,77005,5000,1798468512216,0,1798468524211,15049,COMPLETED
+2026-12-28T22:35:24.226+08:00 DEBUG 7020 --- [iot-collector-3] c.m.i.s.service.CollectionScheduler      : 采集执行,77003,77003,5000,1798468512216,0,1798468524211,16108,COMPLETED
+2026-12-28T22:35:24.235+08:00 DEBUG 7020 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 采集执行,77004,77004,5000,1798468512216,0,1798468524225,9296,COMPLETED
+2026-12-28T22:35:24.499+08:00 DEBUG 7020 --- [onnection-adder] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Connection not added, stats (total=10/10, idle=10/10, active=0, waiting=0)
+2026-12-28T22:35:47.301+08:00 DEBUG 7020 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10/10, idle=7/10, active=3, waiting=0)
+2026-12-28T22:35:55.065+08:00  INFO 7020 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-28T22:35:55.097+08:00 DEBUG 7020 --- [ionShutdownHook] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Before shutdown stats (total=10/10, idle=10/10, active=0, waiting=0)

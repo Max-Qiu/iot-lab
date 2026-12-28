@@ -1,0 +1,72 @@
+2026-12-27T22:14:17.232+08:00 DEBUG 2788 --- [           main] iot.metrics                              : 采集指标,BEGIN
+2026-12-28T04:14:27.379+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77003,77003,0,8761,CONNECTION
+2026-12-28T04:14:27.380+08:00  WARN 2788 --- [iot-collector-2] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 采集失败，类型 CONNECTION，Modbus 连接或通信失败，请检查设备地址、端口和模拟器状态，已重试 0/0 次，退避 500 ms
+2026-12-28T04:14:32.376+08:00 DEBUG 2788 --- [iot-collector-5] iot.metrics                              : 采集指标,POLL,77003,77003,0,5053,CONNECTION
+2026-12-28T04:14:32.376+08:00  WARN 2788 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 采集失败，类型 CONNECTION，Modbus 连接或通信失败，请检查设备地址、端口和模拟器状态，已重试 0/0 次，退避 1000 ms
+2026-12-28T04:14:37.376+08:00 DEBUG 2788 --- [iot-collector-5] iot.metrics                              : 采集指标,POLL,77003,77003,0,5078,CONNECTION
+2026-12-28T04:14:37.376+08:00  WARN 2788 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 采集失败，类型 CONNECTION，Modbus 连接或通信失败，请检查设备地址、端口和模拟器状态，已重试 0/0 次，退避 2000 ms
+2026-12-28T04:14:42.376+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77003,77003,0,5100,CONNECTION
+2026-12-28T04:14:42.376+08:00  WARN 2788 --- [iot-collector-2] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 采集失败，类型 CONNECTION，Modbus 连接或通信失败，请检查设备地址、端口和模拟器状态，已重试 0/0 次，退避 4000 ms
+2026-12-28T04:14:47.375+08:00 DEBUG 2788 --- [iot-collector-4] iot.metrics                              : 采集指标,POLL,77003,77003,0,5330,CONNECTION
+2026-12-28T04:14:47.375+08:00  WARN 2788 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 采集失败，类型 CONNECTION，Modbus 连接或通信失败，请检查设备地址、端口和模拟器状态，已重试 0/0 次，退避 8000 ms
+2026-12-28T04:14:57.375+08:00 DEBUG 2788 --- [iot-collector-5] iot.metrics                              : 采集指标,POLL,77003,77003,0,5410,GOOD
+2026-12-28T04:14:57.376+08:00  INFO 2788 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 设备 77003 通信恢复，任务 77003 采集成功，清除退避
+2026-12-28T11:11:30.271+08:00  WARN 2788 --- [t-config-loader] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@42c4fa35 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:11:30.669+08:00 DEBUG 2788 --- [iot-collector-4] iot.metrics                              : 采集指标,POLL,77001,77001,0,3298970,GOOD
+2026-12-28T11:11:30.669+08:00 DEBUG 2788 --- [iot-collector-1] iot.metrics                              : 采集指标,POLL,77005,77005,0,3299239,GOOD
+2026-12-28T11:11:30.669+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77003,77003,0,3299132,GOOD
+2026-12-28T11:11:30.669+08:00 DEBUG 2788 --- [iot-collector-3] iot.metrics                              : 采集指标,POLL,77004,77004,0,3299279,GOOD
+2026-12-28T11:11:30.669+08:00 DEBUG 2788 --- [iot-collector-5] iot.metrics                              : 采集指标,POLL,77002,77002,0,3299278,GOOD
+2026-12-28T11:13:17.373+08:00  WARN 2788 --- [iot-collector-3] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@ca00559 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:13:17.373+08:00  WARN 2788 --- [iot-collector-4] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@765d0190 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:13:17.373+08:00  WARN 2788 --- [iot-collector-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2d939188 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:13:17.373+08:00  WARN 2788 --- [iot-collector-5] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@268d27d2 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:13:17.373+08:00  WARN 2788 --- [iot-collector-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@35c5b723 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:13:17.800+08:00 DEBUG 2788 --- [iot-collector-1] iot.metrics                              : 采集指标,POLL,77005,77005,0,5428085,GOOD
+2026-12-28T11:13:17.800+08:00 DEBUG 2788 --- [iot-collector-3] iot.metrics                              : 采集指标,POLL,77003,77003,0,5428330,GOOD
+2026-12-28T11:13:17.800+08:00 DEBUG 2788 --- [iot-collector-4] iot.metrics                              : 采集指标,POLL,77002,77002,0,5428413,GOOD
+2026-12-28T11:13:17.800+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77001,77001,0,5428520,GOOD
+2026-12-28T11:13:17.802+08:00 DEBUG 2788 --- [iot-collector-5] iot.metrics                              : 采集指标,POLL,77004,77004,0,5429814,GOOD
+2026-12-28T11:17:07.374+08:00  WARN 2788 --- [iot-collector-3] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@28823120 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:07.374+08:00  WARN 2788 --- [iot-collector-5] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5358fa5 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:07.374+08:00  WARN 2788 --- [iot-collector-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@47b072df (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:07.374+08:00  WARN 2788 --- [iot-collector-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5d2c15f7 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:07.374+08:00  WARN 2788 --- [iot-collector-4] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@588f7f93 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:07.901+08:00  WARN 2788 --- [t-config-loader] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@71c48018 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:09.391+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77001,77001,0,7019159,GOOD
+2026-12-28T11:17:09.392+08:00 DEBUG 2788 --- [iot-collector-4] iot.metrics                              : 采集指标,POLL,77005,77005,0,7020141,GOOD
+2026-12-28T11:17:09.796+08:00  WARN 2788 --- [l-1:housekeeper] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@1ee8d6cf (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:10.828+08:00 DEBUG 2788 --- [iot-collector-1] iot.metrics                              : 采集指标,POLL,77002,77002,0,8457031,GOOD
+2026-12-28T11:17:10.929+08:00 DEBUG 2788 --- [iot-collector-3] iot.metrics                              : 采集指标,POLL,77004,77004,0,8556745,GOOD
+2026-12-28T11:17:10.955+08:00 DEBUG 2788 --- [iot-collector-5] iot.metrics                              : 采集指标,POLL,77003,77003,0,8583210,GOOD
+2026-12-28T11:17:27.376+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77001,77001,0,4938,GOOD
+2026-12-28T11:17:27.398+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77020,77020,0,3039,GOOD
+2026-12-28T11:17:34.399+08:00  WARN 2788 --- [t-config-loader] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@6f6545f4 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:37.373+08:00  WARN 2788 --- [iot-collector-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@58a65493 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:37.373+08:00  WARN 2788 --- [iot-collector-5] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@59c898c8 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:37.373+08:00  WARN 2788 --- [iot-collector-4] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@4e95e343 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:37.373+08:00  WARN 2788 --- [iot-collector-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@59bb035b (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:37.373+08:00  WARN 2788 --- [iot-collector-3] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@538bdfa8 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:39.401+08:00  WARN 2788 --- [t-config-loader] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@39e9806b (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:42.373+08:00  WARN 2788 --- [iot-collector-2] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@cb15e81 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:42.373+08:00  WARN 2788 --- [iot-collector-4] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@3245727b (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:42.373+08:00  WARN 2788 --- [iot-collector-5] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@7337ac48 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-28T11:17:49.420+08:00 DEBUG 2788 --- [iot-collector-3] iot.metrics                              : 采集指标,POLL,77002,77002,0,17050294,GOOD
+2026-12-28T11:17:49.424+08:00 DEBUG 2788 --- [iot-collector-1] iot.metrics                              : 采集指标,POLL,77004,77004,0,17054090,GOOD
+2026-12-28T11:17:49.425+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77005,77005,0,17054998,GOOD
+2026-12-28T11:17:49.426+08:00 DEBUG 2788 --- [iot-collector-4] iot.metrics                              : 采集指标,POLL,77003,77003,0,17055785,GOOD
+2026-12-28T11:17:49.427+08:00 DEBUG 2788 --- [iot-collector-5] iot.metrics                              : 采集指标,POLL,77001,77001,0,17056742,GOOD
+2026-12-28T11:17:49.503+08:00 DEBUG 2788 --- [iot-collector-2] iot.metrics                              : 采集指标,POLL,77001,77001,0,11096,GOOD
+2026-12-28T16:14:33.380+08:00 DEBUG 2788 --- [iot-collector-1] iot.metrics                              : 采集指标,POLL,77003,77003,0,1009845,TIMEOUT
+2026-12-28T16:14:33.380+08:00  WARN 2788 --- [iot-collector-1] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 采集失败，类型 TIMEOUT，Modbus 连接或请求超时，起始地址 0，数量 8，已重试 0/0 次，退避 500 ms
+2026-12-28T16:14:37.383+08:00  INFO 2788 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 设备 77003 通信恢复，任务 77003 采集成功，清除退避
+2026-12-28T16:14:43.377+08:00 DEBUG 2788 --- [iot-collector-3] iot.metrics                              : 采集指标,POLL,77003,77003,0,1006391,TIMEOUT
+2026-12-28T16:14:43.377+08:00  WARN 2788 --- [iot-collector-3] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 采集失败，类型 TIMEOUT，Modbus 连接或请求超时，起始地址 0，数量 8，已重试 0/0 次，退避 500 ms
+2026-12-28T16:14:47.377+08:00  INFO 2788 --- [iot-collector-1] c.m.i.s.service.CollectionScheduler      : 设备 77003 通信恢复，任务 77003 采集成功，清除退避
+2026-12-28T16:14:53.378+08:00 DEBUG 2788 --- [iot-collector-4] iot.metrics                              : 采集指标,POLL,77003,77003,0,1006279,TIMEOUT
+2026-12-28T16:14:53.378+08:00  WARN 2788 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 采集失败，类型 TIMEOUT，Modbus 连接或请求超时，起始地址 0，数量 8，已重试 0/0 次，退避 500 ms
+2026-12-28T16:14:57.378+08:00 DEBUG 2788 --- [iot-collector-5] iot.metrics                              : 采集指标,POLL,77003,77003,0,6510,GOOD
+2026-12-28T16:14:57.378+08:00  INFO 2788 --- [iot-collector-5] c.m.i.s.service.CollectionScheduler      : 设备 77003 通信恢复，任务 77003 采集成功，清除退避
+2026-12-28T22:14:23.834+08:00 DEBUG 2788 --- [t-config-loader] iot.metrics                              : 采集指标,ONLINE,20
+2026-12-28T22:14:24.808+08:00  INFO 2788 --- [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-28T22:14:24.843+08:00  INFO 2788 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

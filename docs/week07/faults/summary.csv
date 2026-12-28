@@ -1,0 +1,2 @@
+﻿poll_count,success_count,failure_count,retry_count,poll_success_rate,poll_latency_ms,poll_latency_p95_ms,poll_latency_max_ms,failures,queue_depth,worker_queue_depth,history_dropped,worker_rejected,device_online_count,device_online_min,online_unknown_count
+340,332,8,0,0.97647059,16.85,16.126,1014.275,CONNECTION=2 DECODE=2 DEVICE_RESPONSE=2 TIMEOUT=2,200,15,0,0,20,19,0

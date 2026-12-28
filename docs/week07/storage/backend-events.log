@@ -1,0 +1,15 @@
+2026-12-27T21:52:24.952+08:00 ERROR 6476 --- [iot-collector-5] c.m.i.server.telemetry.TelemetryService  : Redis 最新值更新失败，本轮共 20 条样本，历史写入独立处理
+2026-12-27T21:52:40.953+08:00  INFO 6476 --- [oEventLoop-4-15] i.l.core.protocol.ReconnectionHandler    : Reconnected to 127.0.0.1/<unresolved>:58759
+2026-12-27T21:52:50.075+08:00 ERROR 6476 --- [-history-writer] c.m.i.s.telemetry.HistoryBatchWriter     : 历史写入失败，丢弃本批 200 条样本，首条样本 ID d838ec34-539e-4308-bf86-3333cc464643
+### Error updating database.  Cause: com.mysql.cj.jdbc.exceptions.MySQLTransactionRollbackException: Lock wait timeout exceeded; try restarting transaction
+2026-12-27T21:52:51.088+08:00 ERROR 6476 --- [-history-writer] c.m.i.s.telemetry.HistoryBatchWriter     : 历史写入失败，丢弃本批 200 条样本，首条样本 ID cd74a15d-8c5b-40ba-97b7-b0a3368be852
+2026-12-27T21:52:54.970+08:00 ERROR 6476 --- [-history-writer] c.m.i.s.telemetry.HistoryBatchWriter     : 历史写入失败，丢弃本批 200 条样本，首条样本 ID d3b5ab5d-38db-4a92-aae7-8ef4e44b2c04
+2026-12-27T21:52:55.982+08:00 ERROR 6476 --- [-history-writer] c.m.i.s.telemetry.HistoryBatchWriter     : 历史写入失败，丢弃本批 200 条样本，首条样本 ID 93298c88-4aae-4df4-b467-1fb3539d226a
+### Error querying database.  Cause: org.springframework.jdbc.CannotGetJdbcConnectionException: Failed to obtain JDBC Connection
+### The error may involve com.maxqiu.iotlab.server.mapper.IotCollectTaskMapper.selectById
+Caused by: java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 721ms (total=0, active=0, idle=0, waiting=1)
+2026-12-27T21:53:04.659+08:00 ERROR 6476 --- [iot-collector-4] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 执行失败
+2026-12-27T21:53:04.759+08:00 ERROR 6476 --- [t-config-loader] c.m.i.s.service.CollectionScheduler      : 刷新采集任务失败，下次核对时重试
+2026-12-27T21:53:04.760+08:00 DEBUG 6476 --- [t-config-loader] iot.metrics                              : 采集指标,ONLINE,UNKNOWN
+2026-12-27T21:53:10.479+08:00 ERROR 6476 --- [t-config-loader] c.m.i.s.service.CollectionScheduler      : 刷新采集任务失败，下次核对时重试
+2026-12-27T21:53:10.479+08:00 DEBUG 6476 --- [t-config-loader] iot.metrics                              : 采集指标,ONLINE,UNKNOWN

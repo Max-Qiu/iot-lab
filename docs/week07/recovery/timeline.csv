@@ -1,0 +1,4 @@
+﻿window_start,poll_count,success_count,failure_count,retry_count,poll_success_rate,poll_latency_ms,poll_latency_p95_ms,poll_latency_max_ms,failures,queue_depth,worker_queue_depth,history_dropped,worker_rejected,device_online_count,device_online_min,online_unknown_count
+2026-12-27 21:31:03.000,40,40,0,0,1.0,7.128,8.882,9.25,,20,15,0,0,20,20,0
+2026-12-27 21:31:13.000,40,0,40,0,0.0,7.249,9.612,9.675,CONNECTION=40,100,15,0,0,0,0,0
+2026-12-27 21:31:23.000,40,40,0,0,1.0,8.667,13.907,14.211,,20,15,0,0,20,20,0

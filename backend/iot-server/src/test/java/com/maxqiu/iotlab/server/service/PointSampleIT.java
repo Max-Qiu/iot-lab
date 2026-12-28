@@ -33,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class PointSampleIT {
     private final CollectionProperties properties;
     private final IotCollectTaskService tasks;
+    private final IotDeviceService devices;
     private final MeterReadService reader;
     private final TaskScheduler timer;
     private final ThreadPoolTaskExecutor workers;
@@ -41,7 +42,7 @@ class PointSampleIT {
     void receivesTwoRoundsFromSimulatedMeter() throws InterruptedException {
         BlockingQueue<List<PointSample>> received = new ArrayBlockingQueue<>(2);
         CollectionScheduler scheduler = new CollectionScheduler(properties, tasks, reader, timer, workers,
-                received::add);
+                received::add, devices);
         try {
             IotCollectTask task = tasks.requireTask(10L);
             scheduler.reconcile(List.of(task));

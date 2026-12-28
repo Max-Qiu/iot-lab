@@ -1,0 +1,2 @@
+﻿poll_count,success_count,failure_count,retry_count,poll_success_rate,poll_latency_ms,poll_latency_p95_ms,poll_latency_max_ms,failures,queue_depth,worker_queue_depth,history_dropped,worker_rejected,device_online_count,device_online_min,online_unknown_count
+185,185,0,0,1.0,470.036,35.375,16833.367,,140,16,0,0,20,20,0

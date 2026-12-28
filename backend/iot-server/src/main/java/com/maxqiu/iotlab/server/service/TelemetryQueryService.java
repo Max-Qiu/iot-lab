@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +41,17 @@ public class TelemetryQueryService {
 
     /** 推送使用同一份点位配置生成读数，避免配置变更时错配点位。 */
     public DeviceSnapshot snapshot(long deviceId) {
+        try {
+            return loadSnapshot(deviceId);
+        } catch (DataAccessException exception) {
+            if (exception.contains(CannotGetJdbcConnectionException.class)) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "采集配置存储暂不可用", exception);
+            }
+            throw exception;
+        }
+    }
+
+    private DeviceSnapshot loadSnapshot(long deviceId) {
         IotDevice device = devices.requireDevice(deviceId);
         List<IotPoint> configured = points.listByDeviceId(deviceId);
         Map<Long, Integer> intervals = new HashMap<>();

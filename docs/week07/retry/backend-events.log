@@ -1,0 +1,18 @@
+2026-12-27T22:00:57.377+08:00 ERROR 2424 --- [iot-collector-3] c.m.i.server.telemetry.TelemetryService  : Redis 最新值更新失败，本轮共 20 条样本，历史写入独立处理
+2026-12-27T22:01:13.191+08:00  INFO 2424 --- [oEventLoop-4-15] i.l.core.protocol.ReconnectionHandler    : Reconnected to 127.0.0.1/<unresolved>:53911
+2026-12-27T22:01:16.377+08:00  INFO 2424 --- [iot-collector-5] c.m.i.server.telemetry.TelemetryService  : Redis 最新值写入恢复，后续按采集周期刷新
+### Error updating database.  Cause: com.mysql.cj.jdbc.exceptions.MySQLTransactionRollbackException: Lock wait timeout exceeded; try restarting transaction
+2026-12-27T22:01:28.010+08:00 DEBUG 2424 --- [-history-writer] iot.metrics                              : 存储指标,RETRY,1,200,3d3a39a3-debf-4408-b04c-b95d97d8feca
+2026-12-27T22:01:30.027+08:00 DEBUG 2424 --- [-history-writer] iot.metrics                              : 存储指标,RETRY,2,200,3d3a39a3-debf-4408-b04c-b95d97d8feca
+2026-12-27T22:01:33.049+08:00 DEBUG 2424 --- [-history-writer] iot.metrics                              : 存储指标,RETRY,3,200,3d3a39a3-debf-4408-b04c-b95d97d8feca
+2026-12-27T22:01:36.062+08:00 DEBUG 2424 --- [-history-writer] iot.metrics                              : 存储指标,RETRY,4,200,3d3a39a3-debf-4408-b04c-b95d97d8feca
+2026-12-27T22:01:36.073+08:00  INFO 2424 --- [-history-writer] c.m.i.s.telemetry.HistoryBatchWriter     : 历史写入恢复，重试 4 次后确认 200 条，首条样本 ID 3d3a39a3-debf-4408-b04c-b95d97d8feca
+2026-12-27T22:01:36.073+08:00 DEBUG 2424 --- [-history-writer] iot.metrics                              : 存储指标,RECOVERED,4,200,3d3a39a3-debf-4408-b04c-b95d97d8feca
+2026-12-27T22:01:42.084+08:00 ERROR 2424 --- [iot-collector-1] c.m.i.s.service.CollectionScheduler      : 设备 77003 任务 77003 执行失败
+### Error querying database.  Cause: org.springframework.jdbc.CannotGetJdbcConnectionException: Failed to obtain JDBC Connection
+### The error may involve com.maxqiu.iotlab.server.mapper.IotCollectTaskMapper.selectById
+Caused by: java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 711ms (total=0, active=0, idle=0, waiting=1)
+2026-12-27T22:01:42.169+08:00 ERROR 2424 --- [t-config-loader] c.m.i.s.service.CollectionScheduler      : 刷新采集任务失败，下次核对时重试
+2026-12-27T22:01:42.169+08:00 DEBUG 2424 --- [t-config-loader] iot.metrics                              : 采集指标,ONLINE,UNKNOWN
+2026-12-27T22:01:47.882+08:00 ERROR 2424 --- [t-config-loader] c.m.i.s.service.CollectionScheduler      : 刷新采集任务失败，下次核对时重试
+2026-12-27T22:01:47.882+08:00 DEBUG 2424 --- [t-config-loader] iot.metrics                              : 采集指标,ONLINE,UNKNOWN
